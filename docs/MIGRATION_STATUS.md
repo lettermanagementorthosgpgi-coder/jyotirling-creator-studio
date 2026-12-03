@@ -12,6 +12,7 @@
 Copy application source, unit tests, safe example configuration, workflow definitions as inactive reference files, and the approved static master-thumbnail assets.
 
 Do not copy:
+- Scripture PDFs or large source-text archives; scripture passages are fetched directly from public online sources for the requested chapter/verse range.
 - GitHub Actions secrets, OAuth/client secrets, access tokens, local credential files, or `.env` files containing live values.
 - Production `progress.json`, upload queues, Facebook queues, or live broadcast state into active queues.
 - Generated report databases, temporary media, old release packages, or obsolete thumbnails unless a specific migration need is established.
@@ -27,7 +28,7 @@ The old workflows that delete assets from a Release or publish to external platf
 | SBV Shorts preparation | `jyotirling-sbv-creator` | Copy parser, AI provider adapter, tests, and validation; redesign release handoff so it cannot clear an existing external Release |
 | Facebook Reels | `jyotirling-shorts-review-dashboard` | Copy worker/backend and UI source; create a clean approval queue |
 | Facebook video pages | `jyotirling-shivmath-facebook` | Copy page builder and safe workflow source |
-| Scripture PDFs | `jyotirling-scripture-storage` | Copy the two required primary-source PDFs into `scripture_sources/pdfs/` |
+| Scripture text | Public online sources | Fetch only the selected verses/chapter at run time; do not copy or sync scripture PDFs |
 
 ## Not yet production-ready
 
@@ -54,7 +55,7 @@ The modules must be wired together, secrets configured in the new repository, an
 - `youtube-shorts-upload.yml` — processes the separate YouTube queue only after an item is explicitly added.
 - `facebook-reels-scheduler.yml` — processes only approved pending Facebook items in the clean new queue.
 - `build-facebook-pages.yml` — builds the Facebook video pages and sitemap inside this repository only.
-- `sync-private-scripture-sources.yml` — explicitly copies the two private scripture PDFs and the Gita source text PDF into this private repository.
+- `modules/live_scheduler/scripture_web_sources.py` — retrieves the selected Shiv Purana Sanskrit chapter directly from the configured online source; Bhagavad Gita verses are fetched individually by the Live Scheduler from VedicScriptures.
 - `test.yml` — isolated tests and Python/JavaScript syntax checks; it performs no external publishing.
 
 ### Dashboard
@@ -81,14 +82,13 @@ GitHub does not expose old Actions secret values for copying. Configure credenti
 - Live: `YOUTUBE_TOKEN_JSON`, `GEMINI_API_KEY`, and/or `OPENAI_API_KEY` as required.
 - YouTube Shorts uploader: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
 - Facebook: `FACEBOOK_PAGE_ACCESS_TOKEN`, `FACEBOOK_PAGE_ID`.
-- Private PDF sync: `SOURCE_MATERIALS_READ_TOKEN` with Contents: Read-only access to the two source repositories.
 - SBV research: `OPENAI_API_KEY`; optional `OPENAI_MODEL` repository variable.
 
 Do not put any secret in tracked files, Release assets, screenshots or chat.
 
 ## Not yet completed / production gate
 
-- Private source PDFs have not been synced yet; the new workflow is ready but requires `SOURCE_MATERIALS_READ_TOKEN`.
+- Online source retrieval has not yet completed end-to-end verification with live AI credentials. No scripture PDF sync or source-repository token is required.
 - New-repository credentials have not been configured.
 - No YouTube Live Broadcast, YouTube Short, or Facebook Reel has been created or published from this new repository.
 - Full end-to-end tests with real credentials have not been run.
