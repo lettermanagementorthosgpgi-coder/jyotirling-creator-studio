@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -138,6 +139,8 @@ def main() -> None:
         raise RuntimeError("Approval gate is closed. STUDIO_APPROVED must be true.")
 
     request_id = req("STUDIO_REQUEST_ID")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{2,63}", request_id):
+        raise ValueError("STUDIO_REQUEST_ID must be 3-64 safe letters, digits, hyphens or underscores.")
     programme_input = req("STUDIO_PROGRAMME")
     if programme_input not in ("bhagavad_gita", "shiv_puran"):
         raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
