@@ -18,18 +18,12 @@
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
 <div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
 <div class="field wide"><label>आज का पूरा पाठ / Lesson — Copy-Paste करें</label><textarea id="topic" rows="6" maxlength="20000" placeholder="यहाँ आज का पूरा पाठ/लेसन Copy-Paste करें। AI इसी पाठ के आधार पर SEO बनाएगा।"></textarea><p class="hint">पूरा पाठ अधिकतम 20,000 अक्षरों तक paste करें। AI केवल इसी पाठ से SEO बनाएगा; शास्त्रों की अलग online खोज या PDF sync नहीं होगी।</p></div>
-<div class="field"><label>अध्याय का पूरा नाम / प्रसंग</label><input id="chapterDetails" placeholder="उदा. अध्याय 17 — जलंधर और विष्णु का युद्ध"></div>
 <div class="field"><label>Thumbnail Tiny Title / Hook</label><input id="tinyTitle" maxlength="180" placeholder="छोटा, विषय-विशिष्ट शीर्षक"></div>
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
-<div class="field"><label>अध्याय संख्या</label><input id="chapter" type="number" min="1" max="500" placeholder="शिव पुराण / गीता अध्याय"></div>
-<div class="field"><label>गीता श्लोक सीमा</label><div class="grid"><input id="verseStart" type="number" min="1" placeholder="प्रारंभ"><input id="verseEnd" type="number" min="1" placeholder="अंत"></div></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
 <div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 <div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
-<div class="field wide"><label>शिव पुराण खंड / संहिता का सटीक नाम</label><input id="khanda" placeholder="उदा. रुद्र संहिता — पंचम खंड / युद्धखण्ड या सती खंड"></div>
-<p class="hint wide">गीता का हर चुना हुआ श्लोक ऑनलाइन अलग-अलग सत्यापित होगा। शिव पुराण में अपनी पुस्तक के अनुसार संहिता/खंड, अध्याय संख्या और पूरा अध्याय नाम दें। सिस्टम Wisdomlib की ऑनलाइन अनुक्रमणिका में उसी खंड के भीतर अध्याय खोजेगा और Sanskrit पृष्ठ तथा उससे जुड़े अनुवाद का मिलान करेगा। संस्करणों में अध्याय क्रम अलग हो सकता है।</p>
-<div class="field wide"><label>प्रमाणित मूल पाठ / अपने प्रवचन का स्रोत (वैकल्पिक, अधिकतम 20,000 अक्षर)</label><textarea id="sourceText" maxlength="20000" placeholder="खाली छोड़ने पर गीता के चुने हुए श्लोक और शिव पुराण के चुने हुए ऑनलाइन अध्याय से पाठ लिया जाएगा। अन्य खंड/विशेष पाठ के लिए यहां प्रमाणित मूल अंश paste करें।"></textarea></div>
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
@@ -81,7 +75,7 @@ async function waitRun(file,after,statusId,timeout=240000){
  throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
 }
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
-function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("chapterDetails").value.trim(),chapter:$("chapter").value.trim(),verse_start:$("verseStart").value.trim(),verse_end:$("verseEnd").value.trim(),date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:$("khanda").value.trim(),section_index:"",source_text:$("topic").value};}
+function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:"",section_index:"",source_text:$("topic").value};}
 function validate(){const x=fields();if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
 async function previewFile(path){
  const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
