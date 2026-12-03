@@ -30,9 +30,17 @@ The old workflows that delete assets from a Release or publish to external platf
 | Facebook video pages | `jyotirling-shivmath-facebook` | Copy page builder and safe workflow source |
 | Scripture text | Public online sources | Fetch only the selected verses/chapter at run time; do not copy or sync scripture PDFs |
 
+## Scripture retrieval design
+
+- Bhagavad Gita: fetch each requested verse individually from the existing VedicScriptures online API; validate returned chapter and verse numbers before generating SEO.
+- Shiva Purana: fetch the online Sanskrit index, resolve the selected samhita/khand and chapter link, then verify that the page title and parent section match. Where available, fetch the English translation linked from that exact Sanskrit chapter for research context.
+- The selected khanda/samhita and adhyaya number must be supplied. Put the full chapter title/episode name in the topic or chapter-details field. Do not assume chapter numbers match across printed editions.
+- The current Shiva Purana digital source is the Wisdomlib Sanskrit/English edition. The SEO prompt is instructed to write original Hindi content, not copy or closely translate the published English translation. The Sanskrit page and the linked translation are included as references.
+- If a section/chapter cannot be resolved or the page does not match, the Live workflow stops rather than inventing events. An exact passage may be pasted into the dashboard as a manual source instead.
+
 ## Not yet production-ready
 
-The modules must be wired together, secrets configured in the new repository, and non-publishing tests passed. Dashboard hosting and the safest authenticated GitHub Actions dispatch mechanism also need to be validated. No external publishing workflow is enabled during migration.
+The modules must be wired together, secrets configured in the new repository, and non-publishing tests passed. Online source resolution and all chosen Shiva Purana section mappings require test validation. No external publishing workflow is enabled during migration.
 
 
 ## Implemented in the new repository
@@ -45,6 +53,7 @@ The modules must be wired together, secrets configured in the new repository, an
 - Facebook Reels scheduler, application/dashboard source and tests.
 - Facebook video page builder and source workflow reference.
 - Original source workflows are kept under each module's `reference-workflows/` folder. They are not active root workflows.
+- Shiva Purana online lookup is chapter-scoped and edition-aware; no scripture PDFs are copied into Creator Studio.
 
 ### New root workflows
 
@@ -63,6 +72,7 @@ The modules must be wired together, secrets configured in the new repository, an
 - `studio/dashboard.html` is a local browser dashboard. It holds the fine-grained GitHub token in page memory only; it does not save it in localStorage or cookies.
 - `Open-Creator-Studio.bat` starts a local Python static server on Windows.
 - The dashboard provides thumbnail preview, approval-gated Live scheduling, SBV research, Shorts rendering, Release review, individual video preview and separate YouTube/Facebook approvals.
+- For scripture Live, the dashboard accepts the complete khanda/samhita and chapter details. If the online source is resolvable, the chapter source is fetched at run time.
 - Each rendered Short has a separate metadata sidecar with source timecodes and subtitle cues. The dashboard extracts the MP4 from its ZIP package for actual review before enabling individual approval.
 - Private repository Pages hosting is intentionally not enabled. The dashboard is intended to be served locally so the private control page is not made public.
 
