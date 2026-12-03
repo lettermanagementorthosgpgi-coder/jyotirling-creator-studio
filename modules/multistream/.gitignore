@@ -1,0 +1,11 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+# Local binaries and logs
+*.exe
+*.log
+recordings/
+tmp/
