@@ -1,0 +1,86 @@
+name: Create Thumbnail
+
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "Choose the permanent master thumbnail"
+        required: true
+        type: choice
+        options:
+          - bhagavad_gita
+          - shiv_puran
+      tricky_title:
+        description: "Tricky Title (Hindi, English, or mixed)"
+        required: false
+        type: string
+      subject:
+        description: "Subject / chapter text (Hindi, English, or mixed)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  create-thumbnail:
+    name: Create preview from approved master
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image and Hindi font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-dejavu-core fontconfig libraqm0 libharfbuzz0b libfribidi0
+          fc-cache -f
+          pip install -r requirements.txt
+          python -c "from PIL import features; assert features.check('raqm'), 'Pillow RAQM support is required'"
+
+      - name: Create thumbnail preview
+        env:
+          THUMBNAIL_TEST_BOOK: ${{ inputs.book }}
+          THUMBNAIL_TRICKY_TITLE: ${{ inputs.tricky_title }}
+          THUMBNAIL_LESSON_TEXT: ${{ inputs.subject }}
+        run: python main.py
+
+      - name: Save latest thumbnail preview in repository (no Actions artifact)
+        env:
+          BOOK: ${{ inputs.book }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          png_files=(thumbnails/manual_*_thumbnail.png)
+          json_files=(reports/thumbnail_preview_*.json)
+          if [ "${#png_files[@]}" -ne 1 ]; then
+            echo "Expected exactly one generated thumbnail PNG; found ${#png_files[@]}."
+            exit 1
+          fi
+          if [ "${#json_files[@]}" -ne 1 ]; then
+            echo "Expected exactly one thumbnail preview report; found ${#json_files[@]}."
+            exit 1
+          fi
+
+          mkdir -p thumbnail-previews
+          cp "${png_files[0]}" "thumbnail-previews/latest_${BOOK}_thumbnail.png"
+          cp "${json_files[0]}" "thumbnail-previews/latest_${BOOK}_report.json"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "thumbnail-previews/latest_${BOOK}_thumbnail.png" "thumbnail-previews/latest_${BOOK}_report.json"
+
+          if git diff --cached --quiet; then
+            echo "Latest preview is unchanged; no commit needed."
+          else
+            git commit -m "Save latest ${BOOK} thumbnail preview"
+            git push origin HEAD:main
+          fi
+
+          echo "Thumbnail preview saved in thumbnail-previews/."
