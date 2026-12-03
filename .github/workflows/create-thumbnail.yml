@@ -1,0 +1,70 @@
+name: Creator Studio — Generate Thumbnail Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Unique request ID (letters, numbers, hyphen, underscore)"
+        required: true
+        type: string
+      programme:
+        description: "Approved master design"
+        required: true
+        type: choice
+        options:
+          - bhagavad_gita
+          - shiv_puran
+      tiny_title:
+        description: "Short thumbnail hook"
+        required: true
+        type: string
+      subject:
+        description: "Chapter / subject line shown on the thumbnail"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-thumbnail-${{ inputs.request_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Creator Studio only
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Hindi shaping and image dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-dejavu-core fontconfig libraqm0 libharfbuzz0b libfribidi0
+          fc-cache -f
+          python -m pip install --upgrade pip
+          pip install Pillow
+          python -c "from PIL import features; assert features.check('raqm'), 'Pillow RAQM support is required'"
+
+      - name: Render using the copied AI Manager composer
+        env:
+          STUDIO_REQUEST_ID: ${{ inputs.request_id }}
+          STUDIO_PROGRAMME: ${{ inputs.programme }}
+          STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
+          STUDIO_SUBJECT: ${{ inputs.subject }}
+        run: python modules/thumbnail_manager/render_manual_thumbnail.py
+
+      - name: Save preview and manifest to this repository
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "studio/generated-thumbnails/${{ inputs.request_id }}.png" "studio/generated-thumbnails/${{ inputs.request_id }}.json"
+          git commit -m "Create approved-master thumbnail preview for ${{ inputs.request_id }}"
+          git push origin HEAD:main
