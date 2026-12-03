@@ -1,0 +1,114 @@
+name: Creator Studio — Research SBV and Save Manifest
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Creator Studio Release containing exactly one .sbv file (same Release may also hold source.mp4)"
+        required: true
+        type: string
+      shorts_count:
+        description: "Maximum candidate Shorts"
+        required: true
+        type: choice
+        options: ["5", "7", "10"]
+        default: "10"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-studio-sbv-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  create-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install SBV Creator dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r modules/sbv_creator/requirements.txt
+
+      - name: Download and validate one SBV from this repository Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p sbv_input
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.sbv" --dir sbv_input
+          count="$(find sbv_input -maxdepth 1 -type f -name '*.sbv' | wc -l)"
+          test "$count" -eq 1 || { echo "::error::Exactly one SBV file is required; found $count."; exit 1; }
+
+      - name: Run SBV validation tests
+        env:
+          PYTHONPATH: modules/sbv_creator
+        run: python -m unittest discover -s modules/sbv_creator/tests -v
+
+      - name: Research complete SBV with OpenAI only
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SBV_BATCH_SECONDS: "600"
+          AI_MIN_INTERVAL_SECONDS: "120"
+          AI_MAX_RETRIES: "3"
+          AI_MAX_RETRY_WAIT_SECONDS: "900"
+          PYTHONPATH: modules/sbv_creator
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from src.sbv_json_creator import create_manifest
+          files = list(Path("sbv_input").glob("*.sbv"))
+          create_manifest(str(files[0]), "shorts_manifest.json", count=int("${{ inputs.shorts_count }}"))
+          PY
+
+      - name: Validate the manifest contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("shorts_manifest.json").read_text(encoding="utf-8"))
+          shorts = data.get("shorts")
+          if not isinstance(shorts, list) or not 1 <= len(shorts) <= 10:
+              raise SystemExit("Manifest must contain 1-10 Shorts.")
+          for n, item in enumerate(shorts, 1):
+              start, end = float(item["start_seconds"]), float(item["end_seconds"])
+              if not 5 <= end - start <= 60:
+                  raise SystemExit(f"Short {n}: duration outside 5-60 seconds.")
+              if not item.get("title") or not item.get("description") or not item.get("subtitles"):
+                  raise SystemExit(f"Short {n}: missing title, description, or subtitles.")
+              for cue in item["subtitles"]:
+                  if float(cue["start_seconds"]) < 0 or float(cue["end_seconds"]) <= float(cue["start_seconds"]) or not cue.get("text"):
+                      raise SystemExit(f"Short {n}: invalid subtitle cue.")
+          print(f"Manifest contract passed: {len(shorts)} Shorts.")
+          PY
+
+      - name: Add or replace only shorts_manifest.json in the same Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          gh release upload "$RELEASE_TAG" shorts_manifest.json --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Only shorts_manifest.json was added/replaced. Existing source.mp4 and every other Release asset were preserved."
+
+      - name: Retain research report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creator-studio-sbv-report-${{ github.run_number }}
+          path: |
+            sbv_review_report.json
+            shorts_manifest.json
+          if-no-files-found: warn
+          retention-days: 14
