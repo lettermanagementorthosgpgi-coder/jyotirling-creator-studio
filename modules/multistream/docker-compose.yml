@@ -1,0 +1,11 @@
+# Optional alternative to the native Windows executable.
+# Do not run this and scripts/start-server.ps1 simultaneously.
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1
+    container_name: jyotirling-mediamtx
+    restart: unless-stopped
+    ports:
+      - "1935:1935/tcp"
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
