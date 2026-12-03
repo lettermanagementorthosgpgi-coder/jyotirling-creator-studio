@@ -13,7 +13,7 @@ on:
         type: choice
         options: [bhagavad_gita, shiv_puran]
       topic:
-        description: "Detailed user-written episode/prasang description (up to 8,000 characters)"
+        description: "Complete user-pasted lesson text (up to 20,000 characters)"
         required: true
         type: string
       tiny_title:
@@ -29,7 +29,7 @@ on:
         required: false
         type: string
       chapter:
-        description: "Chapter number for the selected Gita or Shiva Purana online edition"
+        description: "Optional chapter number for title context only"
         required: false
         type: string
       verse_start:
@@ -59,7 +59,7 @@ on:
         required: false
         type: string
       khanda_name:
-        description: "Complete Shiva Purana samhita/khanda name as shown in the chosen online edition"
+        description: "Optional label; not used for scripture lookup"
         required: false
         type: string
       section_index:
@@ -67,7 +67,7 @@ on:
         required: false
         type: string
       source_text:
-        description: "Optional source passage (up to 20,000 characters); leave blank to fetch the selected chapter/verses online"
+        description: "Complete lesson text copied from Dashboard; no online scripture lookup is used"
         required: false
         type: string
       approved:
