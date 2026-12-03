@@ -38,7 +38,7 @@ The old workflows that delete assets from a Release or publish to external platf
 
 ## Not yet production-ready
 
-The modules must be wired together, secrets configured in the new repository, and non-publishing tests passed. Online source resolution and all chosen Shiva Purana section mappings require test validation. No external publishing workflow is enabled during migration.
+The modules must be wired together, secrets configured in the new repository, and non-publishing tests passed. Full pasted-lesson SEO still needs an end-to-end test with real AI credentials. No external publishing workflow is enabled during migration.
 
 
 ## Implemented in the new repository
@@ -51,7 +51,7 @@ The modules must be wired together, secrets configured in the new repository, an
 - Facebook Reels scheduler, application/dashboard source and tests.
 - Facebook video page builder and source workflow reference.
 - Original source workflows are kept under each module's `reference-workflows/` folder. They are not active root workflows.
-- Shiva Purana online lookup is chapter-scoped and edition-aware; no scripture PDFs are copied into Creator Studio.
+- Scripture retrieval helpers may remain in the copied source tree for reference, but the new dashboard workflow does not call them.
 
 ### New root workflows
 
@@ -70,7 +70,7 @@ The modules must be wired together, secrets configured in the new repository, an
 - `studio/dashboard.html` is a local browser dashboard. It holds the fine-grained GitHub token in page memory only; it does not save it in localStorage or cookies.
 - `Open-Creator-Studio.bat` starts a local Python static server on Windows.
 - The dashboard provides thumbnail preview, approval-gated Live scheduling, SBV research, Shorts rendering, Release review, individual video preview and separate YouTube/Facebook approvals.
-- For scripture Live, the dashboard accepts the complete khanda/samhita and chapter details. If the online source is resolvable, the chapter source is fetched at run time.
+- For Live, the Dashboard accepts the complete lesson text (up to 20,000 characters), the user's hook, and the thumbnail lesson label. AI creates SEO from the pasted text; no scripture lookup or PDF sync is performed.
 - Each rendered Short has a separate metadata sidecar with source timecodes and subtitle cues. The dashboard extracts the MP4 from its ZIP package for actual review before enabling individual approval.
 - Private repository Pages hosting is intentionally not enabled. The dashboard is intended to be served locally so the private control page is not made public.
 
