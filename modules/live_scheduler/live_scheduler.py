@@ -43,8 +43,8 @@ CHANNEL_URL = (
     "@MAHANTRAJESHKUMARTIWARIRANJAN"
 )
 
-PROGRESS_FILE = "progress.json"
-CONFIG_FILE = "config.json"
+PROGRESS_FILE = "modules/live_scheduler/progress.json"
+CONFIG_FILE = "modules/live_scheduler/config.json"
 
 GITHUB_API = "https://api.github.com"
 
