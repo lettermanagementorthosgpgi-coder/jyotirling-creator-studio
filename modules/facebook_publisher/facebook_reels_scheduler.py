@@ -12,7 +12,7 @@ from datetime import datetime, timezone, timedelta
 
 API = "https://api.github.com"
 REPO = os.environ["GITHUB_REPOSITORY"]
-SOURCE_REPO = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirlingshivmathlive")
+SOURCE_REPO = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirling-creator-studio")
 GH_TOKEN = os.environ["GH_TOKEN"]
 PAGE_TOKEN = os.environ["FACEBOOK_PAGE_ACCESS_TOKEN"]
 PAGE_ID = os.environ["FACEBOOK_PAGE_ID"]
