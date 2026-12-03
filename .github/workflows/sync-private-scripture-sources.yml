@@ -1,0 +1,58 @@
+name: Creator Studio — Sync Private Scripture Sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-studio-scripture-source-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Creator Studio
+        uses: actions/checkout@v4
+
+      - name: Check out private Scripture Storage
+        uses: actions/checkout@v4
+        with:
+          repository: lettermanagementorthosgpgi-coder/jyotirling-scripture-storage
+          token: ${{ secrets.SOURCE_MATERIALS_READ_TOKEN }}
+          path: _sources/scripture-storage
+
+      - name: Check out private Live source PDF
+        uses: actions/checkout@v4
+        with:
+          repository: lettermanagementorthosgpgi-coder/jyotirlingshivmathlive
+          token: ${{ secrets.SOURCE_MATERIALS_READ_TOKEN }}
+          path: _sources/live-scheduler
+
+      - name: Copy only approved source PDFs into Creator Studio
+        run: |
+          set -euo pipefail
+          mkdir -p scripture_sources/pdfs modules/live_scheduler
+          install -m 0644 "_sources/scripture-storage/468980196-शिव-पुराण-shiv-puran-complete-pdf.pdf" "scripture_sources/pdfs/shiv_puran.pdf"
+          install -m 0644 "_sources/scripture-storage/bhagvat_gita_as_it_is_-_hindi.pdf" "scripture_sources/pdfs/bhagavad_gita_yatharoop.pdf"
+          install -m 0644 "_sources/live-scheduler/Sadhak-Sanjeevani-Hindi.pdf" "modules/live_scheduler/Sadhak-Sanjeevani-Hindi.pdf"
+          test -s scripture_sources/pdfs/shiv_puran.pdf
+          test -s scripture_sources/pdfs/bhagavad_gita_yatharoop.pdf
+          test -s modules/live_scheduler/Sadhak-Sanjeevani-Hindi.pdf
+          sha256sum scripture_sources/pdfs/*.pdf modules/live_scheduler/Sadhak-Sanjeevani-Hindi.pdf
+
+      - name: Commit copied source PDFs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripture_sources/pdfs/shiv_puran.pdf scripture_sources/pdfs/bhagavad_gita_yatharoop.pdf modules/live_scheduler/Sadhak-Sanjeevani-Hindi.pdf
+          if git diff --cached --quiet; then
+            echo "Source PDFs already match; no commit required."
+          else
+            git commit -m "Import private primary scripture source PDFs"
+            git push origin HEAD:main
+          fi
