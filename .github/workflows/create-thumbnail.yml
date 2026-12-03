@@ -61,10 +61,12 @@ jobs:
         run: python modules/thumbnail_manager/render_manual_thumbnail.py
 
       - name: Save preview and manifest to this repository
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "studio/generated-thumbnails/${{ inputs.request_id }}.png" "studio/generated-thumbnails/${{ inputs.request_id }}.json"
-          git commit -m "Create approved-master thumbnail preview for ${{ inputs.request_id }}"
+          git add "studio/generated-thumbnails/${REQUEST_ID}.png" "studio/generated-thumbnails/${REQUEST_ID}.json"
+          git commit -m "Create approved-master thumbnail preview"
           git push origin HEAD:main
