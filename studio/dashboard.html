@@ -27,8 +27,9 @@
 <div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 <div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
-<div class="field wide"><label>शिव पुराण खंड / संहिता का सटीक नाम</label><input id="khanda" placeholder="उदा. रुद्र संहिता — पंचम खंड"></div>
-<div class="field wide"><label>प्रमाणित मूल पाठ / अपने प्रवचन का स्रोत (वैकल्पिक, अधिकतम 20,000 अक्षर)</label><textarea id="sourceText" maxlength="20000" placeholder="आज के वास्तविक पाठ का अंश paste करें। खाली छोड़ने पर synced scripture PDFs में exact chapter खोजा जाएगा।"></textarea></div>
+<div class="field wide"><label>शिव पुराण खंड / संहिता का सटीक नाम</label><input id="khanda" placeholder="ऑनलाइन स्रोत: रुद्र संहिता — पंचम खंड / युद्धखण्ड"></div>
+<p class="hint wide">गीता का हर चुना हुआ श्लोक ऑनलाइन अलग-अलग सत्यापित होगा। शिव पुराण का स्वचालित ऑनलाइन पाठ अभी रुद्रसंहिता के पंचम खंड (युद्धखण्ड) के अध्यायों के लिए है; दूसरे खंड का प्रवचन हो तो सही मूल पाठ यहां paste करें।</p>
+<div class="field wide"><label>प्रमाणित मूल पाठ / अपने प्रवचन का स्रोत (वैकल्पिक, अधिकतम 20,000 अक्षर)</label><textarea id="sourceText" maxlength="20000" placeholder="खाली छोड़ने पर गीता के चुने हुए श्लोक और शिव पुराण के चुने हुए ऑनलाइन अध्याय से पाठ लिया जाएगा। अन्य खंड/विशेष पाठ के लिए यहां प्रमाणित मूल अंश paste करें।"></textarea></div>
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
@@ -43,7 +44,6 @@
 <p class="hint">हर Short को अलग से approval देकर YouTube या Facebook queue में भेजें। कोई Short स्वतः queue में नहीं जाएगा।</p><button id="loadShorts" class="secondary">Load Release Shorts</button><div id="shortCards"></div>
 </section>
 
-<section class="panel"><h2>4. Private Scripture PDFs</h2><p class="hint">पहली बार GitHub Actions Secret SOURCE_MATERIALS_READ_TOKEN configure करना होगा। यह fine-grained token केवल आपके private Scripture Storage और Live source repository के Contents: Read-only scope तक सीमित हो।</p><button id="syncPdfs" class="secondary">Sync Private Scripture Sources</button><div id="pdfStatus" class="status">PDF sync अभी manual है; secret configure होने के बाद ही चलेगा।</div></section>
 <footer class="hint">Creator Studio अभी migration/testing अवस्था में है। पुराने systems स्वतंत्र हैं। हर publishing action से पहले approval जरूरी है।</footer>
 </main>
 <script>
@@ -227,6 +227,5 @@ $("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";["ch
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
 $("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
 $("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
-$("syncPdfs").onclick=()=>runAction("sync-private-scripture-sources.yml",{},"pdfStatus","Scripture PDF sync");
 })();
 </script></body></html>
