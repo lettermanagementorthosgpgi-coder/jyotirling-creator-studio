@@ -25,11 +25,11 @@ on:
         required: true
         type: string
       chapter_details:
-        description: "Chapter / khanda / section label (optional for Shiv Puran)"
+        description: "Chapter / khanda / section label; include Shiv Puran Adhyay number"
         required: false
         type: string
       chapter:
-        description: "Bhagavad Gita chapter number (required for Gita)"
+        description: "Bhagavad Gita chapter number (required for Gita); optional Shiv Puran chapter if numeric"
         required: false
         type: string
       verse_start:
@@ -59,7 +59,7 @@ on:
         required: false
         type: string
       khanda_name:
-        description: "Shiv Puran khanda / section name for exact PDF lookup"
+        description: "Shiv Puran khanda / section; online auto source currently supports Pancham/Yuddha Khanda"
         required: false
         type: string
       section_index:
@@ -67,7 +67,7 @@ on:
         required: false
         type: string
       source_text:
-        description: "Optional source passage (up to 20,000 characters); leave blank to use synced scripture PDFs"
+        description: "Optional source passage (up to 20,000 characters); leave blank to fetch the selected chapter/verses online"
         required: false
         type: string
       approved:
