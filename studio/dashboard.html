@@ -99,7 +99,7 @@ async function makeThumbnail(){
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
   $("previewBox").classList.remove("hidden");$("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
-  activePreview={request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject};
+  activePreview={request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name};
   status("thumbStatus","Thumbnail तैयार। पूरा चित्र देखकर जाँचें।","ok");
  }catch(e){status("thumbStatus",e.message,"err");}finally{$("makeThumb").disabled=false;}
 }
@@ -107,7 +107,7 @@ async function scheduleLive(){
  try{
   const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
   if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
-  for(const k of ["request_id","programme","tiny_title","subject"])if(x[k]!==activePreview[k])throw new Error("Thumbnail बनने के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  for(const k of ["request_id","programme","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
   await dispatch("schedule-custom-live.yml",{request_id:x.request_id,programme:x.programme,topic:x.topic,tiny_title:x.tiny_title,subject:x.subject,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id,khanda_name:x.khanda_name,section_index:x.section_index,source_text:x.source_text,approved:"true"});
