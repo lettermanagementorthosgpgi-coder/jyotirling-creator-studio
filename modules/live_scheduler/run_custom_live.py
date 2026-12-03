@@ -61,9 +61,14 @@ def read_source_text(programme: str, lesson: dict) -> str:
     )
     lesson["source_provenance"] = {
         "source_type": "online_sanskrit_primary_text",
+        "source_edition": result["source_edition"],
+        "section_title": result["section_title"],
         "source_title": result["source_title"],
+        "source_language": result["source_language"],
         "chapter": result["chapter"],
         "source_url": result["source_url"],
+        "translation_url": result.get("translation_url"),
+        "sanskrit_verse_count": result["sanskrit_verse_count"],
         "source_note": result["source_note"],
     }
     print(
