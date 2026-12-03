@@ -162,12 +162,21 @@ def main() -> None:
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
+    youtube = live.get_youtube_service()
+    try:
+        research_context = live.research_youtube_topic(youtube, programme, lesson)
+        print("YouTube SEO keyword research completed:", json.dumps(research_context, ensure_ascii=False))
+    except Exception as error:
+        research_context = []
+        print("YouTube keyword research unavailable; continuing with the pasted lesson:", str(error))
+
     print("Generating Hindi/English SEO metadata only from the complete user-pasted lesson…")
-    title, description, tags = live.generate_youtube_metadata(programme, lesson)
+    title, description, tags = live.generate_youtube_metadata(
+        programme, lesson, research_context=research_context
+    )
     if not title or not description or not tags:
         raise RuntimeError("SEO generation returned incomplete metadata.")
 
-    youtube = live.get_youtube_service()
     progress, progress_sha = live.get_progress()
     records = progress.setdefault("creator_studio_requests", {})
     record = records.get(request_id, {})
