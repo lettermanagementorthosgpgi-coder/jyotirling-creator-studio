@@ -27,7 +27,7 @@ A new, private, independent control centre for Jyotirling Shivmath's YouTube Liv
 1. The dashboard is the only new control point; processing modules run from this repository.
 2. The daily Live form accepts programme, topic/chapter details, Tiny Title, date, and local time (Asia/Kolkata). It does not require the old sequential lesson selector.
 3. The existing AI Manager thumbnail composer and its approved master designs are reused; the Live workflow consumes the resulting approved image.
-4. Bhagavad Gita verses are retrieved online one-by-one; Shiv Puran chapters are fetched from an online Sanskrit source where the khanda/chapter is supported. The selected source and chapter are checked before AI writing.
+4. Scripture text is fetched directly from public internet sources at run time, only for the selected verses/chapter. No Bhagavad Gita or Shiv Purana PDF is copied, synced, or stored in this repository. The source and chapter/verse identifiers are validated before AI writing.
 5. Each Short requires individual human approval before publication.
 6. Facebook Reels are processed only when an item is explicitly approved.
 7. Every workflow is idempotent where possible and records status/error details.
