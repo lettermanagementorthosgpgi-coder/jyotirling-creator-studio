@@ -18,17 +18,17 @@
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
 <div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
 <div class="field"><label>आज का विषय / कथा</label><input id="topic" placeholder="आज के प्रवचन का वास्तविक विषय"></div>
-<div class="field"><label>अध्याय / खंड / संहिता विवरण</label><input id="chapterDetails" placeholder="उदा. अध्याय 5, पंचम खंड"></div>
+<div class="field"><label>अध्याय का पूरा नाम / प्रसंग</label><input id="chapterDetails" placeholder="उदा. अध्याय 17 — जलंधर और विष्णु का युद्ध"></div>
 <div class="field"><label>Thumbnail Tiny Title / Hook</label><input id="tinyTitle" maxlength="180" placeholder="छोटा, विषय-विशिष्ट शीर्षक"></div>
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
-<div class="field"><label>गीता अध्याय संख्या</label><input id="chapter" type="number" min="1" max="18" placeholder="1–18"></div>
+<div class="field"><label>अध्याय संख्या</label><input id="chapter" type="number" min="1" max="500" placeholder="शिव पुराण / गीता अध्याय"></div>
 <div class="field"><label>गीता श्लोक सीमा</label><div class="grid"><input id="verseStart" type="number" min="1" placeholder="प्रारंभ"><input id="verseEnd" type="number" min="1" placeholder="अंत"></div></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
 <div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 <div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
-<div class="field wide"><label>शिव पुराण खंड / संहिता का सटीक नाम</label><input id="khanda" placeholder="ऑनलाइन स्रोत: रुद्र संहिता — पंचम खंड / युद्धखण्ड"></div>
-<p class="hint wide">गीता का हर चुना हुआ श्लोक ऑनलाइन अलग-अलग सत्यापित होगा। शिव पुराण का स्वचालित ऑनलाइन पाठ अभी रुद्रसंहिता के पंचम खंड (युद्धखण्ड) के अध्यायों के लिए है; दूसरे खंड का प्रवचन हो तो सही मूल पाठ यहां paste करें।</p>
+<div class="field wide"><label>शिव पुराण खंड / संहिता का सटीक नाम</label><input id="khanda" placeholder="उदा. रुद्र संहिता — पंचम खंड / युद्धखण्ड या सती खंड"></div>
+<p class="hint wide">गीता का हर चुना हुआ श्लोक ऑनलाइन अलग-अलग सत्यापित होगा। शिव पुराण में अपनी पुस्तक के अनुसार संहिता/खंड, अध्याय संख्या और पूरा अध्याय नाम दें। सिस्टम Wisdomlib की ऑनलाइन अनुक्रमणिका में उसी खंड के भीतर अध्याय खोजेगा और Sanskrit पृष्ठ तथा उससे जुड़े अनुवाद का मिलान करेगा। संस्करणों में अध्याय क्रम अलग हो सकता है।</p>
 <div class="field wide"><label>प्रमाणित मूल पाठ / अपने प्रवचन का स्रोत (वैकल्पिक, अधिकतम 20,000 अक्षर)</label><textarea id="sourceText" maxlength="20000" placeholder="खाली छोड़ने पर गीता के चुने हुए श्लोक और शिव पुराण के चुने हुए ऑनलाइन अध्याय से पाठ लिया जाएगा। अन्य खंड/विशेष पाठ के लिए यहां प्रमाणित मूल अंश paste करें।"></textarea></div>
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
@@ -82,7 +82,7 @@ async function waitRun(file,after,statusId,timeout=240000){
 }
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
 function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("chapterDetails").value.trim(),chapter:$("chapter").value.trim(),verse_start:$("verseStart").value.trim(),verse_end:$("verseEnd").value.trim(),date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:$("khanda").value.trim(),section_index:"",source_text:$("sourceText").value};}
-function validate(){const x=fields();if(!x.topic||!x.tiny_title||!x.subject)throw new Error("आज का विषय, Tiny Title और Subject भरें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");if(x.programme==="bhagavad_gita"&&(!x.chapter||!x.verse_start||!x.verse_end))throw new Error("गीता के लिए अध्याय और श्लोक सीमा भरें।");return x;}
+function validate(){const x=fields();if(!x.topic||!x.tiny_title||!x.subject)throw new Error("आज का विषय, Tiny Title और Subject भरें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");if(!x.chapter)throw new Error("अध्याय संख्या भरें।");if(x.programme==="bhagavad_gita"&&(!x.verse_start||!x.verse_end))throw new Error("गीता के लिए श्लोक सीमा भरें।");if(x.programme==="shiv_puran"&&!x.khanda_name)throw new Error("शिव पुराण के लिए संहिता/खंड का पूरा नाम भरें।");return x;}
 async function previewFile(path){
  const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
  if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
@@ -223,7 +223,7 @@ async function approveShort(item,datetime,platform,button){
 }
 $("connect").onclick=connect;$("disconnect").onclick=clearToken;$("makeThumb").onclick=makeThumbnail;$("scheduleLive").onclick=scheduleLive;
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
-$("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";["chapter","verseStart","verseEnd"].forEach(id=>$(id).disabled=!g);};$("programme").onchange();
+$("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";$("chapter").disabled=false;["verseStart","verseEnd"].forEach(id=>$(id).disabled=!g);};$("programme").onchange();
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
 $("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
 $("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
