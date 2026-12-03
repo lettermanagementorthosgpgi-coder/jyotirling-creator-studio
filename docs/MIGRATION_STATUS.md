@@ -34,8 +34,8 @@ The old workflows that delete assets from a Release or publish to external platf
 
 - Bhagavad Gita: fetch each requested verse individually from the existing VedicScriptures online API; validate returned chapter and verse numbers before generating SEO.
 - Shiva Purana: fetch the online Sanskrit index, resolve the selected samhita/khand and chapter link, then verify that the page title and parent section match. Where available, fetch the English translation linked from that exact Sanskrit chapter for research context.
-- The selected khanda/samhita and adhyaya number must be supplied. Put the full chapter title/episode name in the topic or chapter-details field. Do not assume chapter numbers match across printed editions.
-- The current Shiva Purana digital source is the Wisdomlib Sanskrit/English edition. The SEO prompt is instructed to write original Hindi content, not copy or closely translate the published English translation. The Sanskrit page and the linked translation are included as references.
+- The user supplies the selected khanda/samhita, numeric adhyaya, full chapter title, and a detailed prasang description (up to 8,000 characters) in the dashboard. The AI compares that description with the retrieved chapter; if the central episode does not match, it stops instead of producing SEO. Do not assume chapter numbers match across printed editions.
+- The Shiva Purana source is the Wisdomlib digital Sanskrit/English index. The selected Sanskrit chapter page and its linked English chapter translation are retrieved at run time where available. The SEO prompt is instructed to write original Hindi content, not copy or closely translate the published translation. The exact Sanskrit page and linked translation URL are included in provenance.
 - If a section/chapter cannot be resolved or the page does not match, the Live workflow stops rather than inventing events. An exact passage may be pasted into the dashboard as a manual source instead.
 
 ## Not yet production-ready
