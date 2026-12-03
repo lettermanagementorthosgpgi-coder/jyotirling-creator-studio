@@ -28,7 +28,7 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         index = """
         <a href="/book1">Book 1 - Visvesvarasamhita</a>
         <a href="/book1-chapter17">Chapter 17</a>
-        <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a>
+        <a href="/book25">Book 2.5 - Rudrasaṃhitā (5): Yuddhakhaṇḍa</a>
         <a href="/yuddha-chapter16">Chapter 16</a>
         <a href="/yuddha-chapter17">Chapter 17</a>
         <a href="/yuddha-chapter18">Chapter 18</a>
@@ -67,8 +67,9 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         """
         # Keep the linked translation long enough to be a useful AI research source.
         english = english.replace(
-            "</h2>",
-            "<p>" + ("The chapter narrates the events in sequence. " * 45) + "</p></h2>",
+            "<h2>Footnotes and references:</h2>",
+            "<p>" + ("The chapter narrates the events in sequence. " * 45) + "</p>"
+            "<h2>Footnotes and references:</h2>",
         )
         with patch(
             "scripture_web_sources._get",
