@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-CREATOR_REPOSITORY = os.getenv("CREATOR_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirling-youtube-shorts")
+CREATOR_REPOSITORY = os.getenv("CREATOR_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirling-creator-studio")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 DASHBOARD_PASSWORD_HASH = os.getenv("DASHBOARD_PASSWORD_HASH", "")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "")
