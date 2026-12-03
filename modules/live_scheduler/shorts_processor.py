@@ -609,7 +609,7 @@ def main():
         individual_zip = OUTPUT / f"short_{index:02d}_package.zip"
         make_zip(individual_zip, [mp4_path, srt_path, short_meta_path, seo_path])
         upload_release_asset(individual_zip)
-        print(
+        # Keep an individual review metadata file beside each package for the dashboard.\n        upload_release_asset(short_meta_path)\n        print(
             f"COMPLETED Short {index}/{count} | {index} done | {count-index} remaining | "
             f"{round(index*100/count)}% | {mp4_path.name} | {size_bytes/(1024*1024):.2f} MB",
             flush=True
