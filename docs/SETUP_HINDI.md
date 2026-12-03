@@ -51,17 +51,17 @@ Optional Repository Variables:
 - `OPENAI_MODEL`
 - `SITE_BASE_URL`
 
-## 4. शास्त्रों का पाठ सीधे इंटरनेट से
+## 4. पूरा पाठ paste करके SEO बनाना
 
-- **भगवद्गीता:** चुने गए अध्याय और श्लोक-खंड के प्रत्येक श्लोक का संस्कृत मूल पाठ तथा उपलब्ध हिंदी संदर्भ-भावार्थ VedicScriptures के ऑनलाइन API से अलग-अलग लिया जाता है। अध्याय/श्लोक संख्या का मिलान करके ही AI को सामग्री दी जाती है।
-- **शिव महापुराण:** चुने गए अध्याय का संस्कृत मूल पाठ ऑनलाइन Wisdomlib स्रोत से लिया जाता है। ऑनलाइन Wisdomlib index में उपलब्ध संहिताओं/खंडों के भीतर अध्याय लिंक खोजे जाते हैं। खंड का पूरा नाम, अध्याय संख्या और अध्याय का वास्तविक नाम दें। यदि किसी particular edition/खंड का अध्याय index में न मिले, तो प्रमाणित मूल पाठ dashboard में paste करें; सिस्टम अनुमान से कथा नहीं बनाएगा।
-
-दोनों शास्त्रों की PDF डाउनलोड, sync, repository में upload या किसी अलग PDF-access token की आवश्यकता नहीं है। हर Live request पर केवल चुने गए श्लोक/अध्याय का स्रोत लिया जाएगा।
+- Dashboard के बड़े बॉक्स में आज का पूरा पाठ/lesson Copy-Paste करें (अधिकतम 20,000 अक्षर)।
+- Thumbnail Tiny Title / Hook में अपना Hook दें। Subject में thumbnail पर दिखने वाला अध्याय/lesson नाम लिखें।
+- AI केवल आपके paste किए हुए पाठ और दिए गए Hook से SEO Title, Description, Hashtags और Tags बनाएगा।
+- भगवद्गीता या शिव पुराण की PDF download/sync, अध्याय की online scripture lookup या अलग source token की जरूरत नहीं है।
 
 ## 5. पहला Thumbnail / Live test
 
-1. Dashboard में Programme, Topic, Tiny Title और Subject भरें।
-2. “आज का प्रसंग — विस्तार से लिखें” बॉक्स में कथा/प्रसंग, पात्र और घटनाओं का पूरा विवरण (अधिकतम 8,000 अक्षर) लिखें। साथ में खंड/संहिता, अध्याय संख्या और अध्याय का पूरा नाम दें। गीता के लिए Chapter और Slok range दें।
+1. Dashboard में Programme चुनें।
+2. पूरे पाठ को Copy-Paste करें (अधिकतम 20,000 अक्षर)। अपना Hook और thumbnail पर दिखने वाला lesson नाम लिखें।
 3. तारीख और समय भारत के समय (Asia/Kolkata) में भरें।
 4. Generate Thumbnail Preview दबाएँ और पूरा चित्र जाँचें।
 5. Preview सही होने पर approval checkbox चुनें।
