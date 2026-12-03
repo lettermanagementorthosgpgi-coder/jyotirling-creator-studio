@@ -100,7 +100,7 @@ def main():
     now=datetime.now(timezone.utc)
     # Upload every selected pending item now, then let YouTube publish it at its chosen future time.
     # This avoids depending on GitHub cron precision for the actual public release moment.
-    due=[x for x in entries if x.get("status")=="pending"]
+    due=[x for x in entries if x.get("status")=="pending" and x.get("approved_by_user") is True]
     if not due: print("No pending uploads."); return
     yt=youtube_client()
     for item in sorted(due,key=lambda x:x["scheduled_at"]):
