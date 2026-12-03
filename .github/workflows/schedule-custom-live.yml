@@ -13,7 +13,7 @@ on:
         type: choice
         options: [bhagavad_gita, shiv_puran]
       topic:
-        description: "Today's exact topic / episode"
+        description: "Detailed user-written episode/prasang description (up to 8,000 characters)"
         required: true
         type: string
       tiny_title:
