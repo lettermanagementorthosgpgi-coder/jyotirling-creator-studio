@@ -17,7 +17,7 @@ GH_TOKEN = os.environ["GH_TOKEN"]
 PAGE_TOKEN = os.environ["FACEBOOK_PAGE_ACCESS_TOKEN"]
 PAGE_ID = os.environ["FACEBOOK_PAGE_ID"]
 GRAPH_VERSION = os.getenv("META_GRAPH_VERSION", "v27.0")
-QUEUE_PATH = "facebook_queue/queue.json"
+QUEUE_PATH = "modules/facebook_publisher/facebook_queue/queue.json"
 MAX_ZIP_BYTES = 180 * 1024 * 1024
 MAX_VIDEO_BYTES = 150 * 1024 * 1024
 
