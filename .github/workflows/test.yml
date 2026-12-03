@@ -1,0 +1,74 @@
+name: Creator Studio — Isolated Module Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  thumbnail-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image and Hindi shaping dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-dejavu-core fontconfig libraqm0 libharfbuzz0b libfribidi0
+          fc-cache -f
+          pip install -r modules/thumbnail_manager/requirements.txt
+      - name: Run AI Manager tests (no API keys / no publishing)
+        env:
+          PYTHONPATH: modules/thumbnail_manager
+        run: python -m unittest discover -s modules/thumbnail_manager/tests -v
+
+  sbv-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install SBV dependencies
+        run: pip install -r modules/sbv_creator/requirements.txt
+      - name: Run SBV Creator tests (no publishing)
+        env:
+          PYTHONPATH: modules/sbv_creator
+        run: python -m unittest discover -s modules/sbv_creator/tests -v
+
+  facebook-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dashboard dependencies
+        run: pip install -r modules/facebook_publisher/requirements.txt
+      - name: Run Facebook safety and storage tests
+        env:
+          PYTHONPATH: modules/facebook_publisher
+        run: python -m unittest discover -s modules/facebook_publisher/tests -v
+
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile all copied Python source files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          paths = list(Path("modules").rglob("*.py"))
+          for path in paths:
+              compile(path.read_text(encoding="utf-8"), str(path), "exec")
+          print(f"Syntax check passed for {len(paths)} Python files.")
+          PY
