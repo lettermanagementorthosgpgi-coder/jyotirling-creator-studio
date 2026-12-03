@@ -19,7 +19,7 @@ sys.path.insert(0, str(THUMBNAIL_ROOT))
 sys.path.insert(0, str(LIVE_ROOT))
 
 import live_scheduler as live  # noqa: E402
-from src.scripture_sources import find_primary_scripture_source  # noqa: E402
+from scripture_web_sources import fetch_shiv_puran_online  # noqa: E402
 
 
 def req(name: str) -> str:
@@ -39,50 +39,38 @@ def read_source_text(programme: str, lesson: dict) -> str:
         supplied = supplied.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
         if len(supplied) > 20000:
             raise ValueError("Source text exceeds 20,000 characters.")
+        lesson["source_provenance"] = {
+            "source_type": "user_supplied",
+            "description": "Exact source passage supplied through the Creator Studio dashboard.",
+        }
         return supplied
 
-    # If a scripture PDF has been synced into the private Creator Studio repository,
-    # use the existing page-grounded source adapter. Do not invent a match.
-    lookup_programme = "shiv_puran" if programme == "shivpuran" else "bhagavad_gita"
-    query = {
-        "programme": lookup_programme,
-        "title": lesson["title"],
-        "source_title": lesson["title"],
-        "chapter_number": lesson.get("chapter"),
-        "khanda_name": optional("STUDIO_KHANDA_NAME"),
-        "manual_book_mode": True,
-    }
-    section_index = optional("STUDIO_SECTION_INDEX")
-    if section_index:
-        query["section_index"] = int(section_index)
-    result = find_primary_scripture_source(query, source_dir=REPO_ROOT / "scripture_sources" / "pdfs")
-    if result.get("status") != "matched":
-        raise RuntimeError(
-            "Verified scripture text is not available. Paste the exact subject/source text "
-            "in STUDIO_SOURCE_TEXT or sync the primary scripture PDFs. "
-            f"Lookup status: {result.get('status')}"
-        )
-    excerpts = result.get("pages", [])
-    text = "\n\n".join(
-        f"PDF page {item.get('pdf_page')}: {item.get('excerpt', '')}"
-        for item in excerpts
-    ).strip()
-    if not text:
-        raise RuntimeError("The scripture source adapter returned no page-cited text.")
-    if len(text) > 20000:
-        text = text[:20000]
-    print(
-        "Grounded source:",
-        json.dumps(
-            {
-                "source_file": result.get("source_file"),
-                "chapter_heading": result.get("verified_chapter_heading"),
-                "pages": [x.get("pdf_page") for x in excerpts],
-            },
-            ensure_ascii=False,
-        ),
+    # Bhagavad Gita verses are fetched online one-by-one by
+    # live.generate_youtube_metadata() from the VedicScriptures endpoint.
+    if programme == "bhagavadgita":
+        return ""
+
+    # For Shiv Puran, retrieve only the selected chapter from the online Sanskrit
+    # source. No PDF checkout, file sync, or local scripture corpus is required.
+    chapter_details = optional("STUDIO_CHAPTER_DETAILS")
+    khanda_name = optional("STUDIO_KHANDA_NAME") or chapter_details
+    result = fetch_shiv_puran_online(
+        chapter=lesson.get("chapter"),
+        khanda_name=khanda_name,
+        title=lesson.get("title", ""),
     )
-    return text
+    lesson["source_provenance"] = {
+        "source_type": "online_sanskrit_primary_text",
+        "source_title": result["source_title"],
+        "chapter": result["chapter"],
+        "source_url": result["source_url"],
+        "source_note": result["source_note"],
+    }
+    print(
+        "Online Shiv Puran source:",
+        json.dumps(lesson["source_provenance"], ensure_ascii=False),
+    )
+    return result["source_text"]
 
 
 def load_approved_thumbnail(request_id: str, programme: str, tiny_title: str, subject: str) -> Path:
@@ -196,7 +184,7 @@ def main() -> None:
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
-    print("Generating Hindi/English SEO metadata from the supplied or PDF-grounded source…")
+    print("Generating Hindi/English SEO metadata from the supplied or online scripture source…")
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
     if not title or not description or not tags:
         raise RuntimeError("SEO generation returned incomplete metadata.")
