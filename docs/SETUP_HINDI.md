@@ -61,7 +61,7 @@ Optional Repository Variables:
 ## 5. पहला Thumbnail / Live test
 
 1. Dashboard में Programme, Topic, Tiny Title और Subject भरें।
-2. गीता के लिए Chapter और Slok range दें; शिव पुराण के लिए खंड/संहिता/अध्याय का स्पष्ट विवरण दें।
+2. “आज का प्रसंग — विस्तार से लिखें” बॉक्स में कथा/प्रसंग, पात्र और घटनाओं का पूरा विवरण (अधिकतम 8,000 अक्षर) लिखें। साथ में खंड/संहिता, अध्याय संख्या और अध्याय का पूरा नाम दें। गीता के लिए Chapter और Slok range दें।
 3. तारीख और समय भारत के समय (Asia/Kolkata) में भरें।
 4. Generate Thumbnail Preview दबाएँ और पूरा चित्र जाँचें।
 5. Preview सही होने पर approval checkbox चुनें।
