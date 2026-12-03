@@ -19,7 +19,7 @@ A new, private, independent control centre for Jyotirling Shivmath's YouTube Liv
 - `modules/sbv_creator/` — isolated SBV parsing and Shorts-manifest generation code.
 - `modules/facebook_publisher/` — isolated Facebook Reels worker and dashboard backend.
 - `modules/facebook_pages/` — Facebook video page/sitemap builder.
-- `modules/live_scheduler/scripture_web_sources.py` — chapter-scoped online scripture retrieval; no scripture PDFs are synced into this repository.
+- The dashboard accepts the full lesson text pasted by the user; AI creates SEO from that text and the supplied hook.
 - `docs/` — migration, setup, and validation notes.
 
 ## Operating principles
@@ -27,7 +27,7 @@ A new, private, independent control centre for Jyotirling Shivmath's YouTube Liv
 1. The dashboard is the only new control point; processing modules run from this repository.
 2. The daily Live form accepts programme, topic/chapter details, Tiny Title, date, and local time (Asia/Kolkata). It does not require the old sequential lesson selector.
 3. The existing AI Manager thumbnail composer and its approved master designs are reused; the Live workflow consumes the resulting approved image.
-4. Scripture text is fetched directly from public internet sources at run time, only for the selected verses/chapter. No Bhagavad Gita or Shiv Purana PDF is copied, synced, or stored in this repository. The source and chapter/verse identifiers are validated before AI writing.
+4. Paste the complete lesson (up to 20,000 characters) and supply your own hook. AI uses only that text to create the SEO title, description, hashtags and tags. No scripture PDF sync or separate scripture lookup is used.
 5. Each Short requires individual human approval before publication.
 6. Facebook Reels are processed only when an item is explicitly approved.
 7. Every workflow is idempotent where possible and records status/error details.
