@@ -205,7 +205,10 @@ async function writeQueue(path,obj,sha){
 }
 async function approveShort(item,datetime,platform,button){
  try{
-  const scheduled=scheduleIso(datetime);button.disabled=true;
+  if(!item.previewed)throw new Error("पहले actual Short video preview चलाकर देखें, फिर approval दें।");
+  const scheduled=scheduleIso(datetime),scheduledMs=Date.parse(scheduled),minimumLead=platform==="facebook"?10*60*1000:2*60*1000;
+  if(!Number.isFinite(scheduledMs)||scheduledMs<Date.now()+minimumLead)throw new Error(platform==="facebook"?"Facebook scheduled Reel कम-से-कम 10 मिनट आगे रखें।":"YouTube upload schedule कम-से-कम 2 मिनट आगे रखें।");
+  button.disabled=true;
   const path=platform==="youtube"?"modules/live_scheduler/upload_queue/queue.json":"modules/facebook_publisher/facebook_queue/queue.json";
   const q=await readQueue(path),tag=$("releaseTag").value.trim();
   if(q.value.queue.some(x=>Number(x.asset_id)===Number(item.zip.id)&&x.release_tag===tag))throw new Error("यह Short इस platform queue में पहले से मौजूद है।");
