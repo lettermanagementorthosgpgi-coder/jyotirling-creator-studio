@@ -1353,6 +1353,7 @@ def fetch_gita_verse_source(chapter, verse_start, verse_end):
 def generate_youtube_metadata(programme, lesson, research_context=None):
     """Generate high-quality metadata; never silently publish generic fallback."""
     source_title = str(lesson.get("title", "धार्मिक प्रवचन")).strip()
+    prasang_details = str(lesson.get("prasang_details", "")).strip()
     programme_name = "शिव महापुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
     suffix = "|Mahant Rajesh Kumar Tiwari"
     verse_range = str(lesson.get("verse_range", "")).strip() if programme == "bhagavadgita" else ""
@@ -1417,8 +1418,9 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
 उपयोगकर्ता द्वारा दिया गया पूरा मूल अर्थ/प्रवचन-पाठ (यदि उपलब्ध हो, तो इसी को प्राथमिक और निर्णायक स्रोत मानें):
 {user_source_text}
 स्रोत-नियम: {source_instruction}
+उपयोगकर्ता द्वारा विस्तार से लिखा गया आज का प्रसंग/कथा-विवरण (यह खोज और विषय-सीमा का मार्गदर्शन है, शास्त्रीय प्रमाण नहीं):
+{prasang_details}
 स्रोत-पहचान, संस्करण, खंड, अध्याय और सत्यापन विवरण: {json.dumps(source_provenance, ensure_ascii=False)}
-स्रोत-पहचान/उद्धरण: {json.dumps(source_provenance, ensure_ascii=False)}
 विशेष निर्देश: {range_instruction}
 YouTube पर इसी विषय की खोज से प्राप्त संदर्भ (केवल खोज-शब्द/प्रासंगिकता समझने हेतु; इन्हें शास्त्रीय प्रमाण न मानें):
 {json.dumps(research_context or [], ensure_ascii=False)}
@@ -1433,14 +1435,16 @@ YouTube पर इसी विषय की खोज से प्राप्
 3. DESCRIPTION में "श्लोक-दर-श्लोक भावार्थ" शीर्षक के नीचे सभी श्लोकों का क्रमवार सार दें। अंत में केवल इसी खंड का निष्कर्ष दें; पूरे अध्याय का प्रवचन होने का दावा न करें।
 4. verse_number संख्यात्मक हो। भावार्थ निश्चित न हो तो अनुमान न लगाएँ।
 यदि शिव पुराण का प्रसंग है:
-1. episode_points में केवल इसी प्रसंग के कम-से-कम 5 क्रमवार ठोस बिंदु दें।
-2. DESCRIPTION उन्हीं बिंदुओं का विस्तार हो। दूसरी कथा/खंड या सामान्य धार्मिक उपदेश न जोड़ें।
+1. पहले उपयोगकर्ता के विस्तृत प्रसंग-विवरण को ऑनलाइन चुने गए उसी खंड/अध्याय के स्रोत से मिलाएँ।
+2. यदि user description का मुख्य प्रसंग इस अध्याय में नहीं मिलता, तो source_match=false और source_mismatch_reason में कारण दें; episode_points/SEO न गढ़ें।
+3. यदि मेल खाता है तो source_match=true दें और केवल स्रोत में पुष्ट इसी प्रसंग के कम-से-कम 5 क्रमवार ठोस बिंदु दें।
+4. DESCRIPTION उन्हीं बिंदुओं का विस्तार हो। दूसरी कथा/खंड या सामान्य धार्मिक उपदेश न जोड़ें।
 TITLE: वास्तविक घटना/श्लोक-विषय शुरुआत में; खोज योग्य और जिज्ञासा-उत्पादक, भ्रामक नहीं; 100 अक्षरों के भीतर; अंत में ठीक suffix |Mahant Rajesh Kumar Tiwari।
 THUMBNAIL_HOOK: इसी पाठ के सबसे रोचक प्रमाणित तथ्य पर आधारित 3-8 शब्द; "अर्थ और जीवन-संदेश" जैसी सामान्य पंक्ति निषिद्ध।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
-केवल valid JSON लौटाएँ: {{"title":"...","thumbnail_hook":"...","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
+केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"...","thumbnail_hook":"...","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
 '''
     def extract_text(result):
         box = result.get("result", result) if isinstance(result, dict) else {}
@@ -1457,6 +1461,14 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                     return value.strip()
         raise ValueError("AI response में text नहीं मिला: " + json.dumps(result, ensure_ascii=False)[:700])
     def normalise(data, provider):
+        if source_provenance.get("source_type") == "online_sanskrit_primary_text":
+            if data.get("source_match") is not True:
+                reason = str(data.get("source_mismatch_reason", "")).strip()
+                raise ValueError(
+                    "आपके लिखे प्रसंग का चयनित ऑनलाइन शिव पुराण अध्याय से मिलान नहीं हुआ; "
+                    "सुरक्षा के लिए Live/SEO रोक दिया गया। "
+                    + (reason[:500] if reason else "विवरण और स्रोत अध्याय दोबारा जाँचें।")
+                )
         title = str(data.get("title", "")).strip()
         title = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", title, flags=re.I).strip()
         if not title:
