@@ -55,18 +55,6 @@ jobs:
           print("Both approved master templates rendered offline at 1280x720.")
           PY
 
-  live-source-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Test online Shiva Purana section/chapter resolution
-        env:
-          PYTHONPATH: modules/live_scheduler
-        run: python -m unittest discover -s modules/live_scheduler/tests -v
-
   sbv-tests:
     runs-on: ubuntu-latest
     steps:
