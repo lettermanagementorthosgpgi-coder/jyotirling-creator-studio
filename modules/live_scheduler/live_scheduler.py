@@ -1389,13 +1389,20 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
             ),
         }
     lesson["source_provenance"] = source_provenance
-    source_instruction = (
-        "नीचे दिया गया उपयोगकर्ता का मूल अर्थ/प्रवचन-पाठ ही आज की सामग्री का एकमात्र तथ्यात्मक आधार है। "
-        "उसके अर्थ, घटनाक्रम या निष्कर्ष में अपनी ओर से कुछ न जोड़ें; भाषा, क्रम, व्याकरण और प्रस्तुति सुधार सकते हैं। "
-        "यदि पाठ में कोई श्लोक/घटना शामिल नहीं है तो उसका उल्लेख न करें।"
-        if user_source_text else
-        "उपलब्ध प्रमाणित शास्त्रीय स्रोत के आधार पर ही लिखें।"
-    )
+    if source_provenance.get("source_type") == "online_sanskrit_primary_text":
+        source_instruction = (
+            "इस सामग्री में दिए गए ऑनलाइन अध्याय का संस्कृत मूल-पाठ सत्यापित है और उससे जुड़ा उसी अध्याय का अंग्रेज़ी अनुवाद संदर्भ के रूप में दिया गया है। "
+            "घटनाक्रम और पात्र केवल इसी अध्याय से लें। हिंदी विवरण अपनी मौलिक भाषा में लिखें; अंग्रेज़ी अनुवाद का वाक्य-दर-वाक्य अनुवाद या लंबा उद्धरण न करें। "
+            "स्रोत में न होने वाली घटना, संवाद, शिक्षा या निष्कर्ष न जोड़ें। खंड और अध्याय संख्या ज्यों की त्यों रखें।"
+        )
+    elif user_source_text:
+        source_instruction = (
+            "नीचे दिया गया मूल/उपयोगकर्ता का पाठ ही आज की सामग्री का निर्णायक तथ्यात्मक आधार है। "
+            "उसके अर्थ, घटनाक्रम या निष्कर्ष में अपनी ओर से कुछ न जोड़ें; भाषा, क्रम, व्याकरण और प्रस्तुति सुधार सकते हैं। "
+            "यदि पाठ में कोई श्लोक/घटना शामिल नहीं है तो उसका उल्लेख न करें।"
+        )
+    else:
+        source_instruction = "उपलब्ध प्रमाणित ऑनलाइन शास्त्रीय स्रोत के आधार पर ही लिखें।"
     range_instruction = (
         f"आज केवल {verse_range} पर प्रवचन है। Title, description, tags और hashtags में यही श्लोक-सीमा स्पष्ट रखें; पूरे अध्याय का प्रवचन होने का दावा न करें।"
         if verse_range else ""
@@ -1410,6 +1417,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
 उपयोगकर्ता द्वारा दिया गया पूरा मूल अर्थ/प्रवचन-पाठ (यदि उपलब्ध हो, तो इसी को प्राथमिक और निर्णायक स्रोत मानें):
 {user_source_text}
 स्रोत-नियम: {source_instruction}
+स्रोत-पहचान, संस्करण, खंड, अध्याय और सत्यापन विवरण: {json.dumps(source_provenance, ensure_ascii=False)}
 स्रोत-पहचान/उद्धरण: {json.dumps(source_provenance, ensure_ascii=False)}
 विशेष निर्देश: {range_instruction}
 YouTube पर इसी विषय की खोज से प्राप्त संदर्भ (केवल खोज-शब्द/प्रासंगिकता समझने हेतु; इन्हें शास्त्रीय प्रमाण न मानें):
@@ -1518,10 +1526,15 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             )
             if source_provenance.get("source_url"):
                 description += (
-                    f"\n\nशास्त्रीय संदर्भ: श्रीशिवमहापुराण, रुद्रसंहिता, युद्धखण्ड (पंचम), "
+                    f"\n\nशास्त्रीय संदर्भ: श्रीशिवमहापुराण, {source_provenance.get('section_title') or ''}, "
                     f"अध्याय {source_provenance.get('chapter')}।\n"
-                    f"ऑनलाइन संस्कृत मूल पाठ: {source_provenance['source_url']}"
+                    f"ऑनलाइन संस्कृत पाठ: {source_provenance['source_url']}"
                 )
+                if source_provenance.get("translation_url"):
+                    description += (
+                        f"\nअध्याय का संबद्ध अंग्रेज़ी अनुवाद (संदर्भ): "
+                        f"{source_provenance['translation_url']}"
+                    )
         minimum_words = 220 if verse_range else 180
         if len(description.split()) < minimum_words:
             raise ValueError(f"विषय-विशिष्ट विवरण बहुत छोटा है; कम-से-कम {minimum_words} शब्द आवश्यक")
