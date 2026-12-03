@@ -1,0 +1,79 @@
+"""Generate an approval preview from the copied, approved AI Manager master template.
+
+This path is intentionally offline: it does not call an image-generation API,
+YouTube, Facebook, or any external publishing endpoint.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime
+from pathlib import Path
+import sys
+
+MODULE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = MODULE_ROOT.parents[1]
+sys.path.insert(0, str(MODULE_ROOT))
+
+from src.thumbnail_composer import compose_thumbnail  # noqa: E402
+
+def required(name: str) -> str:
+    value = os.getenv(name, "").strip()
+    if not value:
+        raise ValueError(f"Missing required input: {name}")
+    return value
+
+def main() -> None:
+    request_id = required("STUDIO_REQUEST_ID")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{2,63}", request_id):
+        raise ValueError("STUDIO_REQUEST_ID may contain only letters, digits, '_' and '-' (3-64 chars).")
+
+    programme = required("STUDIO_PROGRAMME")
+    if programme not in ("bhagavad_gita", "shiv_puran"):
+        raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
+
+    tiny_title = required("STUDIO_TINY_TITLE")
+    subject = required("STUDIO_SUBJECT")
+    if len(tiny_title) > 180 or len(subject) > 180:
+        raise ValueError("Thumbnail text is too long. Shorten Tiny Title / Subject.")
+
+    output_dir = REPO_ROOT / "studio" / "generated-thumbnails"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    image_path = output_dir / f"{request_id}.png"
+
+    result = compose_thumbnail(
+        None,
+        image_path,
+        tiny_title,
+        video={
+            "programme": programme,
+            "manual_thumbnail_title": tiny_title,
+            "manual_thumbnail_lesson": subject,
+        },
+    )
+
+    manifest = {
+        "request_id": request_id,
+        "programme": programme,
+        "tiny_title": tiny_title,
+        "subject": subject,
+        "image_path": image_path.relative_to(REPO_ROOT).as_posix(),
+        "created_at": datetime.now().astimezone().isoformat(),
+        "composition": result,
+        "safety": {
+            "master_template_only": True,
+            "ai_image_api_called": False,
+            "youtube_api_called": False,
+            "facebook_api_called": False,
+            "published": False,
+        },
+    }
+    manifest_path = output_dir / f"{request_id}.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Thumbnail preview created: {image_path.relative_to(REPO_ROOT)}")
+    print(f"Manifest created: {manifest_path.relative_to(REPO_ROOT)}")
+    print("Safety check: no publishing APIs or image-generation APIs were called.")
+
+if __name__ == "__main__":
+    main()
