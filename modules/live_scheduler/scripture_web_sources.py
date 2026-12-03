@@ -61,11 +61,14 @@ def _chapter_number(chapter: int | str | None, title: str) -> int:
 
 
 def _is_yuddha_khanda(value: str) -> bool:
-    value = re.sub(r"[\s_-]+", "", value).casefold()
-    return any(token in value for token in (
-        "5", "पंचम", "पञ्चम", "युद्धखण्ड", "युद्धखंड", "yuddha",
-        "rudrasamhita5", "rudrasamhita(5)", "rudrasamhitapancham",
-    ))
+    compact = re.sub(r"[\s_-]+", "", value).casefold()
+    if any(token in compact for token in (
+        "युद्धखण्ड", "युद्धखंड", "yuddha", "पंचम", "पञ्चम",
+        "rudrasamhita(5)", "rudrasamhita5", "rudrasamhitapancham",
+    )):
+        return True
+    return bool(re.search(r"(?:खण्ड|खंड|khand|khanda)\s*[-:#]?\s*5\b", value, flags=re.IGNORECASE)
+                or re.fullmatch(r"\s*5\s*", value))
 
 
 def fetch_shiv_puran_online(
@@ -133,7 +136,6 @@ def fetch_shiv_puran_online(
         raise RuntimeError("ऑनलाइन पृष्ठ पर अपेक्षित अध्याय शीर्षक नहीं मिला.") from exc
 
     verse_lines: list[str] = []
-    speaker_lines: list[str] = []
     for line in lines[start + 1:]:
         if line.casefold().startswith("other editions"):
             break
@@ -143,25 +145,13 @@ def fetch_shiv_puran_online(
             continue
         if re.search(r"\|\|\s*\d+\s*\|\|", line):
             verse_lines.append(line)
-        elif re.search(r"\b(?:uvāca|uvaca)\s*\|", line, flags=re.IGNORECASE):
-            speaker_lines.append(line)
 
     if len(verse_lines) < 5:
         raise RuntimeError(
             f"अध्याय {chapter_number} के पर्याप्त संस्कृत श्लोक ऑनलाइन स्रोत से नहीं मिले."
         )
 
-    selected = []
-    speaker_index = 0
-    for verse in verse_lines:
-        if speaker_index < len(speaker_lines):
-            speaker = speaker_lines[speaker_index]
-            if not selected or selected[-1] != speaker:
-                selected.append(speaker)
-            speaker_index += 1
-        selected.append(verse)
-
-    source_text = "\n".join(selected)
+    source_text = "\n".join(verse_lines)
     if len(source_text) > max_chars:
         cut = source_text.rfind("||", 0, max_chars)
         if cut < 1000:
