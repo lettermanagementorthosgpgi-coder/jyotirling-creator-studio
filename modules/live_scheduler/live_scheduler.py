@@ -1354,6 +1354,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     """Generate high-quality metadata; never silently publish generic fallback."""
     source_title = str(lesson.get("title", "धार्मिक प्रवचन")).strip()
     prasang_details = str(lesson.get("prasang_details", "")).strip()
+    user_hook = str(lesson.get("user_hook", "")).strip()
     programme_name = "शिव महापुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
     suffix = "|Mahant Rajesh Kumar Tiwari"
     verse_range = str(lesson.get("verse_range", "")).strip() if programme == "bhagavadgita" else ""
@@ -1412,6 +1413,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
 आप एक वरिष्ठ हिंदी धार्मिक शोधकर्ता, YouTube SEO विशेषज्ञ और devotional content writer हैं।
 कार्यक्रम: {programme_name}
 आज का वास्तविक पाठ/प्रसंग: {source_title}
+उपयोगकर्ता द्वारा दिया गया Hook: {user_hook}
 आज की श्लोक-सीमा: {verse_range or "लागू नहीं"}
 प्रत्येक श्लोक का मूल संस्कृत पाठ और प्रकाशित हिंदी संदर्भ-भावार्थ:
 {json.dumps(verse_source, ensure_ascii=False)}
@@ -1435,12 +1437,11 @@ YouTube पर इसी विषय की खोज से प्राप्
 3. DESCRIPTION में "श्लोक-दर-श्लोक भावार्थ" शीर्षक के नीचे सभी श्लोकों का क्रमवार सार दें। अंत में केवल इसी खंड का निष्कर्ष दें; पूरे अध्याय का प्रवचन होने का दावा न करें।
 4. verse_number संख्यात्मक हो। भावार्थ निश्चित न हो तो अनुमान न लगाएँ।
 यदि शिव पुराण का प्रसंग है:
-1. पहले उपयोगकर्ता के विस्तृत प्रसंग-विवरण को ऑनलाइन चुने गए उसी खंड/अध्याय के स्रोत से मिलाएँ।
-2. यदि user description का मुख्य प्रसंग इस अध्याय में नहीं मिलता, तो source_match=false और source_mismatch_reason में कारण दें; episode_points/SEO न गढ़ें।
-3. यदि मेल खाता है तो source_match=true दें और केवल स्रोत में पुष्ट इसी प्रसंग के कम-से-कम 5 क्रमवार ठोस बिंदु दें।
-4. DESCRIPTION उन्हीं बिंदुओं का विस्तार हो। दूसरी कथा/खंड या सामान्य धार्मिक उपदेश न जोड़ें।
+1. केवल उपयोगकर्ता द्वारा paste किए गए पूरे पाठ को तथ्यात्मक आधार मानें; इंटरनेट से अध्याय खोजने या मिलान करने की जरूरत नहीं है।
+2. उसी पाठ में वर्णित घटनाओं और पात्रों के आधार पर SEO बनाएँ; पाठ से बाहर की कथा/घटना न जोड़ें।
+3. DESCRIPTION में उसी पाठ का सार और विषय-विशिष्ट खोज-शब्द शामिल करें।
 TITLE: वास्तविक घटना/श्लोक-विषय शुरुआत में; खोज योग्य और जिज्ञासा-उत्पादक, भ्रामक नहीं; 100 अक्षरों के भीतर; अंत में ठीक suffix |Mahant Rajesh Kumar Tiwari।
-THUMBNAIL_HOOK: इसी पाठ के सबसे रोचक प्रमाणित तथ्य पर आधारित 3-8 शब्द; "अर्थ और जीवन-संदेश" जैसी सामान्य पंक्ति निषिद्ध।
+THUMBNAIL_HOOK: उपयोगकर्ता ने जो Hook दिया है, उसी को प्राथमिकता दें; शब्द बदलकर अर्थ न बदलें। यदि Hook खाली हो तभी पाठ से 3-8 शब्द का सटीक Hook बनाएँ।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
