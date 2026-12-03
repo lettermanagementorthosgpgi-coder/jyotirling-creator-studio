@@ -257,6 +257,9 @@ def github_download_binary(path, local_path):
 def research_youtube_topic(youtube, programme, lesson):
     """Use YouTube search results as grounded keyword context, not as factual authority."""
     query = str(lesson.get("title", "")).strip()
+    hook = str(lesson.get("user_hook", "")).strip()
+    if hook:
+        query += " " + hook
     if programme == "bhagavadgita" and lesson.get("verse_range"):
         query += " " + str(lesson["verse_range"])
     if programme == "shivpuran":
