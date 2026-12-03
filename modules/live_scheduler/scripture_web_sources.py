@@ -85,12 +85,22 @@ def _get(url: str, limit: int = 2_500_000) -> str:
 
 
 def _normalise(value: str) -> str:
-    value = unicodedata.normalize("NFKD", value or "")
-    value = "".join(char for char in value if not unicodedata.combining(char))
-    value = value.casefold()
-    value = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", value)
-    return re.sub(r"\s+", " ", value).strip()
-
+    # NFKD decomposition strips virama/nukta from Devanagari and corrupts
+    # words such as युद्धखण्ड. Preserve Indic code points; de-accent Latin
+    # transliteration only so Yuddhakhaṇḍa still matches its index labels.
+    result: list[str] = []
+    for char in (value or "").casefold():
+        if "\\u0900" <= char <= "\\u097f":
+            result.append(char)
+            continue
+        decomposed = unicodedata.normalize("NFKD", char)
+        result.extend(
+            part for part in decomposed
+            if not unicodedata.combining(part)
+        )
+    text = "".join(result)
+    text = re.sub(r"[^a-z0-9\\u0900-\\u097f]+", " ", text)
+    return re.sub(r"\\s+", " ", text).strip()
 
 def _chapter_number(chapter: int | str | None, title: str) -> int:
     if chapter not in (None, ""):
