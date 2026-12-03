@@ -1,0 +1,101 @@
+import unittest
+from unittest.mock import patch
+
+from scripture_web_sources import (
+    _resolve_chapter_url,
+    _section_kind,
+    fetch_shiv_puran_online,
+)
+
+
+class ShivaPuranaOnlineSourceTests(unittest.TestCase):
+    def test_hindi_pancham_khand_maps_to_yuddha(self):
+        self.assertEqual(
+            _section_kind("रुद्र संहिता — पंचम खंड / युद्धखण्ड"),
+            "yuddha",
+        )
+
+    def test_english_yuddha_khand_maps_to_yuddha(self):
+        self.assertEqual(
+            _section_kind("Rudra Samhita (5), Yuddha Khanda"),
+            "yuddha",
+        )
+
+    def test_rudra_samhita_without_khand_is_not_guessed(self):
+        self.assertIsNone(_section_kind("Rudra Samhita"))
+
+    def test_resolve_chapter_inside_selected_section(self):
+        index = """
+        <a href="/book1">Book 1 - Visvesvarasamhita</a>
+        <a href="/book1-chapter17">Chapter 17</a>
+        <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a>
+        <a href="/yuddha-chapter16">Chapter 16</a>
+        <a href="/yuddha-chapter17">Chapter 17</a>
+        <a href="/yuddha-chapter18">Chapter 18</a>
+        <a href="/book3">Book 3 - Shatarudrasamhita</a>
+        <a href="/book3-chapter17">Chapter 17</a>
+        """
+        url, section = _resolve_chapter_url(index, "yuddha", 17)
+        self.assertEqual(
+            url,
+            "https://www.wisdomlib.org/yuddha-chapter17",
+        )
+        self.assertIn("Yuddha", section)
+
+    def test_retrieval_validates_section_and_chapter_and_uses_linked_translation(self):
+        index = """
+        <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a>
+        <a href="/chapter17">Chapter 17</a>
+        <a href="/book3">Book 3 - Shatarudrasamhita</a>
+        """
+        sanskrit = """
+        <p>The Shiva-purana Book 2.5 Chapter 17 (Sanskrit text)</p>
+        <h1>Chapter 17</h1>
+        <p>parent: Book 2.5 - Rudrasamhita (5): Yuddhakhand</p>
+        <a href="/english17">English text for this chapter is available</a>
+        <p>sanatkumara uvaca | || 1 ||</p>
+        <p>jaladhara uvaca | || 2 ||</p>
+        <p>vishnur uvaca | || 3 ||</p>
+        """
+        english = """
+        <h1>Chapter 17 - The fight between Vishnu and Jalandhara</h1>
+        <p>Sanatkumara narrates the battle and the events that follow.</p>
+        <p>Vishnu arrives to help the gods. Jalandhara challenges him.</p>
+        <p>The two warriors fight, and a boon is later requested.</p>
+        <h2>Footnotes and references:</h2>
+        <p>End notes.</p>
+        """
+        # Keep the linked translation long enough to be a useful AI research source.
+        english = english.replace(
+            "</h2>",
+            "<p>" + ("The chapter narrates the events in sequence. " * 45) + "</p></h2>",
+        )
+        with patch(
+            "scripture_web_sources._get",
+            side_effect=[index, sanskrit, english],
+        ):
+            result = fetch_shiv_puran_online(
+                chapter=17,
+                khanda_name="रुद्र संहिता — पंचम खंड",
+                title="अध्याय 17 — विष्णु और जलंधर का युद्ध",
+            )
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["chapter"], 17)
+        self.assertEqual(result["sanskrit_verse_count"], 3)
+        self.assertIn("Yuddha", result["section_title"])
+        self.assertIn("fight between Vishnu and Jalandhara", result["source_title"])
+        self.assertTrue(result["source_url"].endswith("/chapter17"))
+        self.assertTrue(result["translation_url"].endswith("/english17"))
+        self.assertIn("chapter narrates", result["source_text"].lower())
+
+    def test_missing_chapter_number_fails(self):
+        with self.assertRaises(ValueError):
+            fetch_shiv_puran_online(
+                chapter=None,
+                khanda_name="रुद्र संहिता — पंचम खंड",
+                title="जलंधर कथा",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
