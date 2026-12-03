@@ -1,15 +1,22 @@
-"""Chapter-scoped live retrieval for online scripture sources.
+"""Online, chapter-specific Shiva Purana retrieval.
 
-No scripture PDFs are copied into this repository. Bhagavad Gita verse text is
-retrieved by the existing VedicScriptures adapter in live_scheduler.py.
-The current Shiv Purana online adapter retrieves one Sanskrit chapter at a time
-from the Yuddha-khanda (Rudra-samhita 2.5) text hosted by Wisdomlib.
+The user supplies the khanda/samhita and adhyaya. This module resolves the
+chapter URL from the live Wisdomlib Sanskrit index (no hard-coded page IDs),
+validates the selected parent section and chapter number, then retrieves the
+linked English translation when available for accurate Hindi SEO research.
+
+The online edition is explicitly identified in the returned provenance because
+Shiva Purana editions differ in their section and chapter numbering.
 """
 from __future__ import annotations
 
 from html.parser import HTMLParser
 import re
+import unicodedata
 import urllib.request
+from urllib.parse import urljoin
+
+INDEX_URL = "https://www.wisdomlib.org/hinduism/book/shiva-purana-sanskrit"
 
 
 class _VisibleText(HTMLParser):
@@ -43,132 +50,288 @@ class _VisibleText(HTMLParser):
         return re.sub(r"[ \t]+", " ", "\n".join(self.parts)).strip()
 
 
+class _LinkCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.links: list[dict[str, str]] = []
+        self._active: dict[str, str] | None = None
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag == "a":
+            values = dict(attrs)
+            href = values.get("href", "")
+            if href:
+                self._active = {"href": href, "text": ""}
+
+    def handle_data(self, data: str) -> None:
+        if self._active is not None:
+            self._active["text"] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self._active is not None:
+            self._active["text"] = re.sub(r"\s+", " ", self._active["text"]).strip()
+            self.links.append(self._active)
+            self._active = None
+
+
+def _get(url: str, limit: int = 2_500_000) -> str:
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "JyotirlingCreatorStudio/1.0 (scripture chapter research)"},
+        method="GET",
+    )
+    with urllib.request.urlopen(request, timeout=35) as response:
+        return response.read(limit).decode("utf-8", errors="replace")
+
+
+def _normalise(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value or "")
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    value = value.casefold()
+    value = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
 def _chapter_number(chapter: int | str | None, title: str) -> int:
     if chapter not in (None, ""):
         value = int(chapter)
     else:
         match = re.search(
-            r"(?:अध्याय|अध्‍याय|chapter|adhyay)\s*[-:#]?\s*(\d{1,2})",
+            r"(?:अध्याय|अध्‍याय|chapter|adhyay)\s*[-:#]?\s*(\d{1,3})",
             title,
             flags=re.IGNORECASE,
         )
         if not match:
-            raise ValueError("शिव पुराण के लिए अध्याय संख्या दें (जैसे Adhyay 17).")
+            raise ValueError("शिव पुराण का अध्याय क्रमांक भी दें (उदाहरण: अध्याय 17).")
         value = int(match.group(1))
-    if not 1 <= value <= 59:
-        raise ValueError("ऑनलाइन Yuddha-khanda स्रोत में अध्याय 1 से 59 तक मान्य हैं.")
+    if not 1 <= value <= 500:
+        raise ValueError("शिव पुराण अध्याय क्रमांक मान्य सीमा 1–500 में होना चाहिए.")
     return value
 
 
-def _is_yuddha_khanda(value: str) -> bool:
-    compact = re.sub(r"[\s_-]+", "", value).casefold()
-    if any(token in compact for token in (
-        "युद्धखण्ड", "युद्धखंड", "yuddha", "पंचम", "पञ्चम",
-        "rudrasamhita(5)", "rudrasamhita5", "rudrasamhitapancham",
-    )):
-        return True
-    return bool(re.search(r"(?:खण्ड|खंड|khand|khanda)\s*[-:#]?\s*5\b", value, flags=re.IGNORECASE)
-                or re.fullmatch(r"\s*5\s*", value))
+def _section_kind(value: str) -> str | None:
+    text = _normalise(value)
+    # Hindi labels first; these are commonly used in the channel's chapter entries.
+    if "युद्ध" in text or "yuddha" in text or (
+        "rudra" in text and any(x in text for x in ("pancham", "pancam", "fifth", "5"))
+    ):
+        return "yuddha"
+    if "सृष्टि" in text or any(x in text for x in ("srishti", "srsti", "sristi")):
+        return "srishti"
+    if "सती" in text or "sati" in text:
+        return "sati"
+    if "पार्वती" in text or "parvati" in text:
+        return "parvati"
+    if "कुमार" in text or "kumara" in text:
+        return "kumara"
+    if "शतरुद्र" in text or "shatarudra" in text:
+        return "shatarudra"
+    if "कोटिरुद्र" in text or "kotirudra" in text:
+        return "kotirudra"
+    if "उमा" in text or re.search(r"\buma\b", text):
+        return "uma"
+    if "कैलास" in text or "कैलाश" in text or "kailasa" in text or "kailasha" in text:
+        return "kailasa"
+    if "पूर्व" in text or "purvabhaga" in text or "purvabhag" in text:
+        return "vayaviya_purva"
+    if "उत्तर" in text or "uttarabhaga" in text or "uttarabhag" in text:
+        return "vayaviya_uttara"
+    if any(x in text for x in ("विद्येश्वर", "विश्वेश्वर", "vidyeshvara", "vishvesvara", "vishveshvara")):
+        return "vishveshvara"
+    # Ordinal-only Rudra Samhita labels.
+    if "रुद्र" in text or "rudra" in text:
+        if any(x in text for x in ("प्रथम", "पहला", "first", " 1 ")):
+            return "srishti"
+        if any(x in text for x in ("द्वितीय", "दूसरा", "second", " 2 ")):
+            return "sati"
+        if any(x in text for x in ("तृतीय", "तीसरा", "third", " 3 ")):
+            return "parvati"
+        if any(x in text for x in ("चतुर्थ", "चौथा", "fourth", " 4 ")):
+            return "kumara"
+        if any(x in text for x in ("पंचम", "पञ्चम", "पांचवां", "पाँचवां", "fifth", " 5 ")):
+            return "yuddha"
+    return None
+
+
+SECTION_MARKERS = {
+    "vishveshvara": ("visvesvarasamhita", "vishvesvarasamhita", "vishveshvarasamhita"),
+    "srishti": ("sristikhanda", "srstikhanda", "srishtikhanda"),
+    "sati": ("satikhand", "satikha"),
+    "parvati": ("parvatikhanda", "parvatikha"),
+    "kumara": ("kumarakhanda", "kumarakha"),
+    "yuddha": ("yuddhakhanda", "yuddhakha"),
+    "shatarudra": ("shatarudrasamhita",),
+    "kotirudra": ("kotirudrasamhita",),
+    "uma": ("umasamhita",),
+    "kailasa": ("kailas samhita", "kailasasamhita"),
+    "vayaviya_purva": ("vayaviyasamhita 1", "purvabhaga", "purvabhag"),
+    "vayaviya_uttara": ("vayaviyasamhita 2", "uttarabhaga", "uttarabhag"),
+}
+
+
+def _has_section_marker(label: str, kind: str) -> bool:
+    normal = _normalise(label).replace(" ", "")
+    for marker in SECTION_MARKERS[kind]:
+        if marker.replace(" ", "") in normal:
+            return True
+    return False
+
+
+def _resolve_chapter_url(index_html: str, section_kind: str, chapter_number: int) -> tuple[str, str]:
+    parser = _LinkCollector()
+    parser.feed(index_html)
+    links = parser.links
+
+    selected_section = None
+    section_index = -1
+    for index, item in enumerate(links):
+        label = item["text"]
+        if _has_section_marker(label, section_kind):
+            selected_section = label
+            section_index = index
+            break
+    if selected_section is None:
+        raise RuntimeError(
+            "ऑनलाइन index में दिया गया संहिता/खंड नहीं मिला. खंड का नाम संस्करण के अनुसार पूरा लिखें."
+        )
+
+    for item in links[section_index + 1:]:
+        label = item["text"]
+        # Chapter links live after the section link and before the next Book/Section link.
+        if re.match(r"^(?:book|section)\s+\d", _normalise(label)):
+            break
+        match = re.fullmatch(r"chapter\s+(\d+)", _normalise(label))
+        if match and int(match.group(1)) == chapter_number:
+            return urljoin(INDEX_URL, item["href"]), selected_section
+
+    raise RuntimeError(
+        f"{selected_section} में अध्याय {chapter_number} का URL online index में नहीं मिला."
+    )
 
 
 def fetch_shiv_puran_online(
     chapter: int | str | None,
     khanda_name: str,
     title: str = "",
-    max_chars: int = 17000,
+    max_chars: int = 15000,
 ) -> dict:
-    """Fetch and validate only the requested Sanskrit chapter from Yuddha-khanda.
-
-    The page-id sequence for Book 2.5 is validated against chapters 15, 17,
-    18 and 23. A mismatch or changed website layout fails closed.
-    """
-    if not _is_yuddha_khanda(khanda_name or title):
+    """Resolve and retrieve precisely one chapter, failing closed on mismatch."""
+    chapter_number = _chapter_number(chapter, f"{khanda_name} {title}")
+    section_kind = _section_kind(f"{khanda_name} {title}")
+    if not section_kind:
         raise RuntimeError(
-            "अभी online source adapter शिव पुराण की रुद्रसंहिता के पंचम खंड "
-            "(युद्धखण्ड) के लिए configured है. अन्य खंड के लिए कृपया सही मूल पाठ "
-            "dashboard में paste करें; AI अनुमान से अध्याय नहीं बनाएगा."
+            "शिव पुराण का खंड/संहिता स्पष्ट नहीं है. कृपया रुद्र संहिता का खंड "
+            "या संबंधित संहिता का पूरा नाम दें."
         )
 
-    chapter_number = _chapter_number(chapter, f"{khanda_name} {title}")
-    # Wisdomlib's Book 2.5 chapter pages follow this verified page-id sequence.
-    doc_id = 377654 + chapter_number
-    source_url = (
-        "https://www.wisdomlib.org/hinduism/book/shiva-purana-sanskrit/"
-        f"d/doc{doc_id}.html"
-    )
-    request = urllib.request.Request(
-        source_url,
-        headers={"User-Agent": "JyotirlingCreatorStudio/1.0 (chapter-specific study reference)"},
-        method="GET",
-    )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            html = response.read(2_000_000).decode("utf-8", errors="replace")
+        index_html = _get(INDEX_URL)
+        chapter_url, section_title = _resolve_chapter_url(
+            index_html, section_kind, chapter_number
+        )
+        sanskrit_html = _get(chapter_url)
     except Exception as exc:
         raise RuntimeError(
-            f"शिव पुराण का ऑनलाइन संस्कृत स्रोत उपलब्ध नहीं हुआ: {type(exc).__name__}: {exc}"
+            f"शिव पुराण का ऑनलाइन अध्याय प्राप्त नहीं हुआ: {type(exc).__name__}: {exc}"
         ) from exc
 
-    parser = _VisibleText()
-    parser.feed(html)
-    page_text = parser.text()
-    expected_page = re.search(
-        rf"Shiva-purana\s+Book\s+2\.5\s+Chapter\s+{chapter_number}\s+\(Sanskrit text\)",
-        page_text,
-        flags=re.IGNORECASE,
-    )
-    expected_section = re.search(
-        r"parent:\s*Book\s+2\.5\s*-\s*Rudrasaṃhitā\s*\(5\):\s*Yuddhakhaṇḍa",
-        page_text,
-        flags=re.IGNORECASE,
-    )
-    if not expected_page or not expected_section:
-        raise RuntimeError(
-            "ऑनलाइन पृष्ठ का खंड/अध्याय मिलान सत्यापित नहीं हुआ. "
-            "गलत स्रोत को शास्त्र-पाठ मानकर उपयोग नहीं किया जाएगा."
-        )
-
+    text_parser = _VisibleText()
+    text_parser.feed(sanskrit_html)
+    page_text = text_parser.text()
     lines = [re.sub(r"\s+", " ", line).strip() for line in page_text.splitlines()]
-    heading = f"Chapter {chapter_number}"
-    try:
-        start = next(i for i, line in enumerate(lines) if line == heading)
-    except StopIteration as exc:
-        raise RuntimeError("ऑनलाइन पृष्ठ पर अपेक्षित अध्याय शीर्षक नहीं मिला.") from exc
-
-    verse_lines: list[str] = []
-    for line in lines[start + 1:]:
-        if line.casefold().startswith("other editions"):
-            break
-        if not line or line in ("< Previous", "Next >", "[English text for this chapter is available]"):
-            continue
-        if line.startswith("parent:") or line.startswith("[") or "Analyze grammar" in line:
-            continue
-        if re.search(r"\|\|\s*\d+\s*\|\|", line):
-            verse_lines.append(line)
-
-    if len(verse_lines) < 5:
+    header = " ".join(lines[:55])
+    page_heading = re.search(
+        rf"Shiva-purana\s+Book\s+[\d.]+\s+Chapter\s+{chapter_number}\s+\(Sanskrit text\)",
+        header,
+        flags=re.IGNORECASE,
+    )
+    parent_line = next((line for line in lines if line.startswith("parent:")), "")
+    if not page_heading or not parent_line:
         raise RuntimeError(
-            f"अध्याय {chapter_number} के पर्याप्त संस्कृत श्लोक ऑनलाइन स्रोत से नहीं मिले."
+            "वेबसाइट के पृष्ठ पर अपेक्षित अध्याय संख्या/खंड का सत्यापन नहीं हुआ."
+        )
+    if not _has_section_marker(parent_line, section_kind):
+        raise RuntimeError(
+            "ऑनलाइन पृष्ठ का parent खंड आपके चुने हुए खंड से मेल नहीं खाता; SEO रोक दिया गया."
         )
 
-    source_text = "\n".join(verse_lines)
-    if len(source_text) > max_chars:
-        cut = source_text.rfind("||", 0, max_chars)
-        if cut < 1000:
-            raise RuntimeError("अध्याय का ऑनलाइन पाठ निर्धारित सुरक्षित सीमा में फिट नहीं हुआ.")
-        source_text = source_text[:cut + 2].rstrip()
+    links = _LinkCollector()
+    links.feed(sanskrit_html)
+    translation_url = None
+    for item in links.links:
+        if "english text for this chapter is available" in _normalise(item["text"]):
+            translation_url = urljoin(chapter_url, item["href"])
+            break
+
+    chapter_heading = next(
+        (line for line in lines if line == f"Chapter {chapter_number}"), None
+    )
+    if not chapter_heading:
+        raise RuntimeError("सत्यापित ऑनलाइन पृष्ठ पर अध्याय शीर्षक नहीं मिला.")
+
+    sanskrit_verses = [
+        line for line in lines
+        if re.search(r"\|\|\s*\d+\s*\|\|", line)
+    ]
+    if len(sanskrit_verses) < 3:
+        raise RuntimeError(
+            "ऑनलाइन संस्कृत पृष्ठ से पर्याप्त क्रमांकित श्लोक नहीं मिले."
+        )
+
+    source_text = "\n".join(sanskrit_verses)
+    chapter_title = f"Chapter {chapter_number}"
+    source_language = "Sanskrit (IAST)"
+
+    # Retrieve the edition's linked English translation to help the AI produce
+    # an accurate Hindi episode summary. It must not be copied as a translation.
+    if translation_url:
+        try:
+            english_html = _get(translation_url)
+            english_parser = _VisibleText()
+            english_parser.feed(english_html)
+            english_lines = [
+                re.sub(r"\s+", " ", line).strip()
+                for line in english_parser.text().splitlines()
+            ]
+            title_index = next(
+                (i for i, line in enumerate(english_lines)
+                 if re.match(rf"^Chapter\s+{chapter_number}\s*[-–—]", line)),
+                None,
+            )
+            if title_index is None:
+                raise RuntimeError("linked English page does not show the expected chapter heading")
+            end_index = next(
+                (i for i in range(title_index + 1, len(english_lines))
+                 if english_lines[i].casefold().startswith("footnotes and references")),
+                len(english_lines),
+            )
+            english_body = "\n".join(x for x in english_lines[title_index:end_index] if x)
+            if len(english_body) > 1200:
+                source_text = english_body[:max_chars]
+                chapter_title = english_lines[title_index]
+                source_language = "English translation supported by linked Sanskrit chapter"
+        except Exception as exc:
+            # Sanskrit text still remains available; keep its provenance visible.
+            print(f"Linked English translation unavailable: {type(exc).__name__}: {exc}")
+
+    if len(source_text.strip()) < 400:
+        raise RuntimeError("अध्याय का online source पाठ बहुत छोटा/अपूर्ण है.")
 
     return {
         "status": "matched",
         "programme": "shiv_puran",
-        "source_title": "Shiva Purana Sanskrit — Rudra-samhita (5), Yuddha-khanda",
+        "source_edition": "Wisdomlib digital edition of Shiva Purana [sanskrit/english], based on the listed Motilal Banarsidass edition",
+        "source_title": chapter_title,
+        "section_title": section_title,
         "chapter": chapter_number,
-        "source_url": source_url,
+        "source_url": chapter_url,
+        "translation_url": translation_url,
+        "source_language": source_language,
         "source_text": source_text,
-        "verse_markers_found": len(verse_lines),
+        "sanskrit_verse_count": len(sanskrit_verses),
         "source_note": (
-            "Sanskrit source text for the requested chapter. Chapter numbering may "
-            "vary between editions; do not treat a modern translation/commentary as "
-            "the Sanskrit original."
+            "Use the chapter's events and order only. Write an original Hindi explanation; "
+            "do not reproduce or closely translate the linked English translation. "
+            "The Wisdomlib digital edition's numbering may differ from another printed edition."
         ),
     }
