@@ -140,6 +140,10 @@ def main() -> None:
     programme = "bhagavadgita" if programme_input == "bhagavad_gita" else "shivpuran"
 
     topic = req("STUDIO_TOPIC")
+    if len(topic) > 8000:
+        raise ValueError("Prasang description must not exceed 8,000 characters.")
+    topic_lines = [line.strip() for line in topic.splitlines() if line.strip()]
+    topic_label = (topic_lines[0] if topic_lines else topic)[:180]
     tiny_title = req("STUDIO_TINY_TITLE")
     subject = req("STUDIO_SUBJECT")
     chapter_details = optional("STUDIO_CHAPTER_DETAILS")
@@ -158,9 +162,10 @@ def main() -> None:
         request_id, programme_input, tiny_title, subject
     )
 
-    lesson_title = " — ".join(x for x in (chapter_details, topic) if x) or topic
+    lesson_title = " — ".join(x for x in (chapter_details, topic_label) if x) or topic_label
     lesson = {
         "title": lesson_title,
+        "prasang_details": topic,
         "manual_thumbnail_title": tiny_title,
         "manual_thumbnail_lesson": subject,
         "chapter": int(chapter) if chapter else None,
@@ -245,7 +250,7 @@ def main() -> None:
     records[request_id] = {
         "request_id": request_id,
         "programme": programme,
-        "topic": topic,
+        "topic": topic_label,
         "title": title,
         "scheduled_time": scheduled_time.isoformat(),
         "broadcast_id": broadcast_id,
