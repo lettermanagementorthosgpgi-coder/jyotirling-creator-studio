@@ -137,7 +137,7 @@ def _section_kind(value: str) -> str | None:
         return "shatarudra"
     if "कोटिरुद्र" in text or "kotirudra" in text:
         return "kotirudra"
-    if "उमा" in text or re.search(r"\buma\b", text):
+    if "उमा" in text or "umasamhita" in text or re.search(r"\buma\b", text):
         return "uma"
     if "कैलास" in text or "कैलाश" in text or "kailasa" in text or "kailasha" in text:
         return "kailasa"
