@@ -56,14 +56,12 @@ Optional Repository Variables:
 - `OPENAI_MODEL`
 - `SITE_BASE_URL`
 
-## 4. Scripture source PDF Sync
+## 4. शास्त्रों का पाठ सीधे इंटरनेट से
 
-पहले `SOURCE_MATERIALS_READ_TOKEN` जोड़ें। उसके बाद Dashboard में Sync Private Scripture Sources दबाएँ। यह केवल इन source PDFs की नई copies Creator Studio में रखेगा:
-- Shiv Puran PDF
-- Bhagavad Gita Hindi PDF
-- Sadhak-Sanjeevani PDF
+- **भगवद्गीता:** चुने गए अध्याय और श्लोक-खंड के प्रत्येक श्लोक का संस्कृत मूल पाठ तथा उपलब्ध हिंदी संदर्भ-भावार्थ VedicScriptures के ऑनलाइन API से अलग-अलग लिया जाता है। अध्याय/श्लोक संख्या का मिलान करके ही AI को सामग्री दी जाती है।
+- **शिव महापुराण:** चुने गए अध्याय का संस्कृत मूल पाठ ऑनलाइन Wisdomlib स्रोत से लिया जाता है। अभी स्वचालित adapter रुद्रसंहिता के पंचम खंड (युद्धखण्ड), अध्याय 1–59 के लिए configured है। अन्य खंड/संस्करण के लिए सही मूल पाठ dashboard में paste किया जा सकता है; सिस्टम अनुमान से पाठ नहीं बनाएगा।
 
-पुरानी repositories में कोई बदलाव नहीं होगा।
+दोनों शास्त्रों की PDF डाउनलोड, sync, repository में upload या किसी अलग PDF-access token की आवश्यकता नहीं है। हर Live request पर केवल चुने गए श्लोक/अध्याय का स्रोत लिया जाएगा।
 
 ## 5. पहला Thumbnail / Live test
 
