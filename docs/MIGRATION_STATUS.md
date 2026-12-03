@@ -32,3 +32,65 @@ The old workflows that delete assets from a Release or publish to external platf
 ## Not yet production-ready
 
 The modules must be wired together, secrets configured in the new repository, and non-publishing tests passed. Dashboard hosting and the safest authenticated GitHub Actions dispatch mechanism also need to be validated. No external publishing workflow is enabled during migration.
+
+
+## Implemented in the new repository
+
+### Isolated code and assets
+
+- Live Scheduler helpers, YouTube upload scheduler, Shorts renderer, requirements, approved Live master asset, and a clean Live progress file.
+- AI Manager thumbnail composer, source modules, tests, both approved Gita/Shiv Puran master designs, and a new manual-preview entrypoint.
+- SBV Creator parser/research code and tests.
+- Facebook Reels scheduler, application/dashboard source and tests.
+- Facebook video page builder and source workflow reference.
+- Original source workflows are kept under each module's `reference-workflows/` folder. They are not active root workflows.
+
+### New root workflows
+
+- `create-thumbnail.yml` — creates a preview with the copied AI Manager composer and the fixed master artwork.
+- `schedule-custom-live.yml` — after explicit approval, accepts a custom topic and date/time, reuses existing SEO generation, creates the Broadcast, and uploads the approved PNG thumbnail. It does not use sequential lesson progression.
+- `research-sbv.yml` — researches the SBV and adds/replaces only `shorts_manifest.json` in the selected Creator Studio Release. It does not clear other Release assets.
+- `render-shorts.yml` — renders videos from source.mp4 + manifest and stores review packages in the same Release. It does not publish.
+- `youtube-shorts-upload.yml` — processes the separate YouTube queue only after an item is explicitly added.
+- `facebook-reels-scheduler.yml` — processes only approved pending Facebook items in the clean new queue.
+- `build-facebook-pages.yml` — builds the Facebook video pages and sitemap inside this repository only.
+- `sync-private-scripture-sources.yml` — explicitly copies the two private scripture PDFs and the Gita source text PDF into this private repository.
+- `test.yml` — isolated tests and Python/JavaScript syntax checks; it performs no external publishing.
+
+### Dashboard
+
+- `studio/dashboard.html` is a local browser dashboard. It holds the fine-grained GitHub token in page memory only; it does not save it in localStorage or cookies.
+- `Open-Creator-Studio.bat` starts a local Python static server on Windows.
+- The dashboard provides thumbnail preview, approval-gated Live scheduling, SBV research, Shorts rendering, Release review, individual video preview and separate YouTube/Facebook approvals.
+- Each rendered Short has a separate metadata sidecar with source timecodes and subtitle cues. The dashboard extracts the MP4 from its ZIP package for actual review before enabling individual approval.
+- Private repository Pages hosting is intentionally not enabled. The dashboard is intended to be served locally so the private control page is not made public.
+
+## Test results
+
+The run at commit `3e04019eb9cb2260f00da4190ce5563427665166` passed all four jobs:
+- Thumbnail Manager tests
+- SBV Creator tests
+- Facebook safety/storage tests
+- Python syntax check
+
+The subsequent workflow revision adds JavaScript syntax checking and further changes to the dashboard, Live runner, MIME handling and workflows. These newest changes must pass the latest run before any production secrets are configured or live tasks are attempted.
+
+## Required new-repository secrets (not migrated automatically)
+
+GitHub does not expose old Actions secret values for copying. Configure credentials directly in this repository only when ready:
+- Live: `YOUTUBE_TOKEN_JSON`, `GEMINI_API_KEY`, and/or `OPENAI_API_KEY` as required.
+- YouTube Shorts uploader: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+- Facebook: `FACEBOOK_PAGE_ACCESS_TOKEN`, `FACEBOOK_PAGE_ID`.
+- Private PDF sync: `SOURCE_MATERIALS_READ_TOKEN` with Contents: Read-only access to the two source repositories.
+- SBV research: `OPENAI_API_KEY`; optional `OPENAI_MODEL` repository variable.
+
+Do not put any secret in tracked files, Release assets, screenshots or chat.
+
+## Not yet completed / production gate
+
+- Private source PDFs have not been synced yet; the new workflow is ready but requires `SOURCE_MATERIALS_READ_TOKEN`.
+- New-repository credentials have not been configured.
+- No YouTube Live Broadcast, YouTube Short, or Facebook Reel has been created or published from this new repository.
+- Full end-to-end tests with real credentials have not been run.
+- Existing website deployment has deliberately not been changed. Facebook video pages generated here remain within Creator Studio until a separate website migration is authorized.
+- Do not disable, archive, or modify any existing source repository. Keep using the old systems until the new repository passes real-world tests and is explicitly adopted by the user.
