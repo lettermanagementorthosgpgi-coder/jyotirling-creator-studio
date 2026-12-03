@@ -121,10 +121,9 @@ def _chapter_number(chapter: int | str | None, title: str) -> int:
 
 def _section_kind(value: str) -> str | None:
     text = _normalise(value)
-    # Hindi labels first; these are commonly used in the channel's chapter entries.
-    if "युद्ध" in text or "yuddha" in text or (
-        "rudra" in text and any(x in text for x in ("pancham", "pancam", "fifth", "5"))
-    ):
+
+    # Specific khanda/samhita names first.
+    if "युद्ध" in text or "yuddha" in text:
         return "yuddha"
     if "सृष्टि" in text or any(x in text for x in ("srishti", "srsti", "sristi")):
         return "srishti"
@@ -134,7 +133,7 @@ def _section_kind(value: str) -> str | None:
         return "parvati"
     if "कुमार" in text or "kumara" in text:
         return "kumara"
-    if "शतरुद्र" in text or "shatarudra" in text:
+    if "शतरुद्र" in text or "shatarudra" in text or "satarudra" in text:
         return "shatarudra"
     if "कोटिरुद्र" in text or "kotirudra" in text:
         return "kotirudra"
@@ -146,22 +145,32 @@ def _section_kind(value: str) -> str | None:
         return "vayaviya_purva"
     if "उत्तर" in text or "uttarabhaga" in text or "uttarabhag" in text:
         return "vayaviya_uttara"
-    if any(x in text for x in ("विद्येश्वर", "विश्वेश्वर", "vidyeshvara", "vishvesvara", "vishveshvara")):
+    if any(x in text for x in ("विद्येश्वर", "विश्वेश्वर", "vidyeshvara", "visvesvara", "vishvesvara", "vishveshvara")):
         return "vishveshvara"
-    # Ordinal-only Rudra Samhita labels.
+
+    # Some users specify a numbered online Rudra-samhita sub-book.
+    numbered = re.search(r"\brudrasamhita\s+2\s+([1-5])\b", text)
+    if numbered:
+        return {
+            "1": "srishti",
+            "2": "sati",
+            "3": "parvati",
+            "4": "kumara",
+            "5": "yuddha",
+        }[numbered.group(1)]
+
     if "रुद्र" in text or "rudra" in text:
-        if any(x in text for x in ("प्रथम", "पहला", "first", " 1 ")):
+        if any(x in text for x in ("प्रथम", "पहला", "first")) or re.search(r"\brudrasamhita\s+1\b", text):
             return "srishti"
-        if any(x in text for x in ("द्वितीय", "दूसरा", "second", " 2 ")):
+        if any(x in text for x in ("द्वितीय", "दूसरा", "second")):
             return "sati"
-        if any(x in text for x in ("तृतीय", "तीसरा", "third", " 3 ")):
+        if any(x in text for x in ("तृतीय", "तीसरा", "third")):
             return "parvati"
-        if any(x in text for x in ("चतुर्थ", "चौथा", "fourth", " 4 ")):
+        if any(x in text for x in ("चतुर्थ", "चौथा", "fourth")):
             return "kumara"
-        if any(x in text for x in ("पंचम", "पञ्चम", "पांचवां", "पाँचवां", "fifth", " 5 ")):
+        if any(x in text for x in ("पंचम", "पञ्चम", "पांचवां", "पाँचवां", "fifth")):
             return "yuddha"
     return None
-
 
 SECTION_MARKERS = {
     "vishveshvara": ("visvesvarasamhita", "vishvesvarasamhita", "vishveshvarasamhita"),
