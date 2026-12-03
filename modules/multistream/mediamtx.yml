@@ -1,0 +1,16 @@
+# Local RTMP ingest for the phone camera. Do not expose port 1935 publicly.
+logLevel: info
+logDestinations: [stdout]
+rtmp: yes
+rtmpAddress: :1935
+rtsp: no
+srt: no
+webrtc: no
+hls: no
+playback: no
+api: no
+metrics: no
+pprof: no
+paths:
+  phone:
+    source: publisher
