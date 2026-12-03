@@ -22,10 +22,51 @@ def gh(path, method="GET", data=None):
         if e.code==404:return None
         raise RuntimeError(f"GitHub API {e.code}: {e.read().decode(errors='replace')[:1000]}")
 
-def save_queue(obj, sha):
-    body={"message":"Update YouTube upload queue status","content":__import__("base64").b64encode(json.dumps(obj,ensure_ascii=False,indent=2).encode()).decode(),"branch":"main"}
-    if sha: body["sha"]=sha
-    gh("/repos/"+REPO+"/contents/"+QUEUE_PATH,"PUT",body)
+def save_queue(obj, sha=None):
+    """Merge local status changes with concurrent dashboard queue additions."""
+    import base64
+    path = "/repos/" + REPO + "/contents/" + QUEUE_PATH
+
+    def item_key(item):
+        return (str(item.get("release_tag", "")), str(item.get("asset_id", item.get("asset_name", ""))))
+
+    for attempt in range(1, 4):
+        latest = gh(path)
+        if latest and latest.get("content"):
+            current_obj = json.loads(base64.b64decode(latest["content"]).decode("utf-8"))
+            current_items = current_obj.get("queue", [])
+        else:
+            current_items = []
+
+        merged = {}
+        order = []
+        for item in current_items:
+            key = item_key(item)
+            if key not in merged:
+                order.append(key)
+            merged[key] = item
+        for item in obj.get("queue", []):
+            key = item_key(item)
+            if key not in merged:
+                order.append(key)
+            # The worker's latest in-memory status for this item wins; new dashboard
+            # items that arrived during processing are retained from current_items.
+            merged[key] = item
+
+        obj["queue"] = [merged[key] for key in order]
+        body = {
+            "message": "Update YouTube upload queue status",
+            "content": base64.b64encode(json.dumps(obj, ensure_ascii=False, indent=2).encode()).decode(),
+            "branch": "main",
+        }
+        if latest and latest.get("sha"):
+            body["sha"] = latest["sha"]
+        try:
+            gh(path, "PUT", body)
+            return
+        except RuntimeError as exc:
+            if "GitHub API 409" not in str(exc) or attempt == 3:
+                raise
 
 def youtube_client():
     required=["YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN"]
