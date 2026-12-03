@@ -1498,7 +1498,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         if not lesson["thumbnail_hook"] or len(lesson["thumbnail_hook"]) > 70:
             raise ValueError("विषय-विशिष्ट thumbnail_hook नहीं मिला या बहुत लंबा है")
 
-        if verse_range:
+        if programme == "bhagavadgita" and verse_range:
             expected_verses = list(range(int(lesson["verse_start"]), int(lesson["verse_end"]) + 1))
             verse_notes = data.get("per_verse_notes")
             if not isinstance(verse_notes, list):
@@ -1530,7 +1530,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         else:
             episode_points = data.get("episode_points")
             if not isinstance(episode_points, list) or len(episode_points) < 5:
-                raise ValueError("शिव पुराण के इसी प्रसंग के कम-से-कम 5 क्रमवार बिंदु आवश्यक हैं")
+                raise ValueError("दिए गए पूरे पाठ के कम-से-कम 5 क्रमवार मुख्य बिंदु आवश्यक हैं")
             if any(not str(point).strip() for point in episode_points):
                 raise ValueError("शिव पुराण के प्रसंग-बिंदुओं में खाली प्रविष्टि है")
             description = description.split("प्रसंग के मुख्य चरण:", 1)[0].rstrip()
