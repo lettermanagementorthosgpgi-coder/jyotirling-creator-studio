@@ -162,8 +162,12 @@ async function previewShortVideo(item,holder,button){
   const bytes=await assetBytes(item.zip),blob=await extractMp4(bytes),url=URL.createObjectURL(blob);
   const video=document.createElement("video");video.controls=true;video.preload="metadata";video.src=url;video.style.width="100%";video.style.maxHeight="560px";video.style.marginTop="10px";
   holder.appendChild(video);
-  item.previewed=true;button.textContent="Video preview loaded";
-  status("shortStatus","Short "+item.num+" का actual MP4 preview loaded। Video देखकर approval दें।","ok");
+  item.previewed=false;button.textContent="Video loaded — play it fully";
+  video.addEventListener("ended",()=>{
+   item.previewed=true;button.textContent="Video watched — approval enabled";
+   status("shortStatus","Short "+item.num+" पूरा देखा गया। अब अलग platform approval दे सकते हैं।","ok");
+  },{once:true});
+  status("shortStatus","Short "+item.num+" का actual MP4 preview loaded। Approval के लिए पूरा video play करें।","ok");
  }catch(e){button.disabled=false;button.textContent="Preview Video";status("shortStatus",e.message,"err");}
 }
 async function loadShorts(){
