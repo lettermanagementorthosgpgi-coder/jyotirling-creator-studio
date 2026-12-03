@@ -9,7 +9,7 @@ DATA_DIR = Path(os.getenv("DATA_DIR", "./data")).resolve()
 MAX_IMPORT_MB = int(os.getenv("MAX_IMPORT_MB", "1200"))
 
 # Read-only source for Friday Release Shorts packages
-SOURCE_REPOSITORY = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirlingshivmathlive")
+SOURCE_REPOSITORY = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirling-creator-studio")
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "https://jyotirlingshivmath.in")
 
 # Meta Page connection (keep encryption key in the backend secret manager only)
