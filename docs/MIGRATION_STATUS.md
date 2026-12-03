@@ -12,7 +12,7 @@
 Copy application source, unit tests, safe example configuration, workflow definitions as inactive reference files, and the approved static master-thumbnail assets.
 
 Do not copy:
-- Scripture PDFs or large source-text archives; scripture passages are fetched directly from public online sources for the requested chapter/verse range.
+- Scripture PDFs or large source-text archives; the dashboard uses the complete lesson text pasted by the user.
 - GitHub Actions secrets, OAuth/client secrets, access tokens, local credential files, or `.env` files containing live values.
 - Production `progress.json`, upload queues, Facebook queues, or live broadcast state into active queues.
 - Generated report databases, temporary media, old release packages, or obsolete thumbnails unless a specific migration need is established.
@@ -28,15 +28,13 @@ The old workflows that delete assets from a Release or publish to external platf
 | SBV Shorts preparation | `jyotirling-sbv-creator` | Copy parser, AI provider adapter, tests, and validation; redesign release handoff so it cannot clear an existing external Release |
 | Facebook Reels | `jyotirling-shorts-review-dashboard` | Copy worker/backend and UI source; create a clean approval queue |
 | Facebook video pages | `jyotirling-shivmath-facebook` | Copy page builder and safe workflow source |
-| Scripture text | Public online sources | Fetch only the selected verses/chapter at run time; do not copy or sync scripture PDFs |
+| Scripture text | User-pasted lesson | Paste the complete lesson in Dashboard; AI generates SEO from that text and the supplied hook |
 
-## Scripture retrieval design
+## Scripture text and SEO design
 
-- Bhagavad Gita: fetch each requested verse individually from the existing VedicScriptures online API; validate returned chapter and verse numbers before generating SEO.
-- Shiva Purana: fetch the online Sanskrit index, resolve the selected samhita/khand and chapter link, then verify that the page title and parent section match. Where available, fetch the English translation linked from that exact Sanskrit chapter for research context.
-- The user supplies the selected khanda/samhita, numeric adhyaya, full chapter title, and a detailed prasang description (up to 8,000 characters) in the dashboard. The AI compares that description with the retrieved chapter; if the central episode does not match, it stops instead of producing SEO. Do not assume chapter numbers match across printed editions.
-- The Shiva Purana source is the Wisdomlib digital Sanskrit/English index. The selected Sanskrit chapter page and its linked English chapter translation are retrieved at run time where available. The SEO prompt is instructed to write original Hindi content, not copy or closely translate the published translation. The exact Sanskrit page and linked translation URL are included in provenance.
-- If a section/chapter cannot be resolved or the page does not match, the Live workflow stops rather than inventing events. An exact passage may be pasted into the dashboard as a manual source instead.
+- No PDF sync, scripture API lookup, or chapter-index search is part of the Creator Studio flow.
+- The user pastes the complete lesson (up to 20,000 characters) and supplies the hook.
+- AI creates only the SEO title, description, hashtags, and tags from the supplied text.
 
 ## Not yet production-ready
 
@@ -98,7 +96,7 @@ Do not put any secret in tracked files, Release assets, screenshots or chat.
 
 ## Not yet completed / production gate
 
-- Online source retrieval has not yet completed end-to-end verification with live AI credentials. No scripture PDF sync or source-repository token is required.
+- The user-pasted full-lesson workflow is implemented; end-to-end verification still requires the new repository's AI and YouTube credentials.
 - New-repository credentials have not been configured.
 - No YouTube Live Broadcast, YouTube Short, or Facebook Reel has been created or published from this new repository.
 - Full end-to-end tests with real credentials have not been run.
