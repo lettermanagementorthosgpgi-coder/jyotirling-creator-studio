@@ -339,7 +339,7 @@ def fetch_shiv_puran_online(
     return {
         "status": "matched",
         "programme": "shiv_puran",
-        "source_edition": "Wisdomlib digital edition of Shiva Purana [sanskrit/english], based on the listed Motilal Banarsidass edition",
+        "source_edition": "Wisdomlib digital Shiva Purana Sanskrit/English index; linked English chapter pages identify the J. L. Shastri (1950) translation where shown",
         "source_title": chapter_title,
         "section_title": section_title,
         "chapter": chapter_number,
