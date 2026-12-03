@@ -8,7 +8,7 @@ from googleapiclient.http import MediaIoBaseUpload
 API="https://api.github.com"
 REPO=os.environ["GH_REPOSITORY"]
 TOKEN=os.environ["GH_TOKEN"]
-QUEUE_PATH="upload_queue/queue.json"
+QUEUE_PATH="modules/live_scheduler/upload_queue/queue.json"
 SCOPE=["https://www.googleapis.com/auth/youtube.upload"]
 
 def gh(path, method="GET", data=None):
