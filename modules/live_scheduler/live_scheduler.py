@@ -955,13 +955,16 @@ def create_thumbnail(
 
 def upload_thumbnail(youtube, video_id, image_path):
     """
-    तैयार thumbnail को YouTube broadcast पर upload करता है।
+    Upload the generated JPEG or PNG thumbnail with its actual MIME type.
+    The new Creator Studio AI Manager composer produces PNG previews.
     """
+    image_path = str(image_path)
+    mimetype = "image/png" if image_path.lower().endswith(".png") else "image/jpeg"
     youtube.thumbnails().set(
         videoId=video_id,
         media_body=MediaFileUpload(
             image_path,
-            mimetype="image/jpeg",
+            mimetype=mimetype,
             resumable=True
         )
     ).execute()
