@@ -21,6 +21,26 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
             "yuddha",
         )
 
+
+    def test_indexed_shiva_purana_samhitas_are_recognized(self):
+        cases = {
+            "Viśveśvarasaṃhitā": "vishveshvara",
+            "Rudrasaṃhitā (1): Sṛṣṭikhaṇḍa": "srishti",
+            "Rudrasaṃhitā (2): Satīkhaṇḍa": "sati",
+            "Rudrasaṃhitā (3): Pārvatīkhaṇḍa": "parvati",
+            "Rudrasaṃhitā (4): Kumārakhaṇḍa": "kumara",
+            "Rudrasaṃhitā (5): Yuddhakhaṇḍa": "yuddha",
+            "Śatarudrasaṃhitā": "shatarudra",
+            "Koṭirudrasaṃhitā": "kotirudra",
+            "Umāsaṃhitā": "uma",
+            "Kailāsasaṃhitā": "kailasa",
+            "Vāyavīyasaṃhitā (1): Pūrvabhāga": "vayaviya_purva",
+            "Vāyavīyasaṃhitā (2): Uttarabhāga": "vayaviya_uttara",
+        }
+        for label, expected in cases.items():
+            with self.subTest(label=label):
+                self.assertEqual(_section_kind(label), expected)
+
     def test_rudra_samhita_without_khand_is_not_guessed(self):
         self.assertIsNone(_section_kind("Rudra Samhita"))
 
