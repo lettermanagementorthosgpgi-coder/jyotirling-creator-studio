@@ -29,7 +29,7 @@ on:
         required: false
         type: string
       chapter:
-        description: "Bhagavad Gita chapter number (required for Gita); optional Shiv Puran chapter if numeric"
+        description: "Chapter number for the selected Gita or Shiva Purana online edition"
         required: false
         type: string
       verse_start:
@@ -59,7 +59,7 @@ on:
         required: false
         type: string
       khanda_name:
-        description: "Shiv Puran khanda / section; online auto source currently supports Pancham/Yuddha Khanda"
+        description: "Complete Shiva Purana samhita/khanda name as shown in the chosen online edition"
         required: false
         type: string
       section_index:
