@@ -179,7 +179,7 @@ SECTION_MARKERS = {
     "parvati": ("parvatikhanda", "parvatikha"),
     "kumara": ("kumarakhanda", "kumarakha"),
     "yuddha": ("yuddhakhanda", "yuddhakha"),
-    "shatarudra": ("shatarudrasamhita",),
+    "shatarudra": ("shatarudrasamhita", "satarudrasamhita"),
     "kotirudra": ("kotirudrasamhita",),
     "uma": ("umasamhita",),
     "kailasa": ("kailas samhita", "kailasasamhita"),
