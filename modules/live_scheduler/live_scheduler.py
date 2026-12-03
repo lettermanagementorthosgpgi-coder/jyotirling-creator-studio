@@ -2,7 +2,6 @@ import base64
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.error
@@ -16,6 +15,7 @@ from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from scripture_web_sources import fetch_shiv_puran_online
 
 try:
     from google import genai
@@ -1346,55 +1346,6 @@ def fetch_gita_verse_source(chapter, verse_start, verse_end):
 
 
 
-def extract_sadhak_sanjeevani_pdf_text(chapter, verse_start, verse_end):
-    """OCR verified pages for the initial Gita chapter 1, verses 12–22 test."""
-    if (int(chapter), int(verse_start), int(verse_end)) != (1, 12, 22):
-        raise ValueError(
-            "PDF OCR का पहला सत्यापित परीक्षण अभी केवल गीता अध्याय 1, श्लोक 12–22 "
-            "के लिये उपलब्ध है। अन्य सीमा के लिये SOURCE_TEXT में मूल पाठ दें।"
-        )
-    pdf_path = "Sadhak-Sanjeevani-Hindi.pdf"
-    if not os.path.isfile(pdf_path):
-        raise FileNotFoundError("Repository में Sadhak-Sanjeevani-Hindi.pdf नहीं मिली।")
-    try:
-        import fitz
-    except ImportError as error:
-        raise RuntimeError("PDF OCR के लिये PyMuPDF उपलब्ध नहीं है।") from error
-    document = fitz.open(pdf_path)
-    first_pdf_page, last_pdf_page = 38, 45
-    if len(document) < last_pdf_page:
-        document.close()
-        raise RuntimeError("PDF के पृष्ठों की संख्या अपेक्षा से कम है।")
-    extracted_pages = []
-    try:
-        for page_number in range(first_pdf_page, last_pdf_page + 1):
-            page = document[page_number - 1]
-            pixmap = page.get_pixmap(matrix=fitz.Matrix(1.4, 1.4), alpha=False)
-            result = subprocess.run(
-                ["tesseract", "stdin", "stdout", "-l", "hin", "--psm", "4"],
-                input=pixmap.tobytes("png"),
-                capture_output=True,
-                timeout=60,
-                check=False
-            )
-            if result.returncode != 0:
-                detail = result.stderr.decode("utf-8", errors="replace")[:500]
-                raise RuntimeError(f"PDF पृष्ठ {page_number} का हिंदी OCR विफल: {detail}")
-            page_text = result.stdout.decode("utf-8", errors="replace").strip()
-            if len(page_text) < 100:
-                raise RuntimeError(f"PDF पृष्ठ {page_number} से पर्याप्त हिंदी पाठ नहीं मिला।")
-            extracted_pages.append(
-                f"\n[साधक-संजीवनी PDF का पृष्ठ {page_number}]\n{page_text}"
-            )
-            log(f"साधक-संजीवनी OCR: PDF पृष्ठ {page_number}/{last_pdf_page} पढ़ा गया।")
-    finally:
-        document.close()
-    source_text = "\n".join(extracted_pages).strip()
-    if len(source_text) < 5000:
-        raise RuntimeError("PDF OCR से पर्याप्त स्रोत-पाठ प्राप्त नहीं हुआ; SEO रोक दिया गया।")
-    return source_text
-
-
 # ============================================================
 # GEMINI SEO METADATA GENERATION
 # ============================================================
@@ -1416,6 +1367,28 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
             lesson.get("verse_start"),
             lesson.get("verse_end")
         )
+
+    source_provenance = lesson.get("source_provenance", {})
+    if not isinstance(source_provenance, dict):
+        raise ValueError("शास्त्रीय स्रोत की provenance संरचना अमान्य है।")
+    if programme == "bhagavadgita" and verse_source and not source_provenance:
+        chapter_number = int(lesson["chapter"])
+        source_provenance = {
+            "source_type": "online_verse_api",
+            "source_title": "VedicScriptures — Bhagavad Gita verse API",
+            "chapter": chapter_number,
+            "verse_start": int(lesson["verse_start"]),
+            "verse_end": int(lesson["verse_end"]),
+            "source_url": (
+                f"https://vedicscriptures.github.io/slok/{chapter_number}/"
+                f"{int(lesson['verse_start'])}"
+            ),
+            "source_note": (
+                "Each selected verse was fetched individually and its chapter/verse "
+                "identifiers were checked before AI metadata generation."
+            ),
+        }
+    lesson["source_provenance"] = source_provenance
     source_instruction = (
         "नीचे दिया गया उपयोगकर्ता का मूल अर्थ/प्रवचन-पाठ ही आज की सामग्री का एकमात्र तथ्यात्मक आधार है। "
         "उसके अर्थ, घटनाक्रम या निष्कर्ष में अपनी ओर से कुछ न जोड़ें; भाषा, क्रम, व्याकरण और प्रस्तुति सुधार सकते हैं। "
@@ -2240,16 +2213,42 @@ def main():
             lesson["verse_end"] = verse_end
             lesson["verse_range"] = f"श्लोक {verse_start}–{verse_end}"
             if not source_text:
-                try:
-                    source_text = extract_sadhak_sanjeevani_pdf_text(
-                        chapter, verse_start, verse_end
-                    )
-                    lesson["user_source_text_limit"] = 40000
-                    log("स्रोत: Sadhak-Sanjeevani-Hindi.pdf से हिंदी OCR सफल।")
-                except Exception as error:
-                    fail(f"PDF से स्रोत-पाठ नहीं निकाला जा सका: {error}")
+                lesson["source_provenance"] = {
+                    "source_type": "online_verse_api",
+                    "source_title": "VedicScriptures — Bhagavad Gita verse API",
+                    "chapter": chapter,
+                    "verse_start": verse_start,
+                    "verse_end": verse_end,
+                    "source_url": f"https://vedicscriptures.github.io/slok/{chapter}/{verse_start}",
+                    "source_note": "Selected verses are fetched individually and validated before AI writing.",
+                }
         elif not source_text:
-            fail("SOURCE_TEXT में अपना अर्थ/प्रवचन-पाठ पेस्ट करें।")
+            khanda_name = (
+                os.environ.get("SHIV_PURAN_KHANDA", "").strip()
+                or os.environ.get("KHANDA_NAME", "").strip()
+                or lesson.get("title", "")
+            )
+            try:
+                online_source = fetch_shiv_puran_online(
+                    chapter=lesson.get("chapter"),
+                    khanda_name=khanda_name,
+                    title=lesson.get("title", ""),
+                )
+            except Exception as error:
+                fail(f"शिव पुराण का online मूल स्रोत सत्यापित नहीं हुआ: {error}")
+            source_text = online_source["source_text"]
+            lesson["source_provenance"] = {
+                "source_type": "online_sanskrit_primary_text",
+                "source_title": online_source["source_title"],
+                "chapter": online_source["chapter"],
+                "source_url": online_source["source_url"],
+                "source_note": online_source["source_note"],
+            }
+        else:
+            lesson["source_provenance"] = {
+                "source_type": "user_supplied",
+                "description": "Exact source passage supplied through the SEO form.",
+            }
         if len(source_text) > (40000 if lesson.get("user_source_text_limit") else 20000):
             fail("स्रोत-पाठ की सीमा से अधिक अक्षर हैं।")
         lesson["user_source_text"] = source_text
