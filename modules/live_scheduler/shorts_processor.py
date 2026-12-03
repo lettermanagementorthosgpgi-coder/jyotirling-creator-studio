@@ -595,6 +595,9 @@ def main():
         short_meta_path = OUTPUT / f"short_{index:02d}_metadata.json"
         short_meta_path.write_text(json.dumps({
             "short_number": index, "title": clip["title"], "description": clip["description"],
+            "start_seconds": start, "end_seconds": end,
+            "chapter_label": clip.get("chapter_label", ""),
+            "subtitles": clip.get("subtitles", []),
             "hashtags": _seo_values(clip.get("hashtags"),
                 ["#शिवपुराण", "#शिवकथा", "#JyotirlingShivmath", "#ShivPuran", "#SanatanDharma"], "#"),
             "tags": _seo_values(clip.get("tags"), [
