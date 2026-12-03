@@ -1,0 +1,46 @@
+name: Creator Studio — Build Facebook Video Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-studio-facebook-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Facebook page builder dependency
+        run: pip install -r modules/facebook_pages/requirements.txt
+
+      - name: Build pages from the connected Facebook Page
+        env:
+          FB_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          FB_GRAPH_API_VERSION: v27.0
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+        run: python modules/facebook_pages/scripts/build_facebook_pages.py
+
+      - name: Commit generated pages and sitemap inside Creator Studio only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/facebook_pages/public modules/facebook_pages/data
+          if git diff --cached --quiet; then
+            echo "No new Facebook video pages."
+          else
+            git commit -m "Build Facebook video pages in Creator Studio"
+            git push origin HEAD:main
+          fi
