@@ -19,7 +19,6 @@ sys.path.insert(0, str(THUMBNAIL_ROOT))
 sys.path.insert(0, str(LIVE_ROOT))
 
 import live_scheduler as live  # noqa: E402
-from scripture_web_sources import fetch_shiv_puran_online  # noqa: E402
 
 
 def req(name: str) -> str:
@@ -34,49 +33,17 @@ def optional(name: str) -> str:
 
 
 def read_source_text(programme: str, lesson: dict) -> str:
+    """Use only the complete lesson text pasted by the user; never fetch scripture."""
     supplied = optional("STUDIO_SOURCE_TEXT")
-    if supplied:
-        supplied = supplied.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
-        if len(supplied) > 20000:
-            raise ValueError("Source text exceeds 20,000 characters.")
-        lesson["source_provenance"] = {
-            "source_type": "user_supplied",
-            "description": "Exact source passage supplied through the Creator Studio dashboard.",
-        }
-        return supplied
-
-    # Bhagavad Gita verses are fetched online one-by-one by
-    # live.generate_youtube_metadata() from the VedicScriptures endpoint.
-    if programme == "bhagavadgita":
-        return ""
-
-    # For Shiv Puran, retrieve only the selected chapter from the online Sanskrit
-    # source. No PDF checkout, file sync, or local scripture corpus is required.
-    chapter_details = optional("STUDIO_CHAPTER_DETAILS")
-    khanda_name = optional("STUDIO_KHANDA_NAME") or chapter_details
-    result = fetch_shiv_puran_online(
-        chapter=lesson.get("chapter"),
-        khanda_name=khanda_name,
-        title=lesson.get("title", ""),
-    )
+    if not supplied:
+        raise ValueError("पूरा पाठ/प्रसंग dashboard में paste करना अनिवार्य है।")
+    if len(supplied) > 20000:
+        raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
     lesson["source_provenance"] = {
-        "source_type": "online_sanskrit_primary_text",
-        "source_edition": result["source_edition"],
-        "section_title": result["section_title"],
-        "source_title": result["source_title"],
-        "source_language": result["source_language"],
-        "chapter": result["chapter"],
-        "source_url": result["source_url"],
-        "translation_url": result.get("translation_url"),
-        "sanskrit_verse_count": result["sanskrit_verse_count"],
-        "source_note": result["source_note"],
+        "source_type": "user_supplied_full_lesson",
+        "description": "Complete lesson text pasted by the user in Creator Studio; no scripture lookup is performed.",
     }
-    print(
-        "Online Shiv Puran source:",
-        json.dumps(lesson["source_provenance"], ensure_ascii=False),
-    )
-    return result["source_text"]
-
+    return supplied
 
 def load_approved_thumbnail(request_id: str, programme: str, tiny_title: str, subject: str) -> Path:
     base = REPO_ROOT / "studio" / "generated-thumbnails"
@@ -140,8 +107,8 @@ def main() -> None:
     programme = "bhagavadgita" if programme_input == "bhagavad_gita" else "shivpuran"
 
     topic = req("STUDIO_TOPIC")
-    if len(topic) > 8000:
-        raise ValueError("Prasang description must not exceed 8,000 characters.")
+    if len(topic) > 20000:
+        raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
     topic_lines = [line.strip() for line in topic.splitlines() if line.strip()]
     topic_label = (topic_lines[0] if topic_lines else topic)[:180]
     tiny_title = req("STUDIO_TINY_TITLE")
@@ -165,13 +132,14 @@ def main() -> None:
     lesson_title = " — ".join(x for x in (chapter_details, topic_label) if x) or topic_label
     lesson = {
         "title": lesson_title,
-        "prasang_details": topic,
+        "prasang_details": "",
+        "user_hook": tiny_title,
         "manual_thumbnail_title": tiny_title,
         "manual_thumbnail_lesson": subject,
         "chapter": int(chapter) if chapter else None,
     }
 
-    if programme == "bhagavadgita":
+    if programme == "bhagavadgita" and optional("STUDIO_VERSE_START") and optional("STUDIO_VERSE_END"):
         try:
             chapter_number = int(req("STUDIO_CHAPTER"))
             verse_start = int(req("STUDIO_VERSE_START"))
@@ -194,7 +162,7 @@ def main() -> None:
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
-    print("Generating Hindi/English SEO metadata from the supplied or online scripture source…")
+    print("Generating Hindi/English SEO metadata only from the complete user-pasted lesson…")
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
     if not title or not description or not tags:
         raise RuntimeError("SEO generation returned incomplete metadata.")
