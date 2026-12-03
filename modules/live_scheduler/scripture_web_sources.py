@@ -90,7 +90,7 @@ def _normalise(value: str) -> str:
     # transliteration only so Yuddhakhaṇḍa still matches its index labels.
     result: list[str] = []
     for char in (value or "").casefold():
-        if "\\u0900" <= char <= "\\u097f":
+        if "\u0900" <= char <= "\u097f":
             result.append(char)
             continue
         decomposed = unicodedata.normalize("NFKD", char)
@@ -99,8 +99,8 @@ def _normalise(value: str) -> str:
             if not unicodedata.combining(part)
         )
     text = "".join(result)
-    text = re.sub(r"[^a-z0-9\\u0900-\\u097f]+", " ", text)
-    return re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 def _chapter_number(chapter: int | str | None, title: str) -> int:
     if chapter not in (None, ""):
