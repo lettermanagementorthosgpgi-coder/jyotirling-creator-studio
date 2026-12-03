@@ -45,11 +45,6 @@ Repository → Settings → Secrets and variables → Actions → New repository
 - `FACEBOOK_PAGE_ACCESS_TOKEN`
 - `FACEBOOK_PAGE_ID`
 
-### Private Scripture PDFs
-- `SOURCE_MATERIALS_READ_TOKEN` — Fine-grained token, केवल इन दो private repositories के Contents: Read-only access के साथ:
-  - `jyotirling-scripture-storage`
-  - `jyotirlingshivmathlive`
-
 GitHub पुराने repository Secrets की वास्तविक values पढ़ने या उन्हें स्वतः copy करने नहीं देता। उन्हें नए repository में अलग से configure करना होगा। कोई भी secret ChatGPT को न भेजें।
 
 Optional Repository Variables:
