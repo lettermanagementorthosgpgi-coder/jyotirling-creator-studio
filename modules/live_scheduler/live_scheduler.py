@@ -1437,6 +1437,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
 उपयोगकर्ता द्वारा दिया गया पूरा मूल अर्थ/प्रवचन-पाठ (यदि उपलब्ध हो, तो इसी को प्राथमिक और निर्णायक स्रोत मानें):
 {user_source_text}
 स्रोत-नियम: {source_instruction}
+स्रोत-पहचान/उद्धरण: {json.dumps(source_provenance, ensure_ascii=False)}
 विशेष निर्देश: {range_instruction}
 YouTube पर इसी विषय की खोज से प्राप्त संदर्भ (केवल खोज-शब्द/प्रासंगिकता समझने हेतु; इन्हें शास्त्रीय प्रमाण न मानें):
 {json.dumps(research_context or [], ensure_ascii=False)}
@@ -1542,6 +1543,12 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             description += "\n\nप्रसंग के मुख्य चरण:\n" + "\n".join(
                 f"{i + 1}. {str(point).strip()}" for i, point in enumerate(episode_points)
             )
+            if source_provenance.get("source_url"):
+                description += (
+                    f"\n\nशास्त्रीय संदर्भ: श्रीशिवमहापुराण, रुद्रसंहिता, युद्धखण्ड (पंचम), "
+                    f"अध्याय {source_provenance.get('chapter')}।\n"
+                    f"ऑनलाइन संस्कृत मूल पाठ: {source_provenance['source_url']}"
+                )
         minimum_words = 220 if verse_range else 180
         if len(description.split()) < minimum_words:
             raise ValueError(f"विषय-विशिष्ट विवरण बहुत छोटा है; कम-से-कम {minimum_words} शब्द आवश्यक")
