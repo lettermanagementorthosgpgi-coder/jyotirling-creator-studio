@@ -1,0 +1,36 @@
+name: Facebook Reels Scheduler
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  # Start immediately when the uploader adds or changes the Facebook queue.
+  # The bot's own queue-status commits are excluded below to prevent loops.
+  push:
+    paths:
+      - "facebook_queue/queue.json"
+permissions:
+  contents: write
+concurrency:
+  group: facebook-reels-scheduler
+  cancel-in-progress: false
+jobs:
+  publish-approved-reels:
+    # YouTube-style GitHub Actions runner; skip only the bot's own queue-write event.
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Process approved Facebook Reels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SOURCE_REPOSITORY: lettermanagementorthosgpgi-coder/jyotirlingshivmathlive
+          SOURCE_REPOSITORY_TOKEN: ${{ secrets.SOURCE_REPOSITORY_TOKEN }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          META_GRAPH_VERSION: v27.0
+        run: python facebook_reels_scheduler.py
