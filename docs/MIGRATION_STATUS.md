@@ -67,13 +67,13 @@ The modules must be wired together, secrets configured in the new repository, an
 
 ## Test results
 
-The run at commit `3e04019eb9cb2260f00da4190ce5563427665166` passed all four jobs:
+Latest code validation: GitHub Actions run `47064683515`, commit `296eb55154f75325d8acd1c33d3a4cb739cf504e` — all four jobs passed:
 - Thumbnail Manager tests
 - SBV Creator tests
 - Facebook safety/storage tests
-- Python syntax check
+- Python syntax and dashboard JavaScript syntax checks
 
-The subsequent workflow revision adds JavaScript syntax checking and further changes to the dashboard, Live runner, MIME handling and workflows. These newest changes must pass the latest run before any production secrets are configured or live tasks are attempted.
+The latest changes were also checked after adding isolated queue merging and approval safeguards. Subsequent commits changed only documentation/README. Passing CI validates module tests and syntax; it does not replace live integration tests with newly configured YouTube/Meta credentials.
 
 ## Required new-repository secrets (not migrated automatically)
 
