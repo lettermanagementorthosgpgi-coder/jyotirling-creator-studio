@@ -1,0 +1,65 @@
+name: Creator Studio — Safe Cloudflare AI Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-cloudflare-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Cloudflare Workers AI credentials and text generation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+          account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+          if not token:
+              raise SystemExit("FAIL: CLOUDFLARE_API_TOKEN secret is missing or empty.")
+          if not account:
+              raise SystemExit("FAIL: CLOUDFLARE_ACCOUNT_ID secret is missing or empty.")
+
+          model = "@cf/openai/gpt-oss-120b"
+          url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+          payload = {
+              "messages": [
+                  {"role": "system", "content": "Return only a valid JSON object."},
+                  {"role": "user", "content": "Return exactly this JSON: {\\"status\\":\\"ok\\",\\"service\\":\\"Cloudflare Workers AI\\"}"}
+              ],
+              "max_tokens": 100,
+              "temperature": 0
+          }
+          request = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=90) as response:
+                  result = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as error:
+              detail = error.read().decode("utf-8", "replace")[:1200]
+              raise SystemExit(f"FAIL: Cloudflare HTTP {error.code}: {detail}")
+          except Exception as error:
+              raise SystemExit(f"FAIL: Cloudflare request error: {type(error).__name__}: {error}")
+
+          if result.get("success") is False:
+              raise SystemExit("FAIL: Cloudflare returned success=false: " + json.dumps(result.get("errors", []))[:1200])
+          box = result.get("result", result)
+          text = box.get("response") or box.get("text") or box.get("output_text")
+          if not text and isinstance(box.get("choices"), list) and box["choices"]:
+              text = box["choices"][0].get("message", {}).get("content")
+          if not text:
+              raise SystemExit("FAIL: Cloudflare responded, but no generated text was found: " + json.dumps(result)[:1200])
+          print("PASS: Cloudflare Workers AI text generation succeeded.")
+          print("Model:", model)
+          print("Test response:", str(text)[:500])
+          PY
