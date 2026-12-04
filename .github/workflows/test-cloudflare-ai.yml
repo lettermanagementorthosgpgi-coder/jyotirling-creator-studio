@@ -31,7 +31,7 @@ jobs:
           payload = {
               "messages": [
                   {"role": "system", "content": "Return only a valid JSON object."},
-                  {"role": "user", "content": "Return exactly this JSON: {\\"status\\":\\"ok\\",\\"service\\":\\"Cloudflare Workers AI\\"}"}
+                  {"role": "user", "content": "Return a JSON object with status set to ok and service set to Cloudflare Workers AI."}
               ],
               "max_tokens": 100,
               "temperature": 0
