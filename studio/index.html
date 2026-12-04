@@ -8,7 +8,7 @@
 <header><h1>Jyotirling Creator Studio</h1><p>एक स्वतंत्र नियंत्रण केंद्र — YouTube Live, Thumbnails, Shorts और Facebook Reels</p></header>
 <main>
 <section class="panel"><div class="toprow"><h2>1. सुरक्षित GitHub कनेक्शन</h2><span class="tag">GitHub Pages Dashboard</span></div>
-<p class="hint">Fine-grained token केवल इस browser session की memory में रहेगा। यह localStorage या किसी file में save नहीं होगा। Token ChatGPT या किसी अन्य व्यक्ति को न भेजें।</p>
+<p class="hint">Token इस browser के इसी device पर save रहेगा और अगली बार अपने-आप connect होगा। यह GitHub Repository या किसी file में upload नहीं होगा। केवल अपने निजी computer/browser पर इस्तेमाल करें; shared computer पर Clear token दबाएँ।</p>
 <div class="grid"><div class="field"><label>Fine-grained GitHub token</label><input id="pat" type="password" autocomplete="off" placeholder="github_pat_…"></div><div class="field"><label>Repository</label><input value="lettermanagementorthosgpgi-coder/jyotirling-creator-studio" readonly></div></div>
 <button id="connect">Connect and verify</button><button id="disconnect" class="secondary">Clear token</button><div id="connection" class="status">Not connected.</div></section>
 
@@ -44,6 +44,7 @@
 (() => {
 "use strict";
 const OWNER="lettermanagementorthosgpgi-coder", REPO="jyotirling-creator-studio", API="https://api.github.com";
+const TOKEN_STORAGE_KEY="jyotirling_creator_studio_github_token_v1";
 let token="", activePreview=null, liveRunSubmitted=false;
 const $=id=>document.getElementById(id);
 const status=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");};
@@ -56,10 +57,16 @@ async function api(path,options={}){
 }
 async function connect(){
  const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
- try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Repository access verified. Workflow permission will be checked when needed.","ok");}
- catch(e){token="";status("connection",e.message,"err");}
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);localStorage.setItem(TOKEN_STORAGE_KEY,candidate);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Token इस browser में save हो गया। अगली बार अपने-आप connect होगा।","ok");}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);status("connection",e.message,"err");}
 }
-function clearToken(){token="";$("pat").value="";status("connection","Token cleared from this page's memory.");}
+function clearToken(){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token इस browser से clear कर दिया गया।");}
+async function restoreSavedToken(){
+ const saved=localStorage.getItem(TOKEN_STORAGE_KEY);if(!saved)return;
+ token=saved;$("pat").value=saved;status("connection","Saved token मिल गया। GitHub connection verify हो रहा है…");
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Saved token automatically restored.","ok");}
+ catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token अब मान्य नहीं है। कृपया नया token Connect करें।\n"+e.message,"err");}
+}
 async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitRun(file,after,statusId,timeout=240000){
@@ -221,5 +228,6 @@ $("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";$("c
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
 $("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
 $("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
+restoreSavedToken();
 })();
 </script></body></html>
