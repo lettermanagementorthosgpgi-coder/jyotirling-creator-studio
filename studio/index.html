@@ -224,7 +224,7 @@ async function approveShort(item,datetime,platform,button){
 }
 $("connect").onclick=connect;$("disconnect").onclick=clearToken;$("makeThumb").onclick=makeThumbnail;$("scheduleLive").onclick=scheduleLive;
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
-$("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";$("chapter").disabled=false;["verseStart","verseEnd"].forEach(id=>$(id).disabled=!g);};$("programme").onchange();
+// Removed obsolete chapter/verse handler: those controls are not present in this dashboard.
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
 $("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
 $("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
