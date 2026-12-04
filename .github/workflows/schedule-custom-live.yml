@@ -7,69 +7,6 @@ on:
         description: "Same request ID used for thumbnail preview"
         required: true
         type: string
-      programme:
-        description: "Programme"
-        required: true
-        type: choice
-        options: [bhagavad_gita, shiv_puran]
-      topic:
-        description: "Complete user-pasted lesson text (up to 20,000 characters)"
-        required: true
-        type: string
-      tiny_title:
-        description: "Must exactly match the approved thumbnail"
-        required: true
-        type: string
-      subject:
-        description: "Must exactly match the approved thumbnail subtitle"
-        required: true
-        type: string
-      chapter_details:
-        description: "Chapter / khanda / section label; include Shiv Puran Adhyay number"
-        required: false
-        type: string
-      chapter:
-        description: "Optional chapter number for title context only"
-        required: false
-        type: string
-      verse_start:
-        description: "Bhagavad Gita verse start (required for Gita)"
-        required: false
-        type: string
-      verse_end:
-        description: "Bhagavad Gita verse end (required for Gita)"
-        required: false
-        type: string
-      date:
-        description: "Schedule date in YYYY-MM-DD (Asia/Kolkata)"
-        required: true
-        type: string
-      time:
-        description: "Schedule time in HH:MM (Asia/Kolkata)"
-        required: true
-        type: string
-      privacy:
-        description: "YouTube privacy status"
-        required: true
-        type: choice
-        options: [public, unlisted, private]
-        default: public
-      playlist_id:
-        description: "Optional YouTube playlist ID"
-        required: false
-        type: string
-      khanda_name:
-        description: "Optional label; not used for scripture lookup"
-        required: false
-        type: string
-      section_index:
-        description: "Optional zero-based source section index"
-        required: false
-        type: string
-      source_text:
-        description: "Complete lesson text copied from Dashboard; no online scripture lookup is used"
-        required: false
-        type: string
       approved:
         description: "Set true only after reviewing the matching thumbnail preview"
         required: true
@@ -111,19 +48,4 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           STUDIO_APPROVED: ${{ inputs.approved }}
           STUDIO_REQUEST_ID: ${{ inputs.request_id }}
-          STUDIO_PROGRAMME: ${{ inputs.programme }}
-          STUDIO_TOPIC: ${{ inputs.topic }}
-          STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
-          STUDIO_SUBJECT: ${{ inputs.subject }}
-          STUDIO_CHAPTER_DETAILS: ${{ inputs.chapter_details }}
-          STUDIO_CHAPTER: ${{ inputs.chapter }}
-          STUDIO_VERSE_START: ${{ inputs.verse_start }}
-          STUDIO_VERSE_END: ${{ inputs.verse_end }}
-          STUDIO_DATE: ${{ inputs.date }}
-          STUDIO_TIME: ${{ inputs.time }}
-          STUDIO_PRIVACY: ${{ inputs.privacy }}
-          STUDIO_PLAYLIST_ID: ${{ inputs.playlist_id }}
-          STUDIO_KHANDA_NAME: ${{ inputs.khanda_name }}
-          STUDIO_SECTION_INDEX: ${{ inputs.section_index }}
-          STUDIO_SOURCE_TEXT: ${{ inputs.source_text }}
         run: python modules/live_scheduler/run_custom_live.py
