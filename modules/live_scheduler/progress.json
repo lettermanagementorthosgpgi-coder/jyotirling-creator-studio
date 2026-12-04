@@ -1,4 +1,16 @@
 {
   "broadcasts": {},
-  "creator_studio_requests": {}
+  "creator_studio_requests": {
+    "req-20261204-161959-31ffm": {
+      "request_id": "req-20261204-161959-31ffm",
+      "programme": "bhagavadgita",
+      "topic": "शंखचूड़ युǽ",
+      "title": "Shankchoorn Ka Yuddh: शंखचूड़ बनाम कंद का महायुद्ध |Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-04T17:19:00+05:30",
+      "broadcast_id": "uigf2jyFG00",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261204-161959-31ffm.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-04T16:22:06.823925+05:30"
+    }
+  }
 }
