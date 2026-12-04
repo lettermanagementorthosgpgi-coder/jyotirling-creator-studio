@@ -35,8 +35,19 @@ def main() -> None:
 
     tiny_title = required("STUDIO_TINY_TITLE")
     subject = required("STUDIO_SUBJECT")
+    topic = required("STUDIO_TOPIC")
+    date_text = required("STUDIO_DATE")
+    time_text = required("STUDIO_TIME")
+    privacy = os.getenv("STUDIO_PRIVACY", "public").strip() or "public"
+    playlist_id = os.getenv("STUDIO_PLAYLIST_ID", "").strip()
     if len(tiny_title) > 180 or len(subject) > 180:
         raise ValueError("Thumbnail text is too long. Shorten Tiny Title / Subject.")
+    if len(topic) > 20000:
+        raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
+    if privacy not in ("public", "unlisted", "private"):
+        raise ValueError("STUDIO_PRIVACY must be public, unlisted, or private.")
+    datetime.strptime(date_text, "%Y-%m-%d")
+    datetime.strptime(time_text, "%H:%M")
 
     output_dir = REPO_ROOT / "studio" / "generated-thumbnails"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -58,6 +69,18 @@ def main() -> None:
         "programme": programme,
         "tiny_title": tiny_title,
         "subject": subject,
+        "request": {
+            "topic": topic,
+            "source_text": topic,
+            "date": date_text,
+            "time": time_text,
+            "privacy": privacy,
+            "playlist_id": playlist_id,
+            "chapter_details": subject,
+            "chapter": "",
+            "verse_start": "",
+            "verse_end": "",
+        },
         "image_path": image_path.relative_to(REPO_ROOT).as_posix(),
         "created_at": datetime.now().astimezone().isoformat(),
         "composition": result,
