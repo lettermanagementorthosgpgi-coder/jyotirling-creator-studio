@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jyotirling Creator Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111722;--panel:#1a2432;--panel2:#202e40;--line:#34465c;--ink:#edf3fb;--muted:#a9b7c9;--gold:#e7bb64;--green:#7dd3a6;--red:#f49a9a;--blue:#93c5fd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1180px)/2));background:linear-gradient(120deg,#1b2b40,#111722);border-bottom:1px solid var(--line)}header h1{margin:0 0 4px;font-size:25px;color:var(--gold)}header p{margin:0;color:var(--muted)}main{max-width:1180px;margin:22px auto;padding:0 18px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:14px 0 8px;color:var(--gold)}label{display:block;color:var(--muted);font-size:13px;margin:0 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#0e1621;color:var(--ink);padding:10px 11px;font:inherit}input[type=checkbox]{width:auto;accent-color:#d7ad5b}textarea{min-height:94px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.wide{grid-column:1/-1}button{border:0;border-radius:8px;background:#d1a64e;color:#151923;font-weight:700;padding:10px 15px;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#354961;color:var(--ink)}button:disabled{opacity:.48;cursor:not-allowed}.status{padding:11px 12px;border-radius:8px;background:#101a26;border:1px solid var(--line);margin-top:10px;color:var(--muted);white-space:pre-wrap}.status.ok{border-color:#3b8063;color:var(--green)}.status.err{border-color:#85484e;color:var(--red)}.hint{color:var(--muted);font-size:13px}.tick{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:var(--ink)}.preview{max-width:100%;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;margin-top:12px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#293c50;color:var(--blue);font-size:12px}a{color:var(--blue)}.asset{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:9px 0}.hidden{display:none!important}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{padding:20px}}
+</style></head><body>
+<header><h1>Jyotirling Creator Studio</h1><p>एक स्वतंत्र नियंत्रण केंद्र — YouTube Live, Thumbnails, Shorts और Facebook Reels</p></header>
+<main>
+<section class="panel"><div class="toprow"><h2>1. सुरक्षित GitHub कनेक्शन</h2><span class="tag">Private Repository</span></div>
+<p class="hint">Fine-grained token केवल इस browser session की memory में रहेगा। यह localStorage या किसी file में save नहीं होगा। Token ChatGPT या किसी अन्य व्यक्ति को न भेजें।</p>
+<div class="grid"><div class="field"><label>Fine-grained GitHub token</label><input id="pat" type="password" autocomplete="off" placeholder="github_pat_…"></div><div class="field"><label>Repository</label><input value="lettermanagementorthosgpgi-coder/jyotirling-creator-studio" readonly></div></div>
+<button id="connect">Connect and verify</button><button id="disconnect" class="secondary">Clear token</button><div id="connection" class="status">Not connected.</div></section>
+
+<section class="panel"><h2>2. Thumbnail और YouTube Live</h2>
+<p class="hint">AI Manager के approved master design का उपयोग होगा। पहले thumbnail preview बनेगा। आपकी स्पष्ट approval के बाद ही Live Broadcast workflow चलेगा।</p>
+<div class="grid">
+<div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
+<div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
+<div class="field wide"><label>आज का पूरा पाठ / Lesson — Copy-Paste करें</label><textarea id="topic" rows="6" maxlength="20000" placeholder="यहाँ आज का पूरा पाठ/लेसन Copy-Paste करें। AI इसी पाठ के आधार पर SEO बनाएगा।"></textarea><p class="hint">पूरा पाठ अधिकतम 20,000 अक्षरों तक paste करें। AI केवल इसी पाठ से SEO बनाएगा; शास्त्रों की अलग online खोज या PDF sync नहीं होगी।</p></div>
+<div class="field"><label>Thumbnail Tiny Title / Hook</label><input id="tinyTitle" maxlength="180" placeholder="छोटा, विषय-विशिष्ट शीर्षक"></div>
+<div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
+<div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
+<div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
+<div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
+<div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
+</div>
+<button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
+<div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
+<div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Schedule YouTube Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
+</section>
+
+<section class="panel"><h2>3. Shorts — SBV research और rendering</h2>
+<p class="hint">पहले इसी Repository के GitHub Release में एक SBV फ़ाइल जोड़ें। उसी Release में बाद में source.mp4 भी रखें। पुराने Live Repository की Release यहां इस्तेमाल नहीं होगी।</p>
+<div class="grid"><div class="field"><label>Creator Studio Release Tag</label><input id="releaseTag" placeholder="उदा. pravachan-2026-12-03"></div><div class="field"><label>अधिकतम Shorts</label><select id="shortCount"><option>5</option><option>7</option><option selected>10</option></select></div><div class="field"><label>न्यूनतम अवधि (सेकंड)</label><input id="minSec" type="number" value="10" min="5" max="59"></div><div class="field"><label>अधिकतम अवधि (सेकंड)</label><input id="maxSec" type="number" value="60" min="6" max="60"></div></div>
+<button id="researchSbv">Research SBV and Create Manifest</button><button id="renderShorts" class="secondary">Render Shorts from Manifest</button><button id="openReleases" class="secondary">Open Creator Studio Releases</button>
+<div id="shortStatus" class="status">SBV research और rendering अलग-अलग steps हैं।</div><hr><h3>Individual Short Approval Queue</h3>
+<p class="hint">हर Short को अलग से approval देकर YouTube या Facebook queue में भेजें। कोई Short स्वतः queue में नहीं जाएगा।</p><button id="loadShorts" class="secondary">Load Release Shorts</button><div id="shortCards"></div>
+</section>
+
+<footer class="hint">Creator Studio अभी migration/testing अवस्था में है। पुराने systems स्वतंत्र हैं। हर publishing action से पहले approval जरूरी है।</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const OWNER="lettermanagementorthosgpgi-coder", REPO="jyotirling-creator-studio", API="https://api.github.com";
+let token="", activePreview=null, liveRunSubmitted=false;
+const $=id=>document.getElementById(id);
+const status=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");};
+const authHeaders=(extra={})=>({...extra,Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"});
+async function api(path,options={}){
+ if(!token)throw new Error("पहले GitHub से Connect करें।");
+ const response=await fetch(API+path,{...options,headers:authHeaders(options.headers||{})});
+ if(!response.ok){let detail="";try{detail=await response.text()}catch{}throw new Error("GitHub API "+response.status+": "+detail.slice(0,450));}
+ if(response.status===204)return null;return response.json();
+}
+async function connect(){
+ const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Read/Write permission verified.","ok");}
+ catch(e){token="";status("connection",e.message,"err");}
+}
+function clearToken(){token="";$("pat").value="";status("connection","Token cleared from this page's memory.");}
+async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function waitRun(file,after,statusId,timeout=240000){
+ const started=Date.now();
+ while(Date.now()-started<timeout){
+  const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/runs?branch=main&event=workflow_dispatch&per_page=10");
+  const run=(q.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=after-15000);
+  if(run){status(statusId,"GitHub Actions: "+run.status+(run.conclusion?" / "+run.conclusion:"")+"\nRun #"+run.run_number+" — "+run.html_url);
+   if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}}
+  else status(statusId,"Workflow start होने की प्रतीक्षा…");
+  await sleep(5000);
+ }
+ throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
+}
+function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
+function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:"",section_index:"",source_text:$("topic").value};}
+function validate(){const x=fields();if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
+async function previewFile(path){
+ const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
+ if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
+ const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+}
+async function makeThumbnail(){
+ try{
+  const x=validate();$("requestId").value=newRequestId();x.request_id=$("requestId").value;
+  $("makeThumb").disabled=true;$("scheduleLive").disabled=true;$("previewBox").classList.add("hidden");$("approvalArea").classList.add("hidden");
+  const started=Date.now();status("thumbStatus","Thumbnail preview workflow शुरू हो रहा है…");
+  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
+  const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
+  $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
+  $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
+  $("previewBox").classList.remove("hidden");$("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
+  activePreview={request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name};
+  status("thumbStatus","Thumbnail तैयार। पूरा चित्र देखकर जाँचें।","ok");
+ }catch(e){status("thumbStatus",e.message,"err");}finally{$("makeThumb").disabled=false;}
+}
+async function scheduleLive(){
+ try{
+  const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
+  if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
+  for(const k of ["request_id","programme","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
+  $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
+  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true"});
+  liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
+  status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
+ }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
+}
+async function runAction(file,inputs,id,label){
+ try{const started=Date.now();status(id,label+" workflow भेजा जा रहा है…");await dispatch(file,inputs);const run=await waitRun(file,started,id,300000);status(id,label+" सफल।\n"+run.html_url,"ok");}
+ catch(e){status(id,e.message,"err");}
+}
+async function getRelease(){const tag=$("releaseTag").value.trim();if(!tag)throw new Error("Release tag भरें।");return api("/repos/"+OWNER+"/"+REPO+"/releases/tags/"+encodeURIComponent(tag));}
+async function assetBytes(asset){
+ const response=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/releases/assets/"+asset.id,{headers:authHeaders({Accept:"application/octet-stream"})});
+ if(!response.ok)throw new Error("Asset download HTTP "+response.status+" for "+asset.name);
+ return new Uint8Array(await response.arrayBuffer());
+}
+async function assetText(asset){return new TextDecoder().decode(await assetBytes(asset));}
+async function extractMp4(zipBytes){
+ const view=new DataView(zipBytes.buffer,zipBytes.byteOffset,zipBytes.byteLength);
+ let eocd=-1;
+ for(let p=Math.max(0,zipBytes.length-65557);p<=zipBytes.length-22;p++){
+  if(view.getUint32(p,true)===0x06054b50)eocd=p;
+ }
+ if(eocd<0)throw new Error("ZIP central directory not found.");
+ const entries=view.getUint16(eocd+10,true);let offset=view.getUint32(eocd+16,true);
+ for(let i=0;i<entries;i++){
+  if(view.getUint32(offset,true)!==0x02014b50)throw new Error("Invalid ZIP entry.");
+  const method=view.getUint16(offset+10,true),compressed=view.getUint32(offset+20,true);
+  const nameLen=view.getUint16(offset+28,true),extraLen=view.getUint16(offset+30,true),commentLen=view.getUint16(offset+32,true);
+  const localOffset=view.getUint32(offset+42,true);
+  const name=new TextDecoder().decode(zipBytes.slice(offset+46,offset+46+nameLen));
+  if(name.toLowerCase().endsWith(".mp4")){
+   if(view.getUint32(localOffset,true)!==0x04034b50)throw new Error("Invalid ZIP local header.");
+   const localName=view.getUint16(localOffset+26,true),localExtra=view.getUint16(localOffset+28,true);
+   const dataStart=localOffset+30+localName+localExtra,compressedData=zipBytes.slice(dataStart,dataStart+compressed);
+   let stream=new Blob([compressedData]).stream();
+   if(method===8){
+    if(!("DecompressionStream" in window))throw new Error("इस browser में ZIP decompression उपलब्ध नहीं है। Chrome/Edge का नया version इस्तेमाल करें।");
+    stream=stream.pipeThrough(new DecompressionStream("deflate-raw"));
+   }else if(method!==0)throw new Error("Unsupported ZIP compression method: "+method);
+   return await new Response(stream).blob();
+  }
+  offset+=46+nameLen+extraLen+commentLen;
+ }
+ throw new Error("ZIP package में MP4 नहीं मिला।");
+}
+async function previewShortVideo(item,holder,button){
+ try{
+  if(!item.zip)throw new Error("Package ZIP missing.");
+  button.disabled=true;button.textContent="Video load हो रहा है…";
+  const bytes=await assetBytes(item.zip),blob=await extractMp4(bytes),url=URL.createObjectURL(blob);
+  const video=document.createElement("video");video.controls=true;video.preload="metadata";video.src=url;video.style.width="100%";video.style.maxHeight="560px";video.style.marginTop="10px";
+  holder.appendChild(video);
+  item.previewed=false;button.textContent="Video loaded — play it fully";
+  video.addEventListener("ended",()=>{
+   item.previewed=true;button.textContent="Video watched — approval enabled";
+   status("shortStatus","Short "+item.num+" पूरा देखा गया। अब अलग platform approval दे सकते हैं।","ok");
+  },{once:true});
+  status("shortStatus","Short "+item.num+" का actual MP4 preview loaded। Approval के लिए पूरा video play करें।","ok");
+ }catch(e){button.disabled=false;button.textContent="Preview Video";status("shortStatus",e.message,"err");}
+}
+async function loadShorts(){
+ try{
+  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name));
+  if(!sidecars.length)throw new Error("short_XX_metadata.json नहीं मिला। पहले Shorts rendering पूरा करें।");
+  const cards=[];for(const a of sidecars){const meta=JSON.parse(await assetText(a)),m=a.name.match(/short_(\d+)_metadata\.json/i),num=m?m[1]:"",zip=assets.find(z=>z.name.toLowerCase()===("short_"+num+"_package.zip").toLowerCase());cards.push({num,meta,zip,previewed:false});}
+  const box=$("shortCards");box.innerHTML="";
+  for(const item of cards){
+   const div=document.createElement("div");div.className="asset";
+   const title=document.createElement("h3");title.textContent="Short "+item.num+" — "+(item.meta.title||"Untitled");div.appendChild(title);
+   const desc=document.createElement("p");desc.textContent=item.meta.description||"";div.appendChild(desc);
+   const time=document.createElement("p");time.className="hint";time.textContent="Source time: "+Number(item.meta.start_seconds||0).toFixed(2)+"s – "+Number(item.meta.end_seconds||0).toFixed(2)+"s";div.appendChild(time);
+   const tags=document.createElement("p");tags.className="hint";tags.textContent=(item.meta.hashtags||[]).join(" ");div.appendChild(tags);
+   if(Array.isArray(item.meta.subtitles)&&item.meta.subtitles.length){
+    const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Original subtitle cues ("+item.meta.subtitles.length+")";details.appendChild(summary);
+    const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.style.fontSize="12px";pre.textContent=item.meta.subtitles.map(c=>Number(c.start_seconds).toFixed(2)+"–"+Number(c.end_seconds).toFixed(2)+"s  "+c.text).join("\n");details.appendChild(pre);div.appendChild(details);
+   }
+   const info=document.createElement("p");info.className="hint";info.textContent=item.zip?"Package "+item.zip.name+" | "+(item.zip.size/1024/1024).toFixed(1)+" MB":"Package ZIP नहीं मिला";div.appendChild(info);
+   if(item.zip){
+    const preview=document.createElement("button");preview.textContent="Preview Actual Short Video";preview.className="secondary";preview.onclick=()=>previewShortVideo(item,div,preview);div.appendChild(preview);
+    const lab=document.createElement("label");lab.textContent="Schedule date/time (India local time)";div.appendChild(lab);const dt=document.createElement("input");dt.type="datetime-local";div.appendChild(dt);
+    const yt=document.createElement("button");yt.textContent="Approve for YouTube";yt.onclick=()=>approveShort(item,dt.value,"youtube",yt);
+    const fb=document.createElement("button");fb.textContent="Approve for Facebook";fb.className="secondary";fb.onclick=()=>approveShort(item,dt.value,"facebook",fb);div.append(yt,fb);
+   }
+   box.appendChild(div);
+  }
+  status("shortStatus",cards.length+" Shorts metadata loaded. Video preview के बाद हर Short को अलग approve करें।","ok");
+ }catch(e){status("shortStatus",e.message,"err");}
+}
+async function readQueue(path){
+ try{const v=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);const text=new TextDecoder().decode(Uint8Array.from(atob(v.content.replace(/\s/g,"")),c=>c.charCodeAt(0)));return {value:JSON.parse(text),sha:v.sha};}
+ catch(e){if(String(e.message).includes("404"))return {value:{queue:[]},sha:null};throw e;}
+}
+function scheduleIso(v){if(!v)throw new Error("Schedule date/time चुनें।");return v.length===16?v+":00+05:30":v;}
+async function writeQueue(path,obj,sha){
+ const p={message:"Add individually approved Short from Creator Studio",content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2)))),branch:"main"};if(sha)p.sha=sha;
+ await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
+}
+async function approveShort(item,datetime,platform,button){
+ try{
+  if(!item.previewed)throw new Error("पहले actual Short video preview चलाकर देखें, फिर approval दें।");
+  const scheduled=scheduleIso(datetime),scheduledMs=Date.parse(scheduled),minimumLead=platform==="facebook"?10*60*1000:2*60*1000;
+  if(!Number.isFinite(scheduledMs)||scheduledMs<Date.now()+minimumLead)throw new Error(platform==="facebook"?"Facebook scheduled Reel कम-से-कम 10 मिनट आगे रखें।":"YouTube upload schedule कम-से-कम 2 मिनट आगे रखें।");
+  button.disabled=true;
+  const path=platform==="youtube"?"modules/live_scheduler/upload_queue/queue.json":"modules/facebook_publisher/facebook_queue/queue.json";
+  const q=await readQueue(path),tag=$("releaseTag").value.trim();
+  if(q.value.queue.some(x=>Number(x.asset_id)===Number(item.zip.id)&&x.release_tag===tag))throw new Error("यह Short इस platform queue में पहले से मौजूद है।");
+  const base={release_tag:tag,asset_id:item.zip.id,asset_name:item.zip.name,scheduled_at:scheduled,status:"pending",approved_by_user:true};
+  if(platform==="facebook")Object.assign(base,{publish_mode:"scheduled",created_at:new Date().toISOString(),title:item.meta.title||"Jyotirling Shivmath",description:item.meta.description||"",hashtags:item.meta.hashtags||[],approved:true});
+  q.value.queue.push(base);await writeQueue(path,q.value,q.sha);button.textContent="Approved — queued";status("shortStatus","Short "+item.num+" "+platform.toUpperCase()+" queue में जोड़ दिया गया।","ok");
+ }catch(e){button.disabled=false;status("shortStatus",e.message,"err");}
+}
+$("connect").onclick=connect;$("disconnect").onclick=clearToken;$("makeThumb").onclick=makeThumbnail;$("scheduleLive").onclick=scheduleLive;
+$("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
+$("programme").onchange=()=>{const g=$("programme").value==="bhagavad_gita";$("chapter").disabled=false;["verseStart","verseEnd"].forEach(id=>$(id).disabled=!g);};$("programme").onchange();
+$("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
+$("renderShorts").onclick=()=>runAction("render-shorts.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value,minimum_seconds:$("minSec").value,maximum_seconds:$("maxSec").value},"shortStatus","Shorts rendering");
+$("loadShorts").onclick=loadShorts;$("openReleases").onclick=()=>window.open("https://github.com/"+OWNER+"/"+REPO+"/releases","_blank","noopener");
+})();
+</script></body></html>
