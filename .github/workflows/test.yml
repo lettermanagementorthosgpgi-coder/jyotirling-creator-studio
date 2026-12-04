@@ -33,9 +33,14 @@ jobs:
           STUDIO_PROGRAMME: bhagavad_gita
           STUDIO_TINY_TITLE: गीता का वास्तविक संदेश
           STUDIO_SUBJECT: अध्याय 2 | श्लोक 23–29
+          STUDIO_TOPIC: परीक्षण हेतु पूरा गीता पाठ — यह केवल ऑफलाइन टेस्ट डेटा है।
+          STUDIO_DATE: "2099-01-01"
+          STUDIO_TIME: "07:45"
+          STUDIO_PRIVACY: private
+          STUDIO_PLAYLIST_ID: ""
         run: |
           python modules/thumbnail_manager/render_manual_thumbnail.py
-          STUDIO_REQUEST_ID=ci-shiv-preview-001 STUDIO_PROGRAMME=shiv_puran STUDIO_TINY_TITLE="शिव कथा का रहस्य" STUDIO_SUBJECT="रुद्र संहिता | अध्याय 17" python modules/thumbnail_manager/render_manual_thumbnail.py
+          STUDIO_REQUEST_ID=ci-shiv-preview-001 STUDIO_PROGRAMME=shiv_puran STUDIO_TINY_TITLE="शिव कथा का रहस्य" STUDIO_SUBJECT="रुद्र संहिता | अध्याय 17" STUDIO_TOPIC="परीक्षण हेतु पूरा शिव पुराण पाठ — यह केवल ऑफलाइन टेस्ट डेटा है।" python modules/thumbnail_manager/render_manual_thumbnail.py
           python - <<'PY'
           import json
           from pathlib import Path
@@ -52,6 +57,10 @@ jobs:
               assert data["programme"] == programme
               assert data["safety"]["ai_image_api_called"] is False
               assert data["safety"]["youtube_api_called"] is False
+              assert data["request"]["source_text"] == data["request"]["topic"]
+              assert data["request"]["date"] == "2099-01-01"
+              assert data["request"]["time"] == "07:45"
+              assert data["request"]["privacy"] == "private"
           print("Both approved master templates rendered offline at 1280x720.")
           PY
 
