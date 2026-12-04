@@ -1,0 +1,45 @@
+name: Creator Studio — Safe Cloudflare SEO Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Existing Thumbnail Preview Request ID (no new request)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cloudflare-seo-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out Creator Studio
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install metadata generator dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r modules/live_scheduler/requirements.txt
+
+      - name: Generate and validate SEO using Cloudflare only (no YouTube API)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STUDIO_REQUEST_ID: ${{ inputs.request_id }}
+        run: python modules/live_scheduler/test_request_metadata.py
+
+      - name: Upload safe SEO test result
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-seo-test-${{ inputs.request_id }}
+          path: studio/generated-thumbnails/${{ inputs.request_id }}.cloudflare-seo-test.json
+          if-no-files-found: error
+          retention-days: 7
