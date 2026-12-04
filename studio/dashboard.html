@@ -88,7 +88,7 @@ async function makeThumbnail(){
   const x=validate();$("requestId").value=newRequestId();x.request_id=$("requestId").value;
   $("makeThumb").disabled=true;$("scheduleLive").disabled=true;$("previewBox").classList.add("hidden");$("approvalArea").classList.add("hidden");
   const started=Date.now();status("thumbStatus","Thumbnail preview workflow शुरू हो रहा है…");
-  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject});
+  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
   const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
@@ -104,7 +104,7 @@ async function scheduleLive(){
   for(const k of ["request_id","programme","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
-  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,programme:x.programme,topic:x.topic,tiny_title:x.tiny_title,subject:x.subject,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id,khanda_name:x.khanda_name,section_index:x.section_index,source_text:x.topic,approved:"true"});
+  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true"});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
  }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
