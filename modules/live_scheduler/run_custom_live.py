@@ -32,20 +32,19 @@ def optional(name: str) -> str:
     return os.getenv(name, "").strip()
 
 
-def read_source_text(programme: str, lesson: dict) -> str:
-    """Use only the complete lesson text pasted by the user; never fetch scripture."""
-    supplied = optional("STUDIO_SOURCE_TEXT")
+def read_source_text(supplied: str, lesson: dict) -> str:
+    """Use only the complete lesson text saved from the user's dashboard; never fetch scripture."""
     if not supplied:
-        raise ValueError("पूरा पाठ/प्रसंग dashboard में paste करना अनिवार्य है।")
+        raise ValueError("इस Request ID के साथ पूरा Lesson सुरक्षित नहीं मिला। नया Thumbnail Preview बनाएं।")
     if len(supplied) > 20000:
         raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
     lesson["source_provenance"] = {
         "source_type": "user_supplied_full_lesson",
-        "description": "Complete lesson text pasted by the user in Creator Studio; no scripture lookup is performed.",
+        "description": "Complete lesson text pasted by the user in Creator Studio and saved in the private repository; no scripture lookup is performed.",
     }
     return supplied
 
-def load_approved_thumbnail(request_id: str, programme: str, tiny_title: str, subject: str) -> Path:
+def load_approved_thumbnail(request_id: str) -> tuple[Path, dict]:
     base = REPO_ROOT / "studio" / "generated-thumbnails"
     image_path = base / f"{request_id}.png"
     manifest_path = base / f"{request_id}.json"
@@ -54,18 +53,26 @@ def load_approved_thumbnail(request_id: str, programme: str, tiny_title: str, su
     if not manifest_path.is_file():
         raise RuntimeError("Thumbnail manifest is missing; refusing to schedule without provenance.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    expected = {
-        "request_id": request_id,
-        "programme": programme,
-        "tiny_title": tiny_title,
-        "subject": subject,
-    }
-    for key, value in expected.items():
-        if manifest.get(key) != value:
-            raise RuntimeError(f"Thumbnail manifest mismatch for {key}; generate a fresh preview.")
+    if manifest.get("request_id") != request_id:
+        raise RuntimeError("Thumbnail manifest Request ID mismatch.")
+    request = manifest.get("request")
+    if not isinstance(request, dict):
+        raise RuntimeError("इस पुराने Thumbnail में पूरा request data नहीं है। Dashboard से नया Preview बनाएं।")
     if manifest.get("safety", {}).get("youtube_api_called") is not False:
         raise RuntimeError("Thumbnail preview manifest does not pass the no-publish safety check.")
-    return image_path
+    required_fields = ("topic", "source_text", "date", "time", "privacy")
+    missing = [key for key in required_fields if not str(request.get(key, "")).strip()]
+    if missing:
+        raise RuntimeError("Request ID के साथ आवश्यक विवरण सुरक्षित नहीं हैं: " + ", ".join(missing))
+    if request.get("topic") != request.get("source_text"):
+        raise RuntimeError("Saved lesson text mismatch; refusing to schedule.")
+    if len(request["source_text"]) > 20000:
+        raise RuntimeError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
+    if manifest.get("programme") not in ("bhagavad_gita", "shiv_puran"):
+        raise RuntimeError("Saved programme is invalid.")
+    if not manifest.get("tiny_title") or not manifest.get("subject"):
+        raise RuntimeError("Thumbnail title/subject missing from manifest.")
+    return image_path, manifest
 
 
 def find_same_time_request(youtube, scheduled_time: datetime, request_id: str):
@@ -101,33 +108,28 @@ def main() -> None:
     request_id = req("STUDIO_REQUEST_ID")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{2,63}", request_id):
         raise ValueError("STUDIO_REQUEST_ID must be 3-64 safe letters, digits, hyphens or underscores.")
-    programme_input = req("STUDIO_PROGRAMME")
-    if programme_input not in ("bhagavad_gita", "shiv_puran"):
-        raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
+    thumbnail_path, manifest = load_approved_thumbnail(request_id)
+    request = manifest["request"]
+    programme_input = manifest["programme"]
     programme = "bhagavadgita" if programme_input == "bhagavad_gita" else "shivpuran"
-
-    topic = req("STUDIO_TOPIC")
-    if len(topic) > 20000:
-        raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
+    topic = request["topic"]
+    source_text = request["source_text"]
     topic_lines = [line.strip() for line in topic.splitlines() if line.strip()]
     topic_label = (topic_lines[0] if topic_lines else topic)[:180]
-    tiny_title = req("STUDIO_TINY_TITLE")
-    subject = req("STUDIO_SUBJECT")
-    chapter_details = optional("STUDIO_CHAPTER_DETAILS")
-    chapter = optional("STUDIO_CHAPTER")
-    date_text = req("STUDIO_DATE")
-    time_text = req("STUDIO_TIME")
-    privacy = optional("STUDIO_PRIVACY") or "public"
+    tiny_title = manifest["tiny_title"]
+    subject = manifest["subject"]
+    chapter_details = str(request.get("chapter_details") or subject).strip()
+    chapter = str(request.get("chapter") or "").strip()
+    date_text = str(request["date"]).strip()
+    time_text = str(request["time"]).strip()
+    privacy = str(request.get("privacy") or "public").strip()
     if privacy not in ("public", "unlisted", "private"):
-        raise ValueError("STUDIO_PRIVACY must be public, unlisted, or private.")
+        raise ValueError("Saved YouTube privacy status is invalid.")
+    playlist_id = str(request.get("playlist_id") or "").strip()
 
     scheduled_time = live.parse_date_time(date_text, time_text)
     if scheduled_time <= datetime.now(live.TIMEZONE):
         raise ValueError("The scheduled date/time must be in the future (Asia/Kolkata).")
-
-    thumbnail_path = load_approved_thumbnail(
-        request_id, programme_input, tiny_title, subject
-    )
 
     lesson_title = " — ".join(x for x in (chapter_details, topic_label) if x) or topic_label
     lesson = {
@@ -139,11 +141,11 @@ def main() -> None:
         "chapter": int(chapter) if chapter else None,
     }
 
-    if programme == "bhagavadgita" and optional("STUDIO_VERSE_START") and optional("STUDIO_VERSE_END"):
+    if programme == "bhagavadgita" and request.get("verse_start") and request.get("verse_end"):
         try:
-            chapter_number = int(req("STUDIO_CHAPTER"))
-            verse_start = int(req("STUDIO_VERSE_START"))
-            verse_end = int(req("STUDIO_VERSE_END"))
+            chapter_number = int(chapter)
+            verse_start = int(request["verse_start"])
+            verse_end = int(request["verse_end"])
         except ValueError:
             raise ValueError("For Bhagavad Gita, provide chapter and verse start/end as numbers.")
         verse_counts = [47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 55, 20, 35, 27, 20, 24, 28, 78]
@@ -158,7 +160,7 @@ def main() -> None:
             "verse_range": f"श्लोक {verse_start}–{verse_end}",
         })
 
-    source_text = read_source_text(programme, lesson)
+    source_text = read_source_text(source_text, lesson)
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
@@ -244,7 +246,7 @@ def main() -> None:
     slot = {
         "key": programme,
         "privacyStatus": privacy,
-        "playlist_id": optional("STUDIO_PLAYLIST_ID") or None,
+        "playlist_id": playlist_id or None,
     }
     if slot["playlist_id"]:
         live.ensure_playlist_assignment(youtube, slot["playlist_id"], broadcast_id)
