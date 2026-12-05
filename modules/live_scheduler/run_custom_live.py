@@ -222,7 +222,10 @@ def main() -> None:
             part="snippet",
             body={"id": supplied_broadcast_id, "snippet": updated_snippet},
         ).execute()
-        print("Existing Mobile-created upcoming Broadcast metadata updated; schedule and visibility preserved.")
+        print(
+            "Existing Mobile-created Broadcast metadata updated; "
+            f"scheduledStartTime and privacyStatus ({original_privacy}) preserved."
+        )
     elif broadcast_id:
         broadcast = live.get_broadcast_by_id(youtube, broadcast_id)
         if not broadcast:
