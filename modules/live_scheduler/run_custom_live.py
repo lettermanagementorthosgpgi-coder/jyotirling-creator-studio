@@ -190,8 +190,29 @@ def main() -> None:
     marker = f"Creator Studio request: {request_id}"
 
     broadcast = None
-    broadcast_id = record.get("broadcast_id") if isinstance(record, dict) else None
-    if broadcast_id:
+    supplied_broadcast_id = optional("STUDIO_BROADCAST_ID")
+    broadcast_id = supplied_broadcast_id or (record.get("broadcast_id") if isinstance(record, dict) else None)
+    if supplied_broadcast_id:
+        # Mobile-first path: update only the exact upcoming broadcast supplied by the user.
+        broadcast = live.get_broadcast_by_id(youtube, supplied_broadcast_id)
+        if not broadcast:
+            raise RuntimeError("दिया गया Mobile Broadcast ID आपके YouTube चैनल पर नहीं मिला।")
+        lifecycle = broadcast.get("status", {}).get("lifeCycleStatus")
+        if lifecycle != "upcoming":
+            raise RuntimeError(f"यह Broadcast upcoming नहीं है (status: {lifecycle}); सुरक्षित रूप से update नहीं किया गया।")
+        existing_snippet = dict(broadcast.get("snippet", {}))
+        scheduled_start = existing_snippet.get("scheduledStartTime")
+        if not scheduled_start:
+            raise RuntimeError("Mobile Broadcast में scheduledStartTime नहीं मिला; update रोक दिया गया।")
+        description_with_marker = description.rstrip() + "\\n\\n" + marker
+        updated_snippet = dict(existing_snippet)
+        updated_snippet.update({"title": title, "description": description_with_marker})
+        youtube.liveBroadcasts().update(
+            part="snippet",
+            body={"id": supplied_broadcast_id, "snippet": updated_snippet},
+        ).execute()
+        print("Existing Mobile-created upcoming Broadcast metadata updated; schedule and visibility preserved.")
+    elif broadcast_id:
         broadcast = live.get_broadcast_by_id(youtube, broadcast_id)
         if not broadcast:
             raise RuntimeError(
