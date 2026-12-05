@@ -112,6 +112,9 @@ def main() -> None:
     request = manifest["request"]
     programme_input = manifest["programme"]
     programme = "bhagavadgita" if programme_input == "bhagavad_gita" else "shivpuran"
+    live_title = str(request.get("live_title") or "").strip()
+    if not live_title or len(live_title) > 100:
+        raise ValueError("Saved YouTube Live Title missing or longer than 100 characters; create a fresh preview.")
     topic = request["topic"]
     source_text = request["source_text"]
     topic_lines = [line.strip() for line in topic.splitlines() if line.strip()]
@@ -178,6 +181,8 @@ def main() -> None:
     )
     if not title or not description or not tags:
         raise RuntimeError("SEO generation returned incomplete metadata.")
+    # The user-entered title is authoritative; AI supplies description and tags only.
+    title = live_title
 
     progress, progress_sha = live.get_progress()
     records = progress.setdefault("creator_studio_requests", {})
