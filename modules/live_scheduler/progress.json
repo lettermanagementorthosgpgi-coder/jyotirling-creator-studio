@@ -72,6 +72,17 @@
           "bhagwat geeta sloka vyakhya"
         ]
       }
+    },
+    "req-20261205-150526-4tadc": {
+      "request_id": "req-20261205-150526-4tadc",
+      "programme": "shivpuran",
+      "topic": "भďकाली-शंखचूड़ युǽ",
+      "title": "Shiv Puran | Rudra Sanhita | Khand 5 | Adhyay 38 | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-05T14:52:15+05:30",
+      "broadcast_id": "uA4nJV0Rgk8",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261205-150526-4tadc.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-05T15:07:24.414036+05:30"
     }
   }
 }
