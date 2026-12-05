@@ -23,12 +23,13 @@
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
 <div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
+<div class="field wide"><label>Mobile से बनाए गए YouTube Scheduled Live का URL या Broadcast ID</label><input id="mobileBroadcastId" placeholder="YouTube Live URL या Broadcast ID यहाँ paste करें"><p class="hint">पहले YouTube मोबाइल App में Live → Schedule for later से Live बनाएं। फिर उसका URL यहाँ डालें। Dashboard उसी Broadcast में Title, Description, Tags और Thumbnail अपडेट करेगा; नया Broadcast नहीं बनाएगा।</p></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 <div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
-<div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Schedule YouTube Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
+<div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
 
 <section class="panel"><h2>3. Shorts — SBV research और rendering</h2>
@@ -112,7 +113,7 @@ async function scheduleLive(){
   for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
-  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true"});
+  const mobileId=$("mobileBroadcastId").value.trim();if(!mobileId)throw new Error("पहले YouTube मोबाइल App से Scheduled Live बनाकर उसका URL या Broadcast ID यहाँ डालें।");\n  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
  }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
