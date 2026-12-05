@@ -15,8 +15,8 @@ on:
           - bhagavad_gita
           - shiv_puran
       live_title:
-        description: "Exact YouTube Broadcast title supplied by the user (maximum 100 characters)"
-        required: true
+        description: "Manual YouTube title for Bhagavad Gita; Shiv Puran title is generated from the pasted lesson"
+        required: false
         type: string
       tiny_title:
         description: "Short thumbnail hook"
