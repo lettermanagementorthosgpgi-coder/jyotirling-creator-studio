@@ -14,6 +14,10 @@ on:
         options:
           - bhagavad_gita
           - shiv_puran
+      live_title:
+        description: "Exact YouTube Broadcast title supplied by the user (maximum 100 characters)"
+        required: true
+        type: string
       tiny_title:
         description: "Short thumbnail hook"
         required: true
@@ -78,6 +82,7 @@ jobs:
         env:
           STUDIO_REQUEST_ID: ${{ inputs.request_id }}
           STUDIO_PROGRAMME: ${{ inputs.programme }}
+          STUDIO_LIVE_TITLE: ${{ inputs.live_title }}
           STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
           STUDIO_SUBJECT: ${{ inputs.subject }}
           STUDIO_TOPIC: ${{ inputs.topic }}
