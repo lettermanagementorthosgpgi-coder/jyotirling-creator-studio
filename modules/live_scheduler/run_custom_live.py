@@ -202,8 +202,14 @@ def main() -> None:
         if not broadcast:
             raise RuntimeError("दिया गया Mobile Broadcast ID आपके YouTube चैनल पर नहीं मिला।")
         lifecycle = broadcast.get("status", {}).get("lifeCycleStatus")
-        if lifecycle != "upcoming":
-            raise RuntimeError(f"यह Broadcast upcoming नहीं है (status: {lifecycle}); सुरक्षित रूप से update नहीं किया गया।")
+        # YouTube LiveBroadcast lifeCycleStatus has no "upcoming" value.
+        # Only pre-live states are eligible for this safe Mobile Broadcast update.
+        if lifecycle not in {"created", "ready"}:
+            raise RuntimeError(
+                f"यह Broadcast अभी सुरक्षित रूप से update नहीं किया जा सकता "
+                f"(status: {lifecycle}); केवल created/ready स्थिति स्वीकार है।"
+            )
+        original_privacy = broadcast.get("status", {}).get("privacyStatus")
         existing_snippet = dict(broadcast.get("snippet", {}))
         scheduled_start = existing_snippet.get("scheduledStartTime")
         if not scheduled_start:
