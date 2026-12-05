@@ -178,7 +178,7 @@ def main() -> None:
         print("YouTube keyword research unavailable; continuing with the pasted lesson:", str(error))
 
     print("Generating Hindi/English SEO metadata only from the complete user-pasted lesson…")
-    title, description, tags = live.generate_youtube_metadata(
+    generated_title, description, tags = live.generate_youtube_metadata(
         programme, lesson, research_context=research_context
     )
     if not title or not description or not tags:
