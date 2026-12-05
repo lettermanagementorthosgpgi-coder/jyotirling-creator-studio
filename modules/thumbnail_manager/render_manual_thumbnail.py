@@ -33,6 +33,9 @@ def main() -> None:
     if programme not in ("bhagavad_gita", "shiv_puran"):
         raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
 
+    live_title = required("STUDIO_LIVE_TITLE")
+    if len(live_title) > 100:
+        raise ValueError("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।")
     tiny_title = required("STUDIO_TINY_TITLE")
     subject = required("STUDIO_SUBJECT")
     topic = required("STUDIO_TOPIC")
@@ -67,9 +70,11 @@ def main() -> None:
     manifest = {
         "request_id": request_id,
         "programme": programme,
+        "live_title": live_title,
         "tiny_title": tiny_title,
         "subject": subject,
         "request": {
+            "live_title": live_title,
             "topic": topic,
             "source_text": topic,
             "date": date_text,
