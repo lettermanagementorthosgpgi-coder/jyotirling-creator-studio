@@ -1358,7 +1358,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     source_title = str(lesson.get("title", "धार्मिक प्रवचन")).strip()
     prasang_details = str(lesson.get("prasang_details", "")).strip()
     user_hook = str(lesson.get("user_hook", "")).strip()
-    programme_name = "शिव महापुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
+    programme_name = "शिव पुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
     suffix = "| Mahant Rajesh Kumar Tiwari"
     verse_range = str(lesson.get("verse_range", "")).strip() if programme == "bhagavadgita" else ""
     user_source_text = str(lesson.get("user_source_text", "")).strip()
@@ -1492,7 +1492,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
 
         # शिव पुराण के लिए स्थायी series prefix/suffix और 59-character topic budget.
         if programme == "shivpuran":
-            title = re.sub(r"^शिव\s+पुराण\s*\|\s*", "", title, flags=re.I).strip()
+            title = re.sub(r"^शिव\s+(?:महा)?पुराण\s*\|\s*", "", title, flags=re.I).strip()
             title = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", title, flags=re.I).strip()
             title = title.strip(" |—–-:।")
             if not title:
