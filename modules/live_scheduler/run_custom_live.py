@@ -208,6 +208,7 @@ def main() -> None:
         scheduled_start = existing_snippet.get("scheduledStartTime")
         if not scheduled_start:
             raise RuntimeError("Mobile Broadcast में scheduledStartTime नहीं मिला; update रोक दिया गया।")
+        scheduled_time = datetime.fromisoformat(scheduled_start.replace("Z", "+00:00")).astimezone(live.TIMEZONE)
         description_with_marker = description.rstrip() + "\n\n" + marker
         updated_snippet = dict(existing_snippet)
         updated_snippet.update({"title": title, "description": description_with_marker})
