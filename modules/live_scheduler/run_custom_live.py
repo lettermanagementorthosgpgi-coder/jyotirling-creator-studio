@@ -190,7 +190,11 @@ def main() -> None:
     marker = f"Creator Studio request: {request_id}"
 
     broadcast = None
-    supplied_broadcast_id = optional("STUDIO_BROADCAST_ID")
+    supplied_broadcast_value = optional("STUDIO_BROADCAST_ID")
+    supplied_match = re.search(r"(?:[?&]v=|/live/|/video/)([A-Za-z0-9_-]{11})", supplied_broadcast_value)
+    supplied_broadcast_id = supplied_match.group(1) if supplied_match else supplied_broadcast_value
+    if supplied_broadcast_id and not re.fullmatch(r"[A-Za-z0-9_-]{11}", supplied_broadcast_id):
+        raise ValueError("YouTube URL/ID से 11-अक्षर का Broadcast ID नहीं मिला।")
     broadcast_id = supplied_broadcast_id or (record.get("broadcast_id") if isinstance(record, dict) else None)
     if supplied_broadcast_id:
         # Mobile-first path: update only the exact upcoming broadcast supplied by the user.
@@ -204,7 +208,7 @@ def main() -> None:
         scheduled_start = existing_snippet.get("scheduledStartTime")
         if not scheduled_start:
             raise RuntimeError("Mobile Broadcast में scheduledStartTime नहीं मिला; update रोक दिया गया।")
-        description_with_marker = description.rstrip() + "\\n\\n" + marker
+        description_with_marker = description.rstrip() + "\n\n" + marker
         updated_snippet = dict(existing_snippet)
         updated_snippet.update({"title": title, "description": description_with_marker})
         youtube.liveBroadcasts().update(
