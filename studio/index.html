@@ -26,7 +26,7 @@
 <div class="field"><label>Live का समय (भारत समय)</label><input id="time" type="time"></div>
 <div class="field wide"><label>Mobile से बनाए गए YouTube Scheduled Live का URL या Broadcast ID</label><textarea id="mobileBroadcastId" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:58px;resize:vertical;user-select:text;-webkit-user-select:text;pointer-events:auto" placeholder="यहाँ YouTube Live URL या Broadcast ID टाइप / Paste करें"></textarea><p class="hint">पहले YouTube मोबाइल App में Live → Schedule for later से Live बनाएं। फिर उसका URL यहाँ डालें। Dashboard उसी Broadcast में Title, Description, Tags और Thumbnail अपडेट करेगा; नया Broadcast नहीं बनाएगा।</p></div>
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
-<div class="field"><label>Optional Playlist ID</label><input id="playlist" placeholder="खाली छोड़ सकते हैं"></div>
+
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
@@ -85,7 +85,7 @@ async function waitRun(file,after,statusId,timeout=240000){
  throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
 }
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
-function fields(){return {request_id:$("requestId").value.trim(),programme:$("programme").value,live_title:$("liveTitle").value.trim(),topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:$("playlist").value.trim(),khanda_name:"",section_index:"",source_text:$("topic").value};}
+const PLAYLISTS={bhagavad_gita:"PLT3G-EjFKuSs",shiv_puran:"PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3"};\nfunction fields(){const programme=$("programme").value;return {request_id:$("requestId").value.trim(),programme,live_title:$("liveTitle").value.trim(),topic:$("topic").value.trim(),tiny_title:$("tinyTitle").value.trim(),subject:$("subject").value.trim(),chapter_details:$("subject").value.trim(),chapter:"",verse_start:"",verse_end:"",date:$("date").value,time:$("time").value,privacy:$("privacy").value,playlist_id:PLAYLISTS[programme]||"",khanda_name:"",section_index:"",source_text:$("topic").value};}
 function validate(){const x=fields();if(!x.live_title)throw new Error("YouTube Live Title अलग लाइन में लिखें।");if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(!x.topic||!x.tiny_title||!x.subject)throw new Error("पूरा पाठ, आपका Hook और Thumbnail पर दिखने वाला Lesson नाम भरें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
 async function previewFile(path){
  const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
@@ -111,7 +111,7 @@ async function scheduleLive(){
  try{
   const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
   if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
-  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","date","time"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
   const mobileId=$("mobileBroadcastId").value.trim();if(!mobileId)throw new Error("पहले YouTube मोबाइल App से Scheduled Live बनाकर उसका URL या Broadcast ID यहाँ डालें।");
