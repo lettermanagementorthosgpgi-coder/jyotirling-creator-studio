@@ -214,17 +214,22 @@ def main() -> None:
         scheduled_start = existing_snippet.get("scheduledStartTime")
         if not scheduled_start:
             raise RuntimeError("Mobile Broadcast में scheduledStartTime नहीं मिला; update रोक दिया गया।")
-        scheduled_time = datetime.fromisoformat(scheduled_start.replace("Z", "+00:00")).astimezone(live.TIMEZONE)
+        # Use the date/time explicitly entered in Creator Studio and approved with
+        # this thumbnail preview. The privacy status is deliberately not changed.
         description_with_marker = description.rstrip() + "\n\n" + marker
         updated_snippet = dict(existing_snippet)
-        updated_snippet.update({"title": title, "description": description_with_marker})
+        updated_snippet.update({
+            "title": title,
+            "description": description_with_marker,
+            "scheduledStartTime": scheduled_time.isoformat(),
+        })
         youtube.liveBroadcasts().update(
             part="snippet",
             body={"id": supplied_broadcast_id, "snippet": updated_snippet},
         ).execute()
         print(
-            "Existing Mobile-created Broadcast metadata updated; "
-            f"scheduledStartTime and privacyStatus ({original_privacy}) preserved."
+            "Existing Mobile-created Broadcast metadata and scheduledStartTime updated "
+            f"to {scheduled_time.isoformat()}; privacyStatus ({original_privacy}) left unchanged."
         )
     elif broadcast_id:
         broadcast = live.get_broadcast_by_id(youtube, broadcast_id)
