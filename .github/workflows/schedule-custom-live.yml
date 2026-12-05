@@ -12,6 +12,10 @@ on:
         required: true
         type: boolean
         default: false
+      broadcast_id:
+        description: "Existing upcoming Mobile-created YouTube Broadcast ID; when supplied, update it instead of creating a new broadcast"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -50,4 +54,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           STUDIO_APPROVED: ${{ inputs.approved }}
           STUDIO_REQUEST_ID: ${{ inputs.request_id }}
+          STUDIO_BROADCAST_ID: ${{ inputs.broadcast_id }}
         run: python modules/live_scheduler/run_custom_live.py
