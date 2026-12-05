@@ -33,7 +33,7 @@ def main() -> None:
     if programme not in ("bhagavad_gita", "shiv_puran"):
         raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
 
-    live_title = required("STUDIO_LIVE_TITLE")
+    live_title = os.getenv("STUDIO_LIVE_TITLE", "").strip()
     if len(live_title) > 100:
         raise ValueError("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।")
     tiny_title = required("STUDIO_TINY_TITLE")
