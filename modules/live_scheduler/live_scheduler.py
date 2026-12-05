@@ -1359,7 +1359,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     prasang_details = str(lesson.get("prasang_details", "")).strip()
     user_hook = str(lesson.get("user_hook", "")).strip()
     programme_name = "शिव महापुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
-    suffix = "|Mahant Rajesh Kumar Tiwari"
+    suffix = "| Mahant Rajesh Kumar Tiwari"
     verse_range = str(lesson.get("verse_range", "")).strip() if programme == "bhagavadgita" else ""
     user_source_text = str(lesson.get("user_source_text", "")).strip()
     source_limit = int(lesson.get("user_source_text_limit", 20000))
@@ -1445,7 +1445,17 @@ YouTube पर इसी विषय की खोज से प्राप्
 3. episode_points में उसी पाठ से कम-से-कम 5 क्रमवार मुख्य घटनाएँ/बिंदु दें।
 4. DESCRIPTION में उसी पाठ का सार और विषय-विशिष्ट खोज-शब्द शामिल करें।
 यदि भगवद्गीता का पूरा पाठ दिया गया है और श्लोक-सीमा नहीं दी गई है, तो उसी पाठ के कम-से-कम 5 मुख्य विचार episode_points में दें।
-TITLE: वास्तविक घटना/श्लोक-विषय शुरुआत में; खोज योग्य और जिज्ञासा-उत्पादक, भ्रामक नहीं; 100 अक्षरों के भीतर; अंत में ठीक suffix |Mahant Rajesh Kumar Tiwari।
+TITLE के लिए सर्वोच्च निर्देश:
+- शिव पुराण में अंतिम Title का प्रारूप बिल्कुल यही हो: "शिव पुराण | [आज के पाठ से निकला सबसे आकर्षक, सटीक विषय] | Mahant Rajesh Kumar Tiwari"।
+- "शिव पुराण" और प्रस्तुतकर्ता का नाम स्थायी हैं। बीच के विषय की अधिकतम सीमा 59 characters है; पूरा Title 100 characters से अधिक नहीं होना चाहिए।
+- "रुद्र संहिता", "खंड 5", "अध्याय ..." Title में न दोहराएँ; ये Thumbnail पर पहले से दिखते हैं।
+- विषय ऐसा चुनें जिसे देखकर दर्शक के मन में तुरंत प्रश्न/जिज्ञासा जगे और वह प्रसंग जानना चाहे। जहाँ पाठ समर्थन करे वहाँ सार्थक प्रश्न, चौंकाने वाला निर्णय, उसके कारण/परिणाम, या जीवन से जुड़ी सीख को प्राथमिकता दें।
+- क्लिक की इच्छा पैदा करें, लेकिन झूठा रहस्य, सनसनी, भय, चमत्कार, अतिशयोक्ति, अधूरा वादा या पाठ से बाहर की बात बिल्कुल न जोड़ें।
+- विषय का सबसे महत्वपूर्ण पात्र/घटना/टकराव/कारण पहचानें। सामान्य "आज का प्रवचन" या केवल अध्याय का नाम न लिखें।
+- Title को मोबाइल पर तुरंत समझ आने योग्य, स्वाभाविक और सरल हिंदी में रखें। अनावश्यक अंग्रेज़ी/कीवर्ड भराव, दोहराव और ALL CAPS न करें।
+- पहले 2–3 संभावित कोण मन में तौलें, फिर केवल सबसे मजबूत एक Title लौटाएँ। वैकल्पिक Title JSON में न जोड़ें।
+- भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें; विषय-विशिष्ट जिज्ञासा बनाएँ। सभी कार्यक्रमों में अंत में ठीक "| Mahant Rajesh Kumar Tiwari" लगाएँ।
+DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
 THUMBNAIL_HOOK: उपयोगकर्ता ने जो Hook दिया है, उसी को प्राथमिकता दें; शब्द बदलकर अर्थ न बदलें। यदि Hook खाली हो तभी पाठ से 3-8 शब्द का सटीक Hook बनाएँ।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
@@ -1479,20 +1489,33 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         title = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", title, flags=re.I).strip()
         if not title:
             raise ValueError("AI ने title नहीं दिया")
-        # Gita SEO title must always name the exact verse range first.
-        if verse_range and verse_range.casefold() not in title.casefold():
-            title = f"भगवद्गीता {verse_range} | {title}"
-        # पूरे शब्दों को सुरक्षित रखते हुए suffix सहित 100 अक्षरों में रखें।
-        max_prefix = 100 - len(suffix) - 1
-        if len(title) > max_prefix:
-            words = title.split()
-            kept = []
-            for word in words:
-                candidate = " ".join(kept + [word])
-                if len(candidate) > max_prefix:
-                    break
-                kept.append(word)
-            title = " ".join(kept).rstrip(" -|:।")
+
+        # शिव पुराण के लिए स्थायी series prefix/suffix और 59-character topic budget.
+        if programme == "shivpuran":
+            title = re.sub(r"^शिव\s+पुराण\s*\|\s*", "", title, flags=re.I).strip()
+            title = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", title, flags=re.I).strip()
+            title = title.strip(" |—–-:।")
+            if not title:
+                raise ValueError("शिव पुराण के लिए जिज्ञासा-आधारित विषय नहीं मिला")
+            topic_limit = 100 - len("शिव पुराण | ") - len(" " + suffix)
+            if len(title) > topic_limit:
+                shortened = title[:topic_limit + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
+                title = shortened or title[:topic_limit].rstrip(" -|:।")
+            title = "शिव पुराण | " + title
+        else:
+            # Gita SEO title must always name the exact verse range first.
+            if verse_range and verse_range.casefold() not in title.casefold():
+                title = f"भगवद्गीता {verse_range} | {title}"
+            max_prefix = 100 - len(suffix) - 1
+            if len(title) > max_prefix:
+                words = title.split()
+                kept = []
+                for word in words:
+                    candidate = " ".join(kept + [word])
+                    if len(candidate) > max_prefix:
+                        break
+                    kept.append(word)
+                title = " ".join(kept).rstrip(" -|:।")
         if not title:
             raise ValueError("SEO title suffix से पहले खाली हो गया")
         title = title + " " + suffix
@@ -1689,10 +1712,13 @@ def get_retry_target(now):
 
 
 def safe_fallback_metadata(programme, lesson):
-    programme_name = "शिव महापुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
-    suffix = "|Mahant Rajesh Kumar Tiwari"
+    programme_name = "शिव पुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
+    suffix = "| Mahant Rajesh Kumar Tiwari"
     base = str(lesson.get("title", programme_name)).strip()
-    if programme == "bhagavadgita" and lesson.get("verse_range"):
+    if programme == "shivpuran":
+        topic = base[:59].rstrip(" -|:।")
+        base = "शिव पुराण | " + (topic or "आज का महत्वपूर्ण प्रसंग")
+    elif lesson.get("verse_range"):
         base = f"भगवद्गीता {lesson['verse_range']} | {base}"
     max_prefix = 100 - len(suffix) - 1
     words = []
