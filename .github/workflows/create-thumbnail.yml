@@ -39,8 +39,8 @@ on:
         required: true
         type: string
       topic:
-        description: "Complete user-pasted lesson text (up to 20,000 characters)"
-        required: true
+        description: "Optional complete lesson text; blank allows verified online Bhagavad Gita verse lookup"
+        required: false
         type: string
       date:
         description: "Schedule date in YYYY-MM-DD (Asia/Kolkata)"
