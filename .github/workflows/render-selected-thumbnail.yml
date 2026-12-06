@@ -45,7 +45,6 @@ jobs:
       - name: Render selected Tiny Title
         env:
           STUDIO_REQUEST_ID: ${{ inputs.request_id }}
-          STUDIO_PROGRAMME: ${{ fromJSON('["bhagavad_gita","shiv_puran"]')[0] }}
           STUDIO_LIVE_TITLE: ""
           STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
           STUDIO_SELECTED_TITLE: ${{ inputs.selected_title }}
@@ -64,12 +63,9 @@ jobs:
           # Renderer requires the original request fields, restored from the first preview manifest.
           old=json.loads(open(p.replace(".metadata.json",".json"),encoding="utf-8").read())
           req=old["request"]
-          for key, env in [("subject","STUDIO_SUBJECT"),("topic","STUDIO_TOPIC"),("date","STUDIO_DATE"),("time","STUDIO_TIME"),("privacy","STUDIO_PRIVACY"),("playlist_id","STUDIO_PLAYLIST_ID")]:
-              os.environ[env]=str(req.get(key,""))
-          os.environ["STUDIO_PROGRAMME"]="bhagavad_gita" if old["programme"]=="bhagavad_gita" else "shiv_puran"
-          os.environ["STUDIO_GITA_CHAPTER"]=str(req.get("chapter",""))
-          os.environ["STUDIO_GITA_VERSE_START"]=str(req.get("verse_start",""))
-          os.environ["STUDIO_GITA_VERSE_END"]=str(req.get("verse_end",""))
+          values={"STUDIO_SUBJECT":req.get("subject",""),"STUDIO_TOPIC":req.get("topic",""),"STUDIO_DATE":req.get("date",""),"STUDIO_TIME":req.get("time",""),"STUDIO_PRIVACY":req.get("privacy",""),"STUDIO_PLAYLIST_ID":req.get("playlist_id",""),"STUDIO_PROGRAMME":old["programme"],"STUDIO_GITA_CHAPTER":req.get("chapter",""),"STUDIO_GITA_VERSE_START":req.get("verse_start",""),"STUDIO_GITA_VERSE_END":req.get("verse_end","")}
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as envfile:
+              for key,value in values.items(): envfile.write(f"{key}={value}\\n")
           PY
           python modules/thumbnail_manager/render_manual_thumbnail.py
       - name: Commit selected thumbnail and manifest
