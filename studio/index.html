@@ -29,7 +29,7 @@
 
 </div>
 <button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
-<div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p></div>
+<div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p><div id="titleChoices" class="asset"><h3>AI द्वारा बनाए गए तीन SEO Title</h3><p class="hint">AI की पहली पसंद पहले से चुनी रहेगी। आप कोई भी एक विकल्प चुन सकते हैं। Thumbnail पर केवल अलग Tiny Subject दिखाई देगा।</p><div id="titleOptions"></div><p class="hint" id="titleRecommendation"></p></div><p class="hint" id="tinySubjectInfo"></p></div>
 <div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
 
@@ -118,7 +118,8 @@ async function scheduleLive(){
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
   const mobileId=$("mobileBroadcastId").value.trim();if(!mobileId)throw new Error("पहले YouTube मोबाइल App से Scheduled Live बनाकर उसका URL या Broadcast ID यहाँ डालें।");
-  await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId});
+  if(!activePreview.selectedTitle||!activePreview.title_options.includes(activePreview.selectedTitle))throw new Error("तीन SEO विकल्पों में से एक Title चुनें।");
+   await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
  }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
