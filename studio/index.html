@@ -50,6 +50,7 @@ const OWNER="lettermanagementorthosgpgi-coder", REPO="jyotirling-creator-studio"
 const TOKEN_STORAGE_KEY="jyotirling_creator_studio_github_token_v1";
 let token="", activePreview=null, liveRunSubmitted=false;
 const $=id=>document.getElementById(id);
+const escapeHtml=value=>String(value).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const status=(id,msg,kind="")=>{$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");};
 const authHeaders=(extra={})=>({...extra,Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"});
 async function api(path,options={}){
@@ -113,7 +114,7 @@ async function makeThumbnail(){
   const recommended=Number(manifest.recommended_title_index)||0;
   if(recommended<0||recommended>2)throw new Error("AI recommendation index गलत है।");
   const selectedTitle=options[recommended];
-  $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'" '+(i===recommended?'checked':'')+'><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+title+'<br><small>'+title.length+' characters</small></span></label>').join("");
+  $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'" '+(i===recommended?'checked':'')+'><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+' characters</small></span></label>').join("");
   $("titleRecommendation").textContent="AI की पहली पसंद: "+selectedTitle+" — "+(manifest.recommended_title_reason||"AI ने इसे विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर चुना है।");
   $("tinySubjectInfo").textContent="Thumbnail पर दिखाया गया Tiny Subject: “"+manifest.tiny_title+"” ("+manifest.tiny_title.length+"/30 characters)।";
   $("titleOptions").querySelectorAll('input[name="seoTitleChoice"]').forEach(el=>el.addEventListener("change",()=>{
