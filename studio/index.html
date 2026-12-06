@@ -19,7 +19,7 @@
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
 <div class="field"><label>Request ID</label><input id="requestId" readonly placeholder="स्वतः बनेगा"></div>
 <div class="field wide"><label>आज का पूरा पाठ / Lesson — Copy-Paste करें</label><textarea id="topic" rows="6" maxlength="20000" placeholder="यहाँ आज का पूरा पाठ/लेसन Copy-Paste करें। AI इसी पाठ के आधार पर SEO बनाएगा।"></textarea><p class="hint">पूरा पाठ अधिकतम 20,000 अक्षरों तक paste करें। AI केवल इसी पाठ से SEO बनाएगा; शास्त्रों की अलग online खोज या PDF sync नहीं होगी।</p></div>
-<div class="field"><label>गीता अध्याय संख्या</label><input id="gitaChapter" type="number" min="1" max="18" placeholder="उदा. 2"></div><div class="field"><label>श्लोक प्रारंभ</label><input id="gitaVerseStart" type="number" min="1" placeholder="उदा. 30"></div><div class="field"><label>श्लोक समाप्त</label><input id="gitaVerseEnd" type="number" min="1" placeholder="उदा. 36"></div><p class="hint wide">भगवद्गीता में अध्याय और श्लोक-सीमा भरें। SEO Title का प्रारूप: “BhagvadGita | [Main Subject] | Mahant Rajesh Kumar Tiwari” — Main Subject अधिकतम 57 characters। Thumbnail पर केवल Tiny Subject/Hook रहेगा, पूरा SEO Title नहीं।</p><div class="field wide"><label>YouTube Live Title — AI स्वतः बनाएगा</label><input id="liveTitle" maxlength="100" readonly placeholder="AI द्वारा Preview के दौरान तैयार होगा"></div></p>
+<div class="field"><label>गीता अध्याय संख्या</label><input id="gitaChapter" type="number" min="1" max="18" placeholder="उदा. 2"></div><div class="field"><label>श्लोक प्रारंभ</label><input id="gitaVerseStart" type="number" min="1" placeholder="उदा. 30"></div><div class="field"><label>श्लोक समाप्त</label><input id="gitaVerseEnd" type="number" min="1" placeholder="उदा. 36"></div><p class="hint wide">भगवद्गीता में अध्याय और श्लोक-सीमा भरें। SEO Title का प्रारूप: “BhagvadGita | [Main Subject] | Mahant Rajesh Kumar Tiwari” — Main Subject अधिकतम 57 characters। Thumbnail पर केवल Tiny Subject/Hook रहेगा, पूरा SEO Title नहीं।</p><div class="field wide"><label>YouTube Live Title — AI स्वतः बनाएगा</label><input id="liveTitle" maxlength="100" readonly placeholder="AI द्वारा Preview के दौरान तैयार होगा"></div>
 <div class="field"><label>Thumbnail Tiny Subject / Hook — अधिकतम 30 characters</label><input id="tinyTitle" maxlength="30" placeholder="AI द्वारा बनाया जाएगा / Preview में दिखेगा"></div>
 <div class="field"><label>Thumbnail Subject / नीचे का विवरण</label><input id="subject" maxlength="180" placeholder="अध्याय / श्लोक / कथा विवरण"></div>
 <div class="field"><label>Live की तारीख (भारत समय)</label><input id="date" type="date"></div>
@@ -100,14 +100,34 @@ async function makeThumbnail(){
  try{
   const x=validate();$("requestId").value=newRequestId();x.request_id=$("requestId").value;
   $("makeThumb").disabled=true;$("scheduleLive").disabled=true;$("previewBox").classList.add("hidden");$("approvalArea").classList.add("hidden");
-  const started=Date.now();status("thumbStatus","Thumbnail preview workflow शुरू हो रहा है…");
-  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:x.tiny_title,gita_chapter:x.chapter,gita_verse_start:x.verse_start,gita_verse_end:x.verse_end,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
+  const started=Date.now();status("thumbStatus","AI तीन SEO Title विकल्प और Tiny Subject तैयार कर रहा है…");
+  await dispatch("create-thumbnail.yml",{request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:"",gita_chapter:x.chapter,gita_verse_start:x.verse_start,gita_verse_end:x.verse_end,subject:x.subject,topic:x.topic,date:x.date,time:x.time,privacy:x.privacy,playlist_id:x.playlist_id});
   const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
+  const manifestPath="studio/generated-thumbnails/"+x.request_id+".json";
+  const manifestResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+manifestPath);
+  const raw=atob(manifestResponse.content.replace(/\s/g,""));
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const manifest=JSON.parse(new TextDecoder().decode(bytes));
+  const options=manifest.title_options||[];
+  if(options.length!==3)throw new Error("AI के तीन SEO Title विकल्प Preview Manifest में नहीं मिले।");
+  const recommended=Number(manifest.recommended_title_index)||0;
+  if(recommended<0||recommended>2)throw new Error("AI recommendation index गलत है।");
+  const selectedTitle=options[recommended];
+  $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'" '+(i===recommended?'checked':'')+'><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+title+'<br><small>'+title.length+' characters</small></span></label>').join("");
+  $("titleRecommendation").textContent="AI की पहली पसंद: "+selectedTitle+" — "+(manifest.recommended_title_reason||"AI ने इसे विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर चुना है।");
+  $("tinySubjectInfo").textContent="Thumbnail पर दिखाया गया Tiny Subject: “"+manifest.tiny_title+"” ("+manifest.tiny_title.length+"/30 characters)।";
+  $("titleOptions").querySelectorAll('input[name="seoTitleChoice"]').forEach(el=>el.addEventListener("change",()=>{
+    const chosen=options[Number(el.value)];
+    $("liveTitle").value=chosen;
+    if(activePreview)activePreview.selectedTitle=chosen;
+    if(activePreview)activePreview.live_title=chosen;
+  }));
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+x.request_id+".png");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
   $("previewBox").classList.remove("hidden");$("approvalArea").classList.remove("hidden");$("approveThumb").checked=false;
-  activePreview={request_id:x.request_id,programme:x.programme,live_title:x.live_title,tiny_title:x.tiny_title,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,date:x.date,time:x.time,playlist_id:x.playlist_id};
-  status("thumbStatus","Thumbnail तैयार। पूरा चित्र देखकर जाँचें।","ok");
+  $("tinyTitle").value=manifest.tiny_title;$("liveTitle").value=selectedTitle;
+  activePreview={request_id:x.request_id,programme:x.programme,live_title:selectedTitle,selectedTitle,tiny_title:manifest.tiny_title,title_options:options,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,date:x.date,time:x.time,playlist_id:x.playlist_id};
+  status("thumbStatus","Thumbnail और तीन SEO Title विकल्प तैयार। एक Title चुनकर Thumbnail जाँचें।","ok");
  }catch(e){status("thumbStatus",e.message,"err");}finally{$("makeThumb").disabled=false;}
 }
 async function scheduleLive(){
