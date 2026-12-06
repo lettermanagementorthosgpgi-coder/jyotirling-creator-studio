@@ -1765,53 +1765,129 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             raise ValueError(f"YouTube description 5,000 अक्षरों से अधिक है: {len(description)}")
         log(f"{provider}: metadata तैयार; title={title!r}, description={len(description)} chars, tags={len(clean_tags)}")
         return title, description, clean_tags
+    def call_provider_with_repair(provider_label, invoke):
+        """Retry the same AI once with correction instructions after an invalid response."""
+        last_error = None
+        for attempt in range(2):
+            active_prompt = prompt
+            if attempt == 1:
+                active_prompt += (
+                    "\n\nपिछला उत्तर validation में असफल हुआ। उसी स्रोत और विषय पर त्रुटियाँ सुधारें। "
+                    f"Gita title में श्लोक-संदर्भ जोड़ने के बाद विषय अधिकतम {gita_topic_limit} "
+                    "characters का रखें। Gita description 300-500 शब्द और Shiv Puran description "
+                    "250-450 शब्द का हो। तीन Title विकल्प, तीन Tiny Subject, सभी श्लोकों के अलग "
+                    "भावार्थ, tags और hashtags सहित केवल पूरा valid JSON लौटाएँ।"
+                )
+            try:
+                raw = invoke(active_prompt).strip()
+                if raw.startswith("'''") or raw.startswith('"""'):
+                    raw = raw.split("\n", 1)[-1]
+                if raw.endswith("'''") or raw.endswith('"""'):
+                    raw = raw[:-3].strip()
+                return normalise(json.loads(raw), provider_label)
+            except Exception as error:
+                last_error = error
+                log(f"{provider_label}: प्रयास {attempt + 1}/2 असफल: {error}")
+                if attempt == 0 and "429" in str(error):
+                    time.sleep(8)
+        raise RuntimeError(f"{provider_label} के दो प्रयास असफल: {last_error}")
+
     # 1) Cloudflare Workers AI
     cf_token = os.environ.get("CLOUDFLARE_API_TOKEN")
     cf_account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
     if cf_token and cf_account:
-        try:
-            model = os.environ.get("CLOUDFLARE_TEXT_MODEL", "@cf/openai/gpt-oss-120b")
-            endpoint = f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/run/{model}"
-            payload = {"messages":[{"role":"system","content":"You are an expert Hindi SEO editor. Return only JSON."},{"role":"user","content":prompt}],"max_tokens":5200,"temperature":0.35}
-            request = urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Authorization":f"Bearer {cf_token}","Content-Type":"application/json"},method="POST")
-            with urllib.request.urlopen(request,timeout=150) as response:
+        model = os.environ.get("CLOUDFLARE_TEXT_MODEL", "@cf/openai/gpt-oss-120b")
+        endpoint = f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/run/{model}"
+
+        def invoke_cloudflare(active_prompt):
+            payload = {
+                "messages": [
+                    {"role": "system", "content": "You are an expert Hindi SEO editor. Return only JSON."},
+                    {"role": "user", "content": active_prompt}
+                ],
+                "max_tokens": 5200,
+                "temperature": 0.35
+            }
+            request = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Authorization": f"Bearer {cf_token}", "Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(request, timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
-            raw = extract_text(result)
-            raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I)
-            return normalise(json.loads(raw), "Cloudflare Workers AI " + model)
+            return extract_text(result)
+
+        try:
+            return call_provider_with_repair("Cloudflare Workers AI " + model, invoke_cloudflare)
         except Exception as error:
             log(f"Cloudflare AI असफल; अब GPT: {error}")
     else:
         log("Cloudflare credentials अनुपलब्ध; GPT fallback")
+
     # 2) OpenAI GPT
     openai_key = os.environ.get("OPENAI_API_KEY")
     if openai_key:
-        try:
-            model = os.environ.get("OPENAI_TEXT_MODEL", OPENAI_MODEL)
-            payload = {"model":model,"messages":[{"role":"system","content":"Return only valid JSON. You are an expert Hindi YouTube SEO researcher."},{"role":"user","content":prompt}],"response_format":{"type":"json_object"},"temperature":0.5,"max_completion_tokens":5200}
-            request = urllib.request.Request("https://api.openai.com/v1/chat/completions",data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Authorization":f"Bearer {openai_key}","Content-Type":"application/json"},method="POST")
-            with urllib.request.urlopen(request,timeout=150) as response:
+        model = os.environ.get("OPENAI_TEXT_MODEL", OPENAI_MODEL)
+
+        def invoke_openai(active_prompt):
+            payload = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": "Return only valid JSON. You are an expert Hindi YouTube SEO researcher."},
+                    {"role": "user", "content": active_prompt}
+                ],
+                "response_format": {"type": "json_object"},
+                "temperature": 0.5,
+                "max_completion_tokens": 5200
+            }
+            request = urllib.request.Request(
+                "https://api.openai.com/v1/chat/completions",
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Authorization": f"Bearer {openai_key}", "Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(request, timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
-            raw = result["choices"][0]["message"]["content"]
-            return normalise(json.loads(raw), "OpenAI GPT " + model)
+            return result["choices"][0]["message"]["content"]
+
+        try:
+            return call_provider_with_repair("OpenAI GPT " + model, invoke_openai)
         except Exception as error:
             log(f"GPT असफल; अब Gemini: {error}")
     else:
         log("OPENAI_API_KEY अनुपलब्ध; Gemini fallback")
-    # 3) Gemini — current stable model; 2.5 Flash is not used as default
+
+    # 3) Gemini
     gemini_key = os.environ.get("GEMINI_API_KEY")
     if gemini_key:
-        try:
-            model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
-            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            payload = {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.5,"responseMimeType":"application/json","maxOutputTokens":5200}}
-            request = urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Content-Type":"application/json"},method="POST")
-            with urllib.request.urlopen(request,timeout=150) as response:
+        model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+
+        def invoke_gemini(active_prompt):
+            payload = {
+                "contents": [{"parts": [{"text": active_prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.5,
+                    "responseMimeType": "application/json",
+                    "maxOutputTokens": 5200
+                }
+            }
+            request = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(request, timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
-            raw = result["candidates"][0]["content"]["parts"][0]["text"]
-            return normalise(json.loads(raw), "Gemini " + model)
+            return result["candidates"][0]["content"]["parts"][0]["text"]
+
+        try:
+            return call_provider_with_repair("Gemini " + model, invoke_gemini)
         except Exception as error:
             log(f"Gemini भी असफल: {error}")
+
     raise RuntimeError("तीनों AI से मान्य metadata नहीं मिला; सुरक्षा के लिए Broadcast नहीं बनाया जाएगा।")
 
 # ============================================================
