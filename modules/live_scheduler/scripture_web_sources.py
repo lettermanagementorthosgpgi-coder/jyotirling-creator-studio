@@ -1,5 +1,7 @@
 """Online, chapter-specific Shiva Purana retrieval.
 
+Retrieval includes a verified English fallback for temporary Sanskrit-page access blocks.
+
 The user supplies the khanda/samhita and adhyaya. This module resolves the
 chapter URL from the live Wisdomlib Sanskrit index (no hard-coded page IDs),
 validates the selected parent section and chapter number, then retrieves the
