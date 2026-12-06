@@ -1,4 +1,5 @@
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from scripture_web_sources import (
@@ -123,6 +124,40 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         self.assertIn("chapter narrates", result["source_text"].lower())
         self.assertIn("Verified Sanskrit text:", result["source_text"])
         self.assertIn("sanatkumara uvaca", result["source_text"].lower())
+
+    def test_http_403_uses_verified_english_chapter_fallback(self):
+        sanskrit_index = """
+        <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a>
+        <a href="/sanskrit38">Chapter 38</a>
+        """
+        english_index = """
+        <a href="/english-book25">Section 2.5 - Rudra-samhita (5): Yuddha-khanda</a>
+        <a href="/english38">Chapter 38</a>
+        <a href="/book3">Section 3 - Shatarudrasamhita</a>
+        """
+        english_chapter = """
+        <h1>Chapter 38 - Kali fights</h1>
+        <p>parent: Section 2.5 - Rudra-samhita (5): Yuddha-khanda</p>
+        <p>Kali fought the forces of Shankhachuda in the great battle.</p>
+        <p>The chapter describes the events and the progress of the battle.</p>
+        """ + ("The account continues with the sequence of events. " * 20)
+        blocked = urllib.error.HTTPError("https://example.test/sanskrit38", 403, "Forbidden", {}, None)
+        with patch(
+            "scripture_web_sources._get",
+            side_effect=[sanskrit_index, blocked, english_index, english_chapter],
+        ):
+            result = fetch_shiv_puran_online(
+                chapter=38,
+                khanda_name="Rudra Sanhita | Khand 5",
+                title="Adhyay 38",
+            )
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["chapter"], 38)
+        self.assertEqual(result["sanskrit_verse_count"], 0)
+        self.assertIn("Kali fights", result["source_title"])
+        self.assertTrue(result["source_url"].endswith("/english38"))
+        self.assertIn("Verified English chapter text", result["source_text"])
+        self.assertIn("Shankhachuda", result["source_text"])
 
     @patch("live_scheduler.fetch_shiv_puran_online")
     def test_episode_reference_uses_exact_user_chapter_reference(self, fetch_online):
