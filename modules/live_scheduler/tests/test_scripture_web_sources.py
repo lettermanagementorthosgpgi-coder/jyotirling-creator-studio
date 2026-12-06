@@ -148,7 +148,7 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         """
         english_chapter = """
         <h1>Chapter 38 - Kali fights</h1>
-        <p>parent: Section 2.5 - Rudra-samhita (5): Yuddha-khanda</p>
+        <p>parent: <a href="/english-book25">Section 2.5 - Rudra-samhita (5): Yuddha-khanda</a></p>
         <p>Kali fought the forces of Shankhachuda in the great battle.</p>
         <p>The chapter describes the events and the progress of the battle.</p>
         """ + ("The account continues with the sequence of events. " * 20)
