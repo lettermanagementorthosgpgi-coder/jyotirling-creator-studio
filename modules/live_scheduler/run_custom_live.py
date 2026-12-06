@@ -155,6 +155,7 @@ def main() -> None:
         "manual_thumbnail_title": tiny_title,
         "manual_thumbnail_lesson": subject,
         "chapter": int(chapter) if chapter else None,
+        "user_chapter_reference": chapter_details or subject,
     }
 
     if programme == "bhagavadgita" and request.get("verse_start") and request.get("verse_end"):
@@ -178,6 +179,30 @@ def main() -> None:
 
     if source_text:
         source_text = read_source_text(source_text, lesson)
+        if programme == "shivpuran":
+            if live.is_shiv_puran_reference(source_text):
+                # The short topic is a search cue; the user's chapter reference remains unchanged.
+                lesson["prasang_details"] = source_text
+                online_source = live.fetch_shiv_puran_reference(
+                    source_text,
+                    lesson.get("user_chapter_reference"),
+                )
+                source_text = online_source["source_text"]
+                lesson["source_provenance"] = {
+                    "source_type": "online_sanskrit_primary_text",
+                    "source_title": online_source["source_title"],
+                    "section_title": online_source["section_title"],
+                    "chapter": online_source["chapter"],
+                    "source_url": online_source["source_url"],
+                    "translation_url": online_source.get("translation_url"),
+                    "source_note": online_source["source_note"],
+                    "sanskrit_verse_count": online_source.get("sanskrit_verse_count", 0),
+                }
+            else:
+                lesson["source_provenance"] = {
+                    "source_type": "user_supplied",
+                    "description": "Complete source text supplied by the user.",
+                }
     elif programme == "bhagavadgita" and lesson.get("verse_range"):
         lesson["source_provenance"] = {
             "source_type": "online_verse_api",
@@ -189,7 +214,7 @@ def main() -> None:
             "source_note": "Selected verses are fetched and checked individually before SEO generation.",
         }
     else:
-        raise ValueError("शिव पुराण के लिए पूरा पाठ सुरक्षित नहीं मिला।")
+        raise ValueError("शिव पुराण के लिए पूरा पाठ या प्रसंग-संकेत सुरक्षित नहीं मिला।")
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
