@@ -1456,11 +1456,11 @@ TITLE के लिए सर्वोच्च निर्देश:
 - तीन अलग, स्पष्ट और प्रभावी SEO Title विकल्प लौटाएँ। तीनों में अलग angle/wording हो, पर तथ्य और विषय एक ही रहें। AI इनमें से सबसे अच्छा विकल्प चुने और उसका छोटा कारण भी दे।
 - भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें। अंतिम Title ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। कुल सीमा 100 characters है; prefix 14 और suffix 29 characters हैं, इसलिए Main Subject अधिकतम 57 characters (spaces सहित) हो।
 DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
-THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटा और जिज्ञासा जगाने वाला Tiny Subject स्वयं बनाएँ। अधिकतम 30 characters (spaces और punctuation सहित)। Hook सत्य और दिए गए पाठ पर आधारित हो।
+THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटे और जिज्ञासा जगाने वाले ठीक तीन Tiny Subject विकल्प बनाएँ। प्रत्येक अधिकतम 30 characters (spaces और punctuation सहित) हो। तीनों अलग wording/angle के हों, पर तथ्य एक ही रहें। इनमें से सबसे अच्छा विकल्प recommended_tiny_title_index (0,1,2) से चुनें और recommended_tiny_title_reason में छोटा कारण दें।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
-केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"30 characters तक का Tiny Subject","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
+केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"AI की पहली पसंद का Tiny Subject","tiny_title_options":["Tiny Subject विकल्प 1","Tiny Subject विकल्प 2","Tiny Subject विकल्प 3"],"recommended_tiny_title_index":0,"recommended_tiny_title_reason":"सबसे अच्छे विकल्प का संक्षिप्त कारण","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
 '''
     def extract_text(result):
         box = result.get("result", result) if isinstance(result, dict) else {}
@@ -1563,9 +1563,22 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         lesson["recommended_title"] = formatted_options[recommended_index]
         title = lesson["recommended_title"]
         description = str(data.get("description", "")).strip()
-        lesson["thumbnail_hook"] = str(data.get("thumbnail_hook", "")).strip()
-        if not lesson["thumbnail_hook"] or len(lesson["thumbnail_hook"]) > 30:
-            raise ValueError("विषय-विशिष्ट thumbnail_hook नहीं मिला या बहुत लंबा है")
+        raw_tiny_options = data.get("tiny_title_options")
+        if not isinstance(raw_tiny_options, list) or len(raw_tiny_options) != 3:
+            raise ValueError("AI को ठीक तीन Tiny Subject विकल्प देने होंगे")
+        tiny_options = [re.sub(r"\\s+", " ", str(x)).strip() for x in raw_tiny_options]
+        if any(not x or len(x) > 30 for x in tiny_options) or len(set(tiny_options)) != 3:
+            raise ValueError("तीनों Tiny Subject अलग, non-empty और 30 characters के भीतर होने चाहिए")
+        try:
+            tiny_index = int(data.get("recommended_tiny_title_index", 0))
+        except (TypeError, ValueError):
+            tiny_index = 0
+        if tiny_index not in (0, 1, 2):
+            raise ValueError("AI Tiny Subject recommendation index 0, 1 या 2 होना चाहिए")
+        lesson["tiny_title_options"] = tiny_options
+        lesson["recommended_tiny_title_index"] = tiny_index
+        lesson["recommended_tiny_title_reason"] = str(data.get("recommended_tiny_title_reason", "")).strip()[:500]
+        lesson["thumbnail_hook"] = tiny_options[tiny_index]
 
         if programme == "bhagavadgita" and verse_range:
             expected_verses = list(range(int(lesson["verse_start"]), int(lesson["verse_end"]) + 1))
