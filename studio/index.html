@@ -17,7 +17,7 @@
 <p class="hint">AI Manager के approved master design का उपयोग होगा। पहले thumbnail preview बनेगा। आपकी स्पष्ट approval के बाद ही Live Broadcast workflow चलेगा।</p>
 <div class="grid">
 <div class="field"><label>Programme</label><select id="programme"><option value="bhagavad_gita">भगवद्गीता</option><option value="shiv_puran">शिव पुराण</option></select></div>
-<div class="field"><label>Request ID</label><input id="requestId" value="req-20261206-110715-aqdoj" placeholder="पहले बने Preview का Request ID"></div>
+<div class="field"><label>Latest Preview Request ID (स्वतः चुना जाएगा)</label><input id="requestId" value="" placeholder="Resume Latest Preview दबाने पर अपने-आप भरेगा"></div>
 <div class="field wide"><label>पूरा पाठ या शास्त्र-संदर्भ / Lesson Reference</label><textarea id="topic" rows="4" maxlength="20000" placeholder="पूरा पाठ paste करें; या गीता के लिए लिखें: भगवद्गीता अध्याय 4 श्लोक 15"></textarea><p class="hint">पूरा पाठ paste करें; या गीता के लिए अध्याय और श्लोक संख्या लिखें। शिव पुराण में पूरा पाठ देने के बजाय केवल प्रसंग लिख सकते हैं, जैसे: भगवान शिव द्वारा शंखचूर्ण का वध। नीचे Thumbnail Subject में संहिता/खंड/अध्याय का संदर्भ ज्यों का त्यों लिखें; AI उसी अध्याय में प्रसंग खोजकर पुष्टि करेगा।</p></div>
 <div class="field"><label>गीता अध्याय संख्या</label><input id="gitaChapter" type="number" min="1" max="18" placeholder="उदा. 2"></div><div class="field"><label>श्लोक प्रारंभ</label><input id="gitaVerseStart" type="number" min="1" placeholder="उदा. 30"></div><div class="field"><label>श्लोक समाप्त</label><input id="gitaVerseEnd" type="number" min="1" placeholder="उदा. 36"></div><p class="hint wide">भगवद्गीता में अध्याय और श्लोक-सीमा भरें। दोनों कार्यक्रमों में AI तीन SEO Title और तीन Tiny Title विकल्प बनाएगा। पहले SEO Title चुनें; उसी स्थान पर विकल्प बदलकर Tiny Title चुनें या अपना लिखें। SEO Title का प्रारूप: “BhagvadGita | [Main Subject] | Mahant Rajesh Kumar Tiwari” — Main Subject अधिकतम 57 characters। Thumbnail पर केवल Tiny Subject/Hook रहेगा, पूरा SEO Title नहीं।</p><div class="field wide"><label>YouTube Live Title — AI स्वतः बनाएगा</label><input id="liveTitle" maxlength="100" readonly placeholder="AI द्वारा Preview के दौरान तैयार होगा"></div>
 <input id="tinyTitle" type="hidden">
@@ -28,7 +28,7 @@
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 
 </div>
-<button id="makeThumb">Generate Thumbnail Preview</button><button id="resumePreview" class="secondary" type="button">Resume Existing Preview</button><div id="thumbStatus" class="status">पहले से बने Preview को जारी रखने के लिए Request ID डालकर Resume Existing Preview दबाएँ।</div>
+<button id="makeThumb">Generate Thumbnail Preview</button><button id="resumePreview" class="secondary" type="button">Resume Latest Preview</button><div id="thumbStatus" class="status">सबसे नया बना Preview खोलने के लिए Resume Latest Preview दबाएँ।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p><div id="titleChoices" class="asset"><h3 id="choiceHeading">AI के तीन SEO Title विकल्प</h3><p class="hint" id="choiceInstructions">AI की पहली पसंद पहचान के लिए बताई जाएगी। किसी एक Title पर टिक करें।</p><div id="titleOptions"></div><p class="hint" id="titleRecommendation"></p></div></div>
 <div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
@@ -99,13 +99,28 @@ async function previewFile(path){
 }
 async function resumeExistingPreview(){
  try{
-  const id=$("requestId").value.trim();
-  if(!id)throw new Error("पहले बने Preview का Request ID डालें।");
   $("resumePreview").disabled=true;
-  const [original,metaResponse]=await Promise.all([
-   api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+id+".json"),
-   api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+id+".metadata.json")
-  ]);
+  status("thumbStatus","सबसे नया पूरा Preview खोजा जा रहा है…");
+  const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
+  if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
+  const candidates=directory
+   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name))
+   .sort((a,b)=>b.name.localeCompare(a.name));
+  if(!candidates.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  let id="",original=null,metaResponse=null;
+  for(const candidate of candidates){
+   const candidateId=candidate.name.slice(0,-".metadata.json".length);
+   try{
+    const pair=await Promise.all([
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".json"),
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name),
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".png")
+    ]);
+    id=candidateId;original=pair[0];metaResponse=pair[1];break;
+   }catch(_){continue;}
+  }
+  if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
+  $("requestId").value=id;
   const decodeFile=async response=>{
    let encoded=response.content;
    if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
@@ -135,7 +150,7 @@ async function resumeExistingPreview(){
   refreshAutomaticTime();
   activePreview={request_id:id,programme,live_title:selected,selectedTitle:selected,tiny_title:tiny,title_options:titleOptions,tiny_title_options:tinyOptions,tiny_recommended_index:Number(metadata.recommended_tiny_title_index)||0,manifest:metadata,subject,topic:req.topic||req.source_text||"",chapter_details:subject,chapter:req.chapter||"",verse_start:req.verse_start||"",verse_end:req.verse_end||"",khanda_name:req.khanda_name||originalData.khanda_name||"",section_index:req.section_index||originalData.section_index||"",date:req.date||"",time:req.time||"",playlist_id:req.playlist_id||""};
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+id+".png");
-  $("previewInfo").textContent="पहले से बना Preview पुनः खोला गया: "+id+" — नया AI/Thumbnail workflow नहीं चलाया गया।";
+  $("previewInfo").textContent="सबसे नया Preview पुनः खोला गया: "+id+" — नया AI/Thumbnail workflow नहीं चलाया गया।";
   $("titleOptions").innerHTML='<p class="hint">पहले से चुना गया SEO Title:</p><p><b>'+escapeHtml(selected)+'</b></p><p class="hint">पहले से लगा Tiny Title:</p><p><b>'+escapeHtml(tiny)+'</b></p>';
   $("titleRecommendation").textContent="यह वही सुरक्षित Preview है। आगे बढ़ने के लिए Thumbnail जाँचकर approval दें।";
   $("choiceHeading").textContent="पहले से तैयार SEO और Tiny Title";
@@ -144,7 +159,7 @@ async function resumeExistingPreview(){
   $("approvalArea").classList.remove("hidden");
   $("approveThumb").checked=false;
   $("scheduleLive").disabled=true;
-  status("thumbStatus","पुराना Preview restore हो गया। Thumbnail जाँचें, approval दें और Broadcast ID डालकर आगे बढ़ें।","ok");
+  status("thumbStatus","सबसे नया Preview restore हो गया। Thumbnail और Programme जाँचें, approval दें और Broadcast ID डालकर आगे बढ़ें।","ok");
  }catch(e){status("thumbStatus",e.message,"err");}
  finally{$("resumePreview").disabled=false;}
 }
