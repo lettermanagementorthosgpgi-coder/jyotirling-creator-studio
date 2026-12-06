@@ -109,6 +109,17 @@
           "Shiva math Lucknow"
         ]
       }
+    },
+    "req-20261206-110715-aqdoj": {
+      "request_id": "req-20261206-110715-aqdoj",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 15",
+      "title": "BhagvadGita | श्लोक 15 | पूर्वजों के कर्मों का अनुसरण करना आवश्यक है | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-06T20:00:00+05:30",
+      "broadcast_id": "-0oQDHLMBWo",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261206-110715-aqdoj.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-06T11:40:49.767089+05:30"
     }
   }
 }
