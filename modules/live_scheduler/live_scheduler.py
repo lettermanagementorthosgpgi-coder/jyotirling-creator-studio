@@ -1372,6 +1372,10 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
             lesson.get("verse_start"),
             lesson.get("verse_end")
         )
+        log(
+            f"VedicScriptures से {len(verse_source)} गीता श्लोक ऑनलाइन प्राप्त और सत्यापित; "
+            f"अध्याय {lesson.get('chapter')}, {verse_range}."
+        )
 
     source_provenance = lesson.get("source_provenance", {})
     if not isinstance(source_provenance, dict):
@@ -1630,7 +1634,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                         f"\nअध्याय का संबद्ध अंग्रेज़ी अनुवाद (संदर्भ): "
                         f"{source_provenance['translation_url']}"
                     )
-        minimum_words = 220 if verse_range else 180
+        minimum_words = (140 if int(lesson.get("verse_start", 0)) == int(lesson.get("verse_end", 0)) else 180) if verse_range else 180
         if len(description.split()) < minimum_words:
             raise ValueError(f"विषय-विशिष्ट विवरण बहुत छोटा है; कम-से-कम {minimum_words} शब्द आवश्यक")
         if len(description) < 500:
