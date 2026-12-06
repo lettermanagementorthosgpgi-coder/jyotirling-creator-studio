@@ -43,8 +43,8 @@ def main() -> None:
     time_text = required("STUDIO_TIME")
     privacy = os.getenv("STUDIO_PRIVACY", "public").strip() or "public"
     playlist_id = os.getenv("STUDIO_PLAYLIST_ID", "").strip()
-    if len(tiny_title) > 180 or len(subject) > 180:
-        raise ValueError("Thumbnail text is too long. Shorten Tiny Title / Subject.")
+    if len(tiny_title) > 30 or len(subject) > 180:
+        raise ValueError("Thumbnail Tiny Subject must be at most 30 characters; Subject at most 180.")
     if len(topic) > 20000:
         raise ValueError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
     if privacy not in ("public", "unlisted", "private"):
@@ -82,9 +82,9 @@ def main() -> None:
             "privacy": privacy,
             "playlist_id": playlist_id,
             "chapter_details": subject,
-            "chapter": "",
-            "verse_start": "",
-            "verse_end": "",
+            "chapter": os.getenv("STUDIO_GITA_CHAPTER", "").strip(),
+            "verse_start": os.getenv("STUDIO_GITA_VERSE_START", "").strip(),
+            "verse_end": os.getenv("STUDIO_GITA_VERSE_END", "").strip(),
         },
         "image_path": image_path.relative_to(REPO_ROOT).as_posix(),
         "created_at": datetime.now().astimezone().isoformat(),
