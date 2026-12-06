@@ -255,10 +255,10 @@ def _fetch_english_fallback(section_kind: str, chapter_number: int, max_chars: i
     english_html = _get(chapter_url)
     parser = _VisibleText()
     parser.feed(english_html)
-    lines = [re.sub(r"\\s+", " ", line).strip() for line in parser.text().splitlines()]
+    lines = [re.sub(r"\s+", " ", line).strip() for line in parser.text().splitlines()]
     title_index = next(
         (i for i, line in enumerate(lines)
-         if re.match(rf"^Chapter\\s+{chapter_number}\\s*[-–—]", line, flags=re.IGNORECASE)),
+         if re.match(rf"^Chapter\s+{chapter_number}\s*[-–—]", line, flags=re.IGNORECASE)),
         None,
     )
     if title_index is None:
@@ -272,7 +272,7 @@ def _fetch_english_fallback(section_kind: str, chapter_number: int, max_chars: i
         len(lines),
     )
     body_lines = [line for line in lines[title_index:end_index] if line]
-    source_text = "\\n".join(body_lines)[:max_chars]
+    source_text = "\n".join(body_lines)[:max_chars]
     if len(source_text.strip()) < 400:
         raise RuntimeError("English fallback chapter text is too short or incomplete")
     return {
@@ -285,7 +285,7 @@ def _fetch_english_fallback(section_kind: str, chapter_number: int, max_chars: i
         "source_url": chapter_url,
         "translation_url": chapter_url,
         "source_language": "English translation (J. L. Shastri)",
-        "source_text": "Verified English chapter text (fallback because Sanskrit page returned HTTP 403):\\n" + source_text,
+        "source_text": "Verified English chapter text (fallback because Sanskrit page returned HTTP 403):\n" + source_text,
         "sanskrit_verse_count": 0,
         "source_note": (
             "Use this verified chapter's events and order only. Write an original Hindi explanation; "
