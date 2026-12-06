@@ -1482,19 +1482,45 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
 केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"AI की पहली पसंद का Tiny Subject","tiny_title_options":["Tiny Subject विकल्प 1","Tiny Subject विकल्प 2","Tiny Subject विकल्प 3"],"recommended_tiny_title_index":0,"recommended_tiny_title_reason":"सबसे अच्छे विकल्प का संक्षिप्त कारण","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
 '''
     def extract_text(result):
-        box = result.get("result", result) if isinstance(result, dict) else {}
-        if isinstance(box, dict):
-            for key in ("response", "text", "output_text", "content"):
-                value = box.get(key)
-                if isinstance(value, str) and value.strip():
-                    return value.strip()
-            choices = box.get("choices") or result.get("choices") or []
-            if choices:
-                message = choices[0].get("message", {})
-                value = message.get("content") or choices[0].get("text")
-                if isinstance(value, str) and value.strip():
-                    return value.strip()
-        raise ValueError("AI response में text नहीं मिला: " + json.dumps(result, ensure_ascii=False)[:700])
+        """Extract generated text from common provider response envelopes."""
+        def find_text(value, depth=0):
+            if depth > 6 or value is None:
+                return None
+            if isinstance(value, str):
+                return value.strip() or None
+            if isinstance(value, list):
+                for item in value:
+                    found = find_text(item, depth + 1)
+                    if found:
+                        return found
+                return None
+            if isinstance(value, dict):
+                # Prefer explicit text fields, then traverse provider-specific envelopes.
+                for key in ("response", "text", "output_text", "content", "generated_text"):
+                    item = value.get(key)
+                    if isinstance(item, str) and item.strip():
+                        return item.strip()
+                choices = value.get("choices") or []
+                for choice in choices:
+                    if isinstance(choice, dict):
+                        message = choice.get("message", {})
+                        found = find_text(message, depth + 1)
+                        if found:
+                            return found
+                        found = find_text(choice.get("text"), depth + 1)
+                        if found:
+                            return found
+                for key in ("result", "output", "message", "data", "candidates", "parts"):
+                    if key in value:
+                        found = find_text(value[key], depth + 1)
+                        if found:
+                            return found
+            return None
+
+        extracted = find_text(result)
+        if extracted:
+            return extracted
+        raise ValueError("AI response में text नहीं मिला: " + json.dumps(result, ensure_ascii=False)[:1000])
     def normalise(data, provider):
         if source_provenance.get("source_type") == "online_sanskrit_primary_text":
             if data.get("source_match") is not True:
@@ -1738,7 +1764,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         try:
             model = os.environ.get("CLOUDFLARE_TEXT_MODEL", "@cf/openai/gpt-oss-120b")
             endpoint = f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/run/{model}"
-            payload = {"messages":[{"role":"system","content":"You are an expert Hindi SEO editor. Return only JSON."},{"role":"user","content":prompt}],"max_tokens":2400,"temperature":0.5}
+            payload = {"messages":[{"role":"system","content":"You are an expert Hindi SEO editor. Return only JSON."},{"role":"user","content":prompt}],"max_tokens":5200,"temperature":0.35}
             request = urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Authorization":f"Bearer {cf_token}","Content-Type":"application/json"},method="POST")
             with urllib.request.urlopen(request,timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -1754,7 +1780,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
     if openai_key:
         try:
             model = os.environ.get("OPENAI_TEXT_MODEL", OPENAI_MODEL)
-            payload = {"model":model,"messages":[{"role":"system","content":"Return only valid JSON. You are an expert Hindi YouTube SEO researcher."},{"role":"user","content":prompt}],"response_format":{"type":"json_object"},"temperature":0.5,"max_completion_tokens":2400}
+            payload = {"model":model,"messages":[{"role":"system","content":"Return only valid JSON. You are an expert Hindi YouTube SEO researcher."},{"role":"user","content":prompt}],"response_format":{"type":"json_object"},"temperature":0.5,"max_completion_tokens":5200}
             request = urllib.request.Request("https://api.openai.com/v1/chat/completions",data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Authorization":f"Bearer {openai_key}","Content-Type":"application/json"},method="POST")
             with urllib.request.urlopen(request,timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -1770,7 +1796,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         try:
             model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
             endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            payload = {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.5,"responseMimeType":"application/json","maxOutputTokens":2400}}
+            payload = {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.5,"responseMimeType":"application/json","maxOutputTokens":5200}}
             request = urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode("utf-8"),headers={"Content-Type":"application/json"},method="POST")
             with urllib.request.urlopen(request,timeout=150) as response:
                 result = json.loads(response.read().decode("utf-8"))
