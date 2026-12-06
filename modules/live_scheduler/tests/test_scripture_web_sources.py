@@ -76,6 +76,17 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         )
         self.assertIn("Yuddha", section)
 
+    def test_resolve_chapter_with_title_in_index_link(self):
+        index = """
+        <a href="/book25">Section 2.5 - Rudra-saṃhitā (5): Yuddha-khaṇḍa</a>
+        <a href="/chapter37">Chapter 37 - Śaṅkhacūḍa fights with the full contingent</a>
+        <a href="/chapter38">Chapter 38 - Kālī fights</a>
+        <a href="/chapter39">Chapter 39 - The annihilation of the army</a>
+        <a href="/book3">Section 3 - Śatarudra-saṃhitā</a>
+        """
+        url, section = _resolve_chapter_url(index, "yuddha", 38)
+        self.assertEqual(url, "https://www.wisdomlib.org/chapter38")
+        self.assertIn("Yuddha", section)
     def test_retrieval_validates_section_and_chapter_and_uses_linked_translation(self):
         index = """
         <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a>
