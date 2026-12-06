@@ -312,7 +312,8 @@ def fetch_shiv_puran_online(
             "ऑनलाइन संस्कृत पृष्ठ से पर्याप्त क्रमांकित श्लोक नहीं मिले."
         )
 
-    source_text = "\n".join(sanskrit_verses)
+    sanskrit_text = "\n".join(sanskrit_verses)
+    source_text = "Verified Sanskrit text:\n" + sanskrit_text
     chapter_title = f"Chapter {chapter_number}"
     source_language = "Sanskrit (IAST)"
 
@@ -341,9 +342,11 @@ def fetch_shiv_puran_online(
             )
             english_body = "\n".join(x for x in english_lines[title_index:end_index] if x)
             if len(english_body) > 1200:
-                source_text = english_body[:max_chars]
+                translation_header = "\n\nEnglish translation:\n"
+                available = max(0, max_chars - len(source_text) - len(translation_header))
+                source_text += translation_header + english_body[:available]
                 chapter_title = english_lines[title_index]
-                source_language = "English translation supported by linked Sanskrit chapter"
+                source_language = "Sanskrit (IAST) plus linked English translation"
         except Exception as exc:
             # Sanskrit text still remains available; keep its provenance visible.
             print(f"Linked English translation unavailable: {type(exc).__name__}: {exc}")
