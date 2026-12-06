@@ -1515,7 +1515,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             candidate = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", candidate, flags=re.I).strip()
             candidate = re.sub(r"(?i)bhag(?:vad|avad)gita", " ", candidate)
             candidate = re.sub(r"भगवद्गीता", " ", candidate)
-            candidate = re.sub(r"श्लोक\s*\d+\s*(?:[-–]\s*\d+)?", " ", candidate, flags=re.I)
+            candidate = re.sub(r"श्लोक\s*\d+(?:[.:]\s*\d+)?\s*(?:[-–]\s*\d+)?", " ", candidate, flags=re.I)
             candidate = re.sub(r"अध्याय\s*\d+", " ", candidate)
             candidate = re.sub(r"\s+", " ", candidate)
             candidate = re.sub(r"\s*\|\s*", " | ", candidate).strip(" |—–-:। ")
