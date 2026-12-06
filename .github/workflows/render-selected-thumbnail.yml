@@ -42,6 +42,59 @@ jobs:
           python -m pip install --upgrade pip
           pip install Pillow
           python -c "from PIL import features; assert features.check('raqm'), 'Pillow RAQM support is required'"
+      - name: Restore original preview request details
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          request_id = os.environ["REQUEST_ID"]
+          path = Path("studio/generated-thumbnails") / f"{request_id}.json"
+          if not path.is_file():
+              raise SystemExit(f"Original preview manifest not found: {path}")
+
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          request = manifest.get("request") or {}
+          values = {
+              "STUDIO_PROGRAMME": manifest.get("programme", ""),
+              "STUDIO_LIVE_TITLE": request.get("live_title", manifest.get("live_title", "")),
+              "STUDIO_SUBJECT": request.get("chapter_details", manifest.get("subject", "")),
+              "STUDIO_TOPIC": request.get("topic", request.get("source_text", "")),
+              "STUDIO_DATE": request.get("date", ""),
+              "STUDIO_TIME": request.get("time", ""),
+              "STUDIO_PRIVACY": request.get("privacy", "public"),
+              "STUDIO_PLAYLIST_ID": request.get("playlist_id", ""),
+              "STUDIO_GITA_CHAPTER": request.get("chapter", ""),
+              "STUDIO_GITA_VERSE_START": request.get("verse_start", ""),
+              "STUDIO_GITA_VERSE_END": request.get("verse_end", ""),
+          }
+
+          if not values["STUDIO_SUBJECT"] or not values["STUDIO_DATE"] or not values["STUDIO_TIME"]:
+              raise SystemExit("Original preview manifest is incomplete: subject/date/time missing.")
+          if values["STUDIO_PROGRAMME"] == "bhagavad_gita":
+              if not all(values[k] for k in ("STUDIO_GITA_CHAPTER", "STUDIO_GITA_VERSE_START", "STUDIO_GITA_VERSE_END")):
+                  raise SystemExit("Original Gita chapter/verse reference is missing from the preview manifest.")
+          elif values["STUDIO_PROGRAMME"] == "shiv_puran":
+              if not values["STUDIO_TOPIC"]:
+                  raise SystemExit("Original Shiv Puran lesson text is missing from the preview manifest.")
+          else:
+              raise SystemExit("Unknown programme in original preview manifest.")
+
+          env_file = Path(os.environ["GITHUB_ENV"])
+          with env_file.open("a", encoding="utf-8") as stream:
+              for key, value in values.items():
+                  value = str(value or "")
+                  delimiter = f"STUDIO_ENV_{key}"
+                  while delimiter in value:
+                      delimiter += "_X"
+                  stream.write(f"{key}<<{delimiter}\\n{value}\\n{delimiter}\\n")
+
+          print(f"Restored request: {values['STUDIO_PROGRAMME']} | {values['STUDIO_SUBJECT']}")
+          print(f"Date/time: {values['STUDIO_DATE']} {values['STUDIO_TIME']}")
+          PY
       - name: Render selected Tiny Title
         env:
           STUDIO_REQUEST_ID: ${{ inputs.request_id }}
