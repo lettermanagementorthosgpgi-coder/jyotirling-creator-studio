@@ -1504,7 +1504,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             title = "शिव पुराण | " + title
         else:
             # Fixed Bhagavad Gita title format; 14-char prefix + 29-char suffix leaves 57.
-            title = re.sub(r"^BhagvadGita\\s*\\|\\s*", "", title, flags=re.I).strip()
+            title = re.sub(r"^BhagvadGita\s*\|\s*", "", title, flags=re.I).strip()
             title = re.sub(r"^भगवद्गीता\\s*", "", title).strip()
             if verse_range and verse_range.casefold() not in title.casefold():
                 title = f"{verse_range} | {title}"
