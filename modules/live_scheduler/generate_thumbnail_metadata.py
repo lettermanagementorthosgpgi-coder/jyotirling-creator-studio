@@ -13,8 +13,6 @@ def main():
     programme = "bhagavadgita" if programme_input == "bhagavad_gita" else "shivpuran"
     source_text = os.environ.get("STUDIO_TOPIC", "").strip()
     subject = os.environ.get("STUDIO_SUBJECT", "").strip()
-    if not source_text:
-        raise ValueError("पूरा पाठ/lesson आवश्यक है।")
     lesson = {
         "title": subject or ("भगवद्गीता" if programme == "bhagavadgita" else "शिव पुराण"),
         "prasang_details": subject,
@@ -33,6 +31,12 @@ def main():
             "chapter": chapter, "verse_start": start, "verse_end": end,
             "verse_range": f"श्लोक {start}–{end}",
         })
+        if not subject:
+            subject = f"अध्याय {chapter} | श्लोक {start}" if start == end else f"अध्याय {chapter} | श्लोक {start}–{end}"
+            lesson["title"] = subject
+            lesson["prasang_details"] = subject
+    elif not source_text:
+        raise ValueError("शिव पुराण के लिए पूरा पाठ paste करना आवश्यक है।")
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
     options = lesson.get("title_options", [])
     index = lesson.get("recommended_title_index", 0)
