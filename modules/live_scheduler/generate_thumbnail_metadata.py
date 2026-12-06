@@ -27,11 +27,12 @@ def main():
         counts = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78]
         if not 1 <= chapter <= 18 or not 1 <= start <= end <= counts[chapter-1]:
             raise ValueError("भगवद्गीता अध्याय/श्लोक सीमा गलत है।")
+        verse_range = live.format_gita_verse_range(start, end)
         lesson.update({
             "chapter": chapter, "verse_start": start, "verse_end": end,
-            "verse_range": f"श्लोक {start}–{end}",
+            "verse_range": verse_range,
         })
-        subject = f"अध्याय {chapter} | श्लोक {start}" if start == end else f"अध्याय {chapter} | श्लोक {start}–{end}"
+        subject = f"अध्याय {chapter} | {verse_range}"
         lesson["title"] = subject
         lesson["prasang_details"] = subject
     elif not source_text:
