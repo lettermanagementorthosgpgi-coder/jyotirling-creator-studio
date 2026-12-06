@@ -28,7 +28,7 @@
 <div class="field"><label>YouTube visibility</label><select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
 
 </div>
-<button id="makeThumb">Generate Thumbnail Preview</button><div id="thumbStatus" class="status">पहले form भरें और thumbnail बनाएं।</div>
+<button id="makeThumb">Generate Thumbnail Preview</button><button id="resumePreview" class="secondary" type="button">Resume Existing Preview</button><div id="thumbStatus" class="status">पहले से बने Preview को जारी रखने के लिए Request ID डालकर Resume Existing Preview दबाएँ।</div>
 <div id="previewBox" class="hidden"><img id="thumbPreview" class="preview" alt="Generated thumbnail preview"><p class="hint" id="previewInfo"></p><div id="titleChoices" class="asset"><h3 id="choiceHeading">AI के तीन SEO Title विकल्प</h3><p class="hint" id="choiceInstructions">AI की पहली पसंद पहचान के लिए बताई जाएगी। किसी एक Title पर टिक करें।</p><div id="titleOptions"></div><p class="hint" id="titleRecommendation"></p></div></div>
 <div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
@@ -96,6 +96,57 @@ async function previewFile(path){
  if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
  const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+}
+async function resumeExistingPreview(){
+ try{
+  const id=$("requestId").value.trim();
+  if(!id)throw new Error("पहले बने Preview का Request ID डालें।");
+  $("resumePreview").disabled=true;
+  const [original,metaResponse]=await Promise.all([
+   api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+id+".json"),
+   api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+id+".metadata.json")
+  ]);
+  const decodeFile=async response=>{
+   let encoded=response.content;
+   if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
+   const raw=atob(encoded.replace(/\\s/g,""));
+   const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const originalData=await decodeFile(original),metadata=await decodeFile(metaResponse);
+  const req=originalData.request||{},programme=originalData.programme||"";
+  const titleOptions=metadata.title_options||originalData.title_options||[];
+  const tinyOptions=metadata.tiny_title_options||originalData.tiny_title_options||[];
+  if(!titleOptions.length||!tinyOptions.length)throw new Error("इस Request ID के साथ SEO/Tiny Title विकल्प नहीं मिले।");
+  const selected=originalData.selected_title||req.selected_title||originalData.generated_title||metadata.title||titleOptions[0];
+  const tiny=originalData.tiny_title||metadata.thumbnail_hook||tinyOptions[0];
+  const subject=originalData.subject||req.chapter_details||"";
+  $("programme").value=programme;
+  $("topic").value=req.topic||req.source_text||"";
+  $("gitaChapter").value=req.chapter||"";
+  $("gitaVerseStart").value=req.verse_start||"";
+  $("gitaVerseEnd").value=req.verse_end||"";
+  $("subject").value=subject;
+  $("liveTitle").value=selected;
+  $("tinyTitle").value=tiny;
+  $("date").value=req.date||"";
+  $("privacy").value=req.privacy||"public";
+  $("requestId").value=id;
+  refreshAutomaticTime();
+  activePreview={request_id:id,programme,live_title:selected,selectedTitle:selected,tiny_title:tiny,title_options:titleOptions,tiny_title_options:tinyOptions,tiny_recommended_index:Number(metadata.recommended_tiny_title_index)||0,manifest:metadata,subject,topic:req.topic||req.source_text||"",chapter_details:subject,chapter:req.chapter||"",verse_start:req.verse_start||"",verse_end:req.verse_end||"",khanda_name:req.khanda_name||originalData.khanda_name||"",section_index:req.section_index||originalData.section_index||"",date:req.date||"",time:req.time||"",playlist_id:req.playlist_id||""};
+  $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+id+".png");
+  $("previewInfo").textContent="पहले से बना Preview पुनः खोला गया: "+id+" — नया AI/Thumbnail workflow नहीं चलाया गया।";
+  $("titleOptions").innerHTML='<p class="hint">पहले से चुना गया SEO Title:</p><p><b>'+escapeHtml(selected)+'</b></p><p class="hint">पहले से लगा Tiny Title:</p><p><b>'+escapeHtml(tiny)+'</b></p>';
+  $("titleRecommendation").textContent="यह वही सुरक्षित Preview है। आगे बढ़ने के लिए Thumbnail जाँचकर approval दें।";
+  $("choiceHeading").textContent="पहले से तैयार SEO और Tiny Title";
+  $("choiceInstructions").textContent="पुराना Preview फिर से उपयोग हो रहा है; कोई नया Generate नहीं होगा।";
+  $("previewBox").classList.remove("hidden");
+  $("approvalArea").classList.remove("hidden");
+  $("approveThumb").checked=false;
+  $("scheduleLive").disabled=true;
+  status("thumbStatus","पुराना Preview restore हो गया। Thumbnail जाँचें, approval दें और Broadcast ID डालकर आगे बढ़ें।","ok");
+ }catch(e){status("thumbStatus",e.message,"err");}
+ finally{$("resumePreview").disabled=false;}
 }
 async function makeThumbnail(){
  try{
@@ -282,7 +333,7 @@ async function approveShort(item,datetime,platform,button){
   q.value.queue.push(base);await writeQueue(path,q.value,q.sha);button.textContent="Approved — queued";status("shortStatus","Short "+item.num+" "+platform.toUpperCase()+" queue में जोड़ दिया गया।","ok");
  }catch(e){button.disabled=false;status("shortStatus",e.message,"err");}
 }
-$("connect").onclick=connect; $("disconnect").onclick=clearToken; $("makeThumb").onclick=makeThumbnail; $("scheduleLive").onclick=scheduleLive; $("programme").addEventListener("change",refreshAutomaticTime); $("date").addEventListener("change",refreshAutomaticTime); refreshAutomaticTime();
+$("connect").onclick=connect; $("disconnect").onclick=clearToken; $("makeThumb").onclick=makeThumbnail; $("resumePreview").onclick=resumeExistingPreview; $("scheduleLive").onclick=scheduleLive; $("programme").addEventListener("change",refreshAutomaticTime); $("date").addEventListener("change",refreshAutomaticTime); refreshAutomaticTime();
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
 // Removed obsolete chapter/verse handler: those controls are not present in this dashboard.
 $("researchSbv").onclick=()=>runAction("research-sbv.yml",{release_tag:$("releaseTag").value.trim(),shorts_count:$("shortCount").value},"shortStatus","SBV research");
