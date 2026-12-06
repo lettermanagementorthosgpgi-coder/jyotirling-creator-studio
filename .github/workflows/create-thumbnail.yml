@@ -39,7 +39,7 @@ on:
         required: true
         type: string
       topic:
-        description: "Optional complete lesson text; blank allows verified online Bhagavad Gita verse lookup"
+        description: "Complete lesson text or a concise Shiva Purana episode reference; Gita may use chapter and verse numbers"
         required: false
         type: string
       date:
