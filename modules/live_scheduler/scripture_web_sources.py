@@ -13,10 +13,12 @@ from __future__ import annotations
 from html.parser import HTMLParser
 import re
 import unicodedata
+import urllib.error
 import urllib.request
 from urllib.parse import urljoin
 
 INDEX_URL = "https://www.wisdomlib.org/hinduism/book/shiva-purana-sanskrit"
+ENGLISH_INDEX_URL = "https://www.wisdomlib.org/hinduism/book/shiva-purana-english"
 
 
 class _VisibleText(HTMLParser):
@@ -244,6 +246,55 @@ def _resolve_chapter_url(index_html: str, section_kind: str, chapter_number: int
     )
 
 
+def _fetch_english_fallback(section_kind: str, chapter_number: int, max_chars: int) -> dict:
+    """Use the same edition's English chapter page when Sanskrit pages return HTTP 403."""
+    index_html = _get(ENGLISH_INDEX_URL)
+    chapter_url, section_title = _resolve_chapter_url(
+        index_html, section_kind, chapter_number
+    )
+    english_html = _get(chapter_url)
+    parser = _VisibleText()
+    parser.feed(english_html)
+    lines = [re.sub(r"\\s+", " ", line).strip() for line in parser.text().splitlines()]
+    title_index = next(
+        (i for i, line in enumerate(lines)
+         if re.match(rf"^Chapter\\s+{chapter_number}\\s*[-–—]", line, flags=re.IGNORECASE)),
+        None,
+    )
+    if title_index is None:
+        raise RuntimeError("English fallback page does not show the requested chapter heading")
+    parent_line = next((line for line in lines if line.casefold().startswith("parent:")), "")
+    if not parent_line or not _has_section_marker(parent_line, section_kind):
+        raise RuntimeError("English fallback page's parent section does not match the selected khanda")
+    end_index = next(
+        (i for i in range(title_index + 1, len(lines))
+         if lines[i].casefold().startswith("footnotes and references")),
+        len(lines),
+    )
+    body_lines = [line for line in lines[title_index:end_index] if line]
+    source_text = "\\n".join(body_lines)[:max_chars]
+    if len(source_text.strip()) < 400:
+        raise RuntimeError("English fallback chapter text is too short or incomplete")
+    return {
+        "status": "matched",
+        "programme": "shiv_puran",
+        "source_edition": "Wisdomlib digital Shiva Purana English edition; J. L. Shastri translation (1950)",
+        "source_title": lines[title_index],
+        "section_title": section_title,
+        "chapter": chapter_number,
+        "source_url": chapter_url,
+        "translation_url": chapter_url,
+        "source_language": "English translation (J. L. Shastri)",
+        "source_text": "Verified English chapter text (fallback because Sanskrit page returned HTTP 403):\\n" + source_text,
+        "sanskrit_verse_count": 0,
+        "source_note": (
+            "Use this verified chapter's events and order only. Write an original Hindi explanation; "
+            "do not reproduce the English translation. Sanskrit page retrieval was blocked, so "
+            "this source contains the linked English edition only. Numbering may differ by edition."
+        ),
+    }
+
+
 def fetch_shiv_puran_online(
     chapter: int | str | None,
     khanda_name: str,
@@ -265,6 +316,19 @@ def fetch_shiv_puran_online(
             index_html, section_kind, chapter_number
         )
         sanskrit_html = _get(chapter_url)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 403:
+            raise RuntimeError(
+                f"शिव पुराण का ऑनलाइन अध्याय प्राप्त नहीं हुआ: {type(exc).__name__}: {exc}"
+            ) from exc
+        try:
+            print("Sanskrit chapter returned HTTP 403; trying the matching English chapter page.")
+            return _fetch_english_fallback(section_kind, chapter_number, max_chars)
+        except Exception as fallback_exc:
+            raise RuntimeError(
+                "शिव पुराण का संस्कृत पृष्ठ HTTP 403 से अवरुद्ध है और सत्यापित English fallback भी उपलब्ध नहीं हुआ: "
+                f"{type(fallback_exc).__name__}: {fallback_exc}"
+            ) from fallback_exc
     except Exception as exc:
         raise RuntimeError(
             f"शिव पुराण का ऑनलाइन अध्याय प्राप्त नहीं हुआ: {type(exc).__name__}: {exc}"
