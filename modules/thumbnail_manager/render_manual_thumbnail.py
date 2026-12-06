@@ -43,7 +43,7 @@ def main() -> None:
         metadata_file = REPO_ROOT / metadata_path
         if metadata_file.is_file():
             metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
-    if programme == "bhagavad_gita" or metadata:
+    if not tiny_title:
         tiny_title = str(metadata.get("thumbnail_hook", "")).strip()
     subject = required("STUDIO_SUBJECT")
     topic = required("STUDIO_TOPIC")
@@ -84,6 +84,10 @@ def main() -> None:
         "recommended_title_index": metadata.get("recommended_title_index", 0),
         "recommended_title_reason": metadata.get("recommended_title_reason", ""),
         "tiny_title": tiny_title,
+        "tiny_title_options": metadata.get("tiny_title_options", []),
+        "recommended_tiny_title_index": metadata.get("recommended_tiny_title_index", 0),
+        "recommended_tiny_title_reason": metadata.get("recommended_tiny_title_reason", ""),
+        "selected_title": os.getenv("STUDIO_SELECTED_TITLE", "").strip(),
         "subject": subject,
         "request": {
             "live_title": live_title,
