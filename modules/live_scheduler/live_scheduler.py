@@ -611,9 +611,9 @@ def get_gita_thumbnail_meaning(lesson):
     """Extract the Hindi explanation after the Sanskrit name in config.json."""
     title = str(lesson.get("title", "")).strip()
     title = re.sub(
-        r"^(?:अध्याय\\s*)?\\d+\\s*[:：.\\-—–]?\\s*", "", title
+        r"^(?:अध्याय\s*)?\d+\s*[:：.\\-—–]?\s*", "", title
     ).strip()
-    parts = re.split(r"\\s*[—–]\\s*", title, maxsplit=2)
+    parts = re.split(r"\s*[—–]\s*", title, maxsplit=2)
     return parts[1].strip() if len(parts) > 1 else ""
 
 
@@ -831,7 +831,7 @@ def create_thumbnail(
         topic_hook = str(lesson.get("thumbnail_hook", "")).strip()
         if not topic_hook:
             topic_hook = re.sub(
-                r"^.*?\\s-\\s*", "", lesson_title, count=1
+                r"^.*?\s-\s*", "", lesson_title, count=1
             ).strip() or lesson_title
 
         # Clear the complete hook area with an opaque plaque before drawing.
@@ -1505,7 +1505,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         else:
             # Fixed Bhagavad Gita title format; 14-char prefix + 29-char suffix leaves 57.
             title = re.sub(r"^BhagvadGita\s*\|\s*", "", title, flags=re.I).strip()
-            title = re.sub(r"^भगवद्गीता\\s*", "", title).strip()
+            title = re.sub(r"^भगवद्गीता\s*", "", title).strip()
             if verse_range and verse_range.casefold() not in title.casefold():
                 title = f"{verse_range} | {title}"
             title = title.strip(" |—–-:।")
@@ -1526,15 +1526,15 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             raise ValueError("AI को ठीक तीन SEO Title विकल्प देने होंगे")
         def format_candidate(candidate):
             candidate = str(candidate).strip()
-            candidate = re.sub(r"\\s*\\|\\s*Mahant Rajesh Kumar Tiwari\\s*$", "", candidate, flags=re.I).strip()
+            candidate = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", candidate, flags=re.I).strip()
             if programme == "shivpuran":
-                candidate = re.sub(r"^शिव\\s+(?:महा)?पुराण\\s*\\|\\s*", "", candidate, flags=re.I).strip()
-                candidate = re.sub(r"\\s*\\|\\s*(?:रुद्र\\s+संहिता|खंड\\s*\\d+|अध्याय\\s*\\d+).*?$", "", candidate, flags=re.I).strip()
+                candidate = re.sub(r"^शिव\s+(?:महा)?पुराण\s*\|\s*", "", candidate, flags=re.I).strip()
+                candidate = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", candidate, flags=re.I).strip()
                 prefix = "शिव पुराण | "
                 budget = 100 - len(prefix) - len(" " + suffix)
             else:
-                candidate = re.sub(r"^BhagvadGita\\s*\\|\\s*", "", candidate, flags=re.I).strip()
-                candidate = re.sub(r"^भगवद्गीता\\s*", "", candidate).strip()
+                candidate = re.sub(r"^BhagvadGita\s*\|\s*", "", candidate, flags=re.I).strip()
+                candidate = re.sub(r"^भगवद्गीता\s*", "", candidate).strip()
                 if verse_range and verse_range.casefold() not in candidate.casefold():
                     candidate = f"{verse_range} | {candidate}"
                 prefix = "BhagvadGita | "
