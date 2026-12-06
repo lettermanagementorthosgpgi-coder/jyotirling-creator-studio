@@ -19,8 +19,20 @@ on:
         required: false
         type: string
       tiny_title:
-        description: "Short thumbnail hook"
+        description: "Short thumbnail hook (max 30 characters)"
         required: true
+        type: string
+      gita_chapter:
+        description: "Bhagavad Gita chapter number"
+        required: false
+        type: string
+      gita_verse_start:
+        description: "Bhagavad Gita starting shloka"
+        required: false
+        type: string
+      gita_verse_end:
+        description: "Bhagavad Gita ending shloka"
+        required: false
         type: string
       subject:
         description: "Chapter / subject line shown on the thumbnail"
@@ -90,6 +102,9 @@ jobs:
           STUDIO_TIME: ${{ inputs.time }}
           STUDIO_PRIVACY: ${{ inputs.privacy }}
           STUDIO_PLAYLIST_ID: ${{ inputs.playlist_id }}
+          STUDIO_GITA_CHAPTER: ${{ inputs.gita_chapter }}
+          STUDIO_GITA_VERSE_START: ${{ inputs.gita_verse_start }}
+          STUDIO_GITA_VERSE_END: ${{ inputs.gita_verse_end }}
         run: python modules/thumbnail_manager/render_manual_thumbnail.py
 
       - name: Save preview and manifest to this repository
