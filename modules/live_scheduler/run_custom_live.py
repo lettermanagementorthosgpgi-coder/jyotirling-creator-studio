@@ -147,7 +147,7 @@ def main() -> None:
     if scheduled_time <= datetime.now(live.TIMEZONE):
         raise ValueError("The scheduled date/time must be in the future (Asia/Kolkata).")
 
-    lesson_title = " — ".join(x for x in (chapter_details, topic_label) if x) or topic_label
+    lesson_title = chapter_details if chapter_details and chapter_details == topic_label else (" — ".join(x for x in (chapter_details, topic_label) if x) or topic_label)
     lesson = {
         "title": lesson_title,
         "prasang_details": "",
