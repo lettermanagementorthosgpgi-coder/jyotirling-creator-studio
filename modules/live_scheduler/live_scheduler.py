@@ -1515,7 +1515,7 @@ DESCRIPTION में अनिवार्य रूप से पहले "�
 प्रकाशित Description में इंटरनेट/वेबसाइट/स्रोत लिंक, स्रोत खोजने की प्रक्रिया, AI, Automation, SEO Generation, Request ID, Broadcast ID, YouTube ID, Workflow, API, GitHub या Dashboard का उल्लेख बिल्कुल न करें। स्रोत-पहचान केवल आंतरिक सत्यापन के लिए है।
 भाषा स्वाभाविक, मानवीय, विद्वत्तापूर्ण और गरिमापूर्ण हो। किसी भी वाक्य से यह आभास न हो कि सामग्री स्वचालित प्रक्रिया से बनाई गई है।
 THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटे और जिज्ञासा जगाने वाले ठीक तीन Tiny Subject विकल्प बनाएँ। प्रत्येक अधिकतम 30 characters (spaces और punctuation सहित) हो। तीनों अलग wording/angle के हों, पर तथ्य एक ही रहें। इनमें से सबसे अच्छा विकल्प recommended_tiny_title_index (0,1,2) से चुनें और recommended_tiny_title_reason में छोटा कारण दें।
-DESCRIPTION: हिंदी और अंग्रेज़ी दोनों मिलाकर गीता 300-500 शब्द तथा शिव पुराण 250-450 शब्द। पूरा विवरण 5,000 characters से कम रखें; अनुवाद, श्लोक, भावार्थ, Hashtags और channel footer सहित। किसी भी भाषा का भाग अधूरा न छोड़ें।
+DESCRIPTION: हिंदी और अंग्रेज़ी दोनों मिलाकर पूरा विवरण 5,000 characters (अक्षर) से अधिक न हो; इसमें अनुवाद, श्लोक, भावार्थ, Hashtags और channel footer भी शामिल हैं। शिव पुराण के लिए 250-450 शब्द की कोई अलग अनिवार्य सीमा नहीं है। भगवद्गीता के लिए 300-500 शब्द का लक्ष्य बनाए रखें। दोनों भाषाओं का पूरा अर्थ दें; किसी भी भाषा का भाग अधूरा न छोड़ें।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
 केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"AI की पहली पसंद का Tiny Subject","tiny_title_options":["Tiny Subject विकल्प 1","Tiny Subject विकल्प 2","Tiny Subject विकल्प 3"],"recommended_tiny_title_index":0,"recommended_tiny_title_reason":"सबसे अच्छे विकल्प का संक्षिप्त कारण","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
@@ -1814,14 +1814,12 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         if not re.search(r"(?im)^English Description\s*:", description):
             raise ValueError("Description में पूरा 'English Description:' अनुवाद नहीं मिला")
         word_count = len(description.split())
-        if programme == "bhagavadgita":
-            minimum_words, maximum_words = 300, 500
-        else:
-            minimum_words, maximum_words = 250, 450
-        if word_count < minimum_words or word_count > maximum_words:
+        # Gita retains its established word target. Shiv Puran is governed
+        # by YouTube's combined Hindi+English 5,000-character description limit.
+        if programme == "bhagavadgita" and not (300 <= word_count <= 500):
             raise ValueError(
-                f"विवरण {word_count} शब्द का है; "
-                f"{programme_name} के लिए {minimum_words} से {maximum_words} शब्द आवश्यक हैं"
+                f"भगवद्गीता का विवरण {word_count} शब्द का है; "
+                "300 से 500 शब्द का पूरा द्विभाषी विवरण आवश्यक है"
             )
         if len(description) < 500:
             raise ValueError(f"Description बहुत छोटा है ({len(description)} characters); दोबारा प्रयास आवश्यक")
@@ -1870,11 +1868,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             f"\nYouTube Channel: {CHANNEL_URL}"
         )
         # Never cut off the English translation or a verse mid-sentence.
-        if len(description) > 4900:
-            raise ValueError(
-                f"द्विभाषी Description {len(description)} characters का है; "
-                "5,000 की सीमा के भीतर दोनों भाषाओं को पूरा रखते हुए दोबारा संक्षिप्त करें।"
-            )
+        # Enforce the exact 5,000-character platform limit after footer/hashtags.
         if len(description) > 5000:
             raise ValueError(f"YouTube description 5,000 अक्षरों से अधिक है: {len(description)}")
         log(f"{provider}: metadata तैयार; title={title!r}, description={len(description)} chars, tags={len(clean_tags)}")
@@ -1888,8 +1882,9 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 active_prompt += (
                     "\n\nपिछला उत्तर validation में असफल हुआ। उसी स्रोत और विषय पर त्रुटियाँ सुधारें। "
                     f"Gita title में श्लोक-संदर्भ जोड़ने के बाद विषय अधिकतम {gita_topic_limit} "
-                    "characters का रखें। Gita description 300-500 शब्द और Shiv Puran description "
-                    "250-450 शब्द का हो। तीन Title विकल्प, तीन Tiny Subject, सभी श्लोकों के अलग "
+                    "characters का रखें। Gita description 300-500 शब्द का हो। Shiv Puran के "
+                    "हिंदी+English संयुक्त Description को 5,000 characters के भीतर रखें; "
+                    "उस पर कोई अलग word-count सीमा लागू नहीं है। तीन Title विकल्प, तीन Tiny Subject, सभी श्लोकों के अलग "
                     "भावार्थ, tags और hashtags सहित केवल पूरा valid JSON लौटाएँ।"
                 )
             try:
