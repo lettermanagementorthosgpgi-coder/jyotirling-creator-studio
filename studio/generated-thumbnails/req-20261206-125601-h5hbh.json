@@ -1,0 +1,79 @@
+{
+  "request_id": "req-20261206-125601-h5hbh",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | काली बनाम शंखचूड़: महाकाव्य युद्ध की रहस्य | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | काली बनाम शंखचूड़: महाकाव्य युद्ध की रहस्य | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | काली ने शंखचूड़ को खा लिया! अद्भुत युद्ध कथा | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | काली‑शंखचूड़ युद्ध: देवता‑दानव संघर्ष की गहराई | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक सबसे स्पष्ट प्रश्न‑उत्तर शैली रखता है, जिससे दर्शक तुरंत जानना चाहता है कि काली ने शंखचूड़ को कैसे परास्त किया।",
+  "tiny_title": "काली बनाम शंखचूड़",
+  "tiny_title_options": [
+    "काली बनाम शंखचूड़",
+    "भयावह युद्ध कथा",
+    "दानवों को खा ली काली"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सीधे मुख्य प्रतिद्वंद्वियों को दर्शाता है, जिससे जिज्ञासा तुरंत उत्पन्न होती है।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 38",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | काली बनाम शंखचूड़: महाकाव्य युद्ध की रहस्य | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | काली बनाम शंखचूड़: महाकाव्य युद्ध की रहस्य | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | काली ने शंखचूड़ को खा लिया! अद्भुत युद्ध कथा | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | काली‑शंखचूड़ युद्ध: देवता‑दानव संघर्ष की गहराई | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक सबसे स्पष्ट प्रश्न‑उत्तर शैली रखता है, जिससे दर्शक तुरंत जानना चाहता है कि काली ने शंखचूड़ को कैसे परास्त किया।",
+    "topic": "Rudra Sanhita, Khand 5, Bhadrakali aur Shankhchoorn ka yuddhy prasang",
+    "source_text": "Rudra Sanhita, Khand 5, Bhadrakali aur Shankhchoorn ka yuddhy prasang",
+    "date": "2026-12-07",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 38",
+    "chapter": "38",
+    "verse_start": "0",
+    "verse_end": "0"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261206-125601-h5hbh.png",
+  "created_at": "2026-12-06T07:27:19.008060+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261206-125601-h5hbh.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "काली बनाम शंखचूड़",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 38",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
