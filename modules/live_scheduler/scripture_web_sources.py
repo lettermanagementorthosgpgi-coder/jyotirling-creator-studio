@@ -312,7 +312,16 @@ def fetch_shiv_puran_online(
             "ऑनलाइन संस्कृत पृष्ठ से पर्याप्त क्रमांकित श्लोक नहीं मिले."
         )
 
-    sanskrit_text = "\n".join(sanskrit_verses)
+    # Keep a useful original-text excerpt while reserving most of the context budget
+    # for the complete chapter translation, which is needed to locate the episode.
+    sanskrit_excerpt = []
+    sanskrit_budget = min(4000, max_chars // 3)
+    for verse_line in sanskrit_verses:
+        candidate = "\n".join(sanskrit_excerpt + [verse_line])
+        if len(candidate) > sanskrit_budget:
+            break
+        sanskrit_excerpt.append(verse_line)
+    sanskrit_text = "\n".join(sanskrit_excerpt or sanskrit_verses[:1])
     source_text = "Verified Sanskrit text:\n" + sanskrit_text
     chapter_title = f"Chapter {chapter_number}"
     source_language = "Sanskrit (IAST)"
