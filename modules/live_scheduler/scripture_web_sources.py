@@ -148,6 +148,21 @@ def _section_kind(value: str) -> str | None:
     if any(x in text for x in ("विद्येश्वर", "विश्वेश्वर", "vidyeshvara", "visvesvara", "vishvesvara", "vishveshvara")):
         return "vishveshvara"
 
+    # Accept the user's natural reference form, e.g. "रुद्र संहिता खंड 5 अध्याय 36".
+    # The standard five-part Rudra Samhita maps its fifth khanda to Yuddha Khanda.
+    numbered_khanda = re.search(
+        r"(?:रुद्र\s*संहिता|\brudrasamhita\b).{0,35}?(?:खंड|खण्ड|khand|khanda)?\s*([1-5])\b",
+        text,
+    )
+    if numbered_khanda:
+        return {
+            "1": "srishti",
+            "2": "sati",
+            "3": "parvati",
+            "4": "kumara",
+            "5": "yuddha",
+        }[numbered_khanda.group(1)]
+
     # Some users specify a numbered online Rudra-samhita sub-book.
     numbered = re.search(r"\brudrasamhita\s+2\s+([1-5])\b", text)
     if numbered:
