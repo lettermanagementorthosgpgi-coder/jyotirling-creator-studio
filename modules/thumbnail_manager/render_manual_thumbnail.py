@@ -57,8 +57,12 @@ def main() -> None:
     time_text = os.getenv("STUDIO_TIME", "").strip() or str(saved_request.get("time", "")).strip()
     privacy = os.getenv("STUDIO_PRIVACY", "").strip() or str(saved_request.get("privacy", "public")).strip()
     playlist_id = os.getenv("STUDIO_PLAYLIST_ID", "").strip() or str(saved_request.get("playlist_id", "")).strip()
-    if not all((subject, topic, date_text, time_text)):
-        raise ValueError("Original preview request details are missing; cannot render selected Tiny Title.")
+    chapter = os.getenv("STUDIO_GITA_CHAPTER", "").strip() or str(saved_request.get("chapter", "")).strip()
+    verse_start = os.getenv("STUDIO_GITA_VERSE_START", "").strip() or str(saved_request.get("verse_start", "")).strip()
+    verse_end = os.getenv("STUDIO_GITA_VERSE_END", "").strip() or str(saved_request.get("verse_end", "")).strip()
+    reference_only_gita = programme == "bhagavad_gita" and bool(chapter and verse_start and verse_end)
+    if not all((subject, date_text, time_text)) or (not topic and not reference_only_gita):
+        raise ValueError("Original preview request details are missing; Gita reference-only mode needs chapter and verse numbers.")
     if len(tiny_title) > 30 or len(subject) > 180:
         raise ValueError("Thumbnail Tiny Subject must be at most 30 characters; Subject at most 180.")
     if len(topic) > 20000:
