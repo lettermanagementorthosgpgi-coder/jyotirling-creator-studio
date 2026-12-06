@@ -216,6 +216,17 @@ def _has_section_marker(label: str, kind: str) -> bool:
     return False
 
 
+def _parent_section_label(page_html: str, section_kind: str) -> str:
+    """Read the parent section from its link; visible-text flattening splits 'parent:' from the link."""
+    parser = _LinkCollector()
+    parser.feed(page_html)
+    return next(
+        (item["text"] for item in parser.links
+         if _has_section_marker(item["text"], section_kind)),
+        "",
+    )
+
+
 def _resolve_chapter_url(index_html: str, section_kind: str, chapter_number: int) -> tuple[str, str]:
     parser = _LinkCollector()
     parser.feed(index_html)
@@ -266,8 +277,8 @@ def _fetch_english_fallback(section_kind: str, chapter_number: int, max_chars: i
     )
     if title_index is None:
         raise RuntimeError("English fallback page does not show the requested chapter heading")
-    parent_line = next((line for line in lines if line.casefold().startswith("parent:")), "")
-    if not parent_line or not _has_section_marker(parent_line, section_kind):
+    parent_section = _parent_section_label(english_html, section_kind)
+    if not parent_section:
         raise RuntimeError("English fallback page's parent section does not match the selected khanda")
     end_index = next(
         (i for i in range(title_index + 1, len(lines))
@@ -347,12 +358,12 @@ def fetch_shiv_puran_online(
         header,
         flags=re.IGNORECASE,
     )
-    parent_line = next((line for line in lines if line.startswith("parent:")), "")
-    if not page_heading or not parent_line:
+    parent_section = _parent_section_label(sanskrit_html, section_kind)
+    if not page_heading or not parent_section:
         raise RuntimeError(
             "वेबसाइट के पृष्ठ पर अपेक्षित अध्याय संख्या/खंड का सत्यापन नहीं हुआ."
         )
-    if not _has_section_marker(parent_line, section_kind):
+    if not _has_section_marker(parent_section, section_kind):
         raise RuntimeError(
             "ऑनलाइन पृष्ठ का parent खंड आपके चुने हुए खंड से मेल नहीं खाता; SEO रोक दिया गया."
         )
