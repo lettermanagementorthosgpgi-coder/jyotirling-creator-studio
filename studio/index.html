@@ -225,7 +225,7 @@ async function scheduleLive(){
    await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
- }catch(e){status("liveStatus",e.message,"err");$("scheduleLive").disabled=false;}
+ }catch(e){const msg=String(e?.message||e);if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){liveRunSubmitted=false;status("liveStatus",msg+"\nयह प्रयास असफल/रद्द होकर रुका। उसी Preview से सुरक्षित रूप से पुनः प्रयास किया जा सकता है।","err");}else{status("liveStatus",msg,"err");}$("scheduleLive").disabled=false;}
 }
 async function runAction(file,inputs,id,label){
  try{const started=Date.now();status(id,label+" workflow भेजा जा रहा है…");await dispatch(file,inputs);const run=await waitRun(file,started,id,300000);status(id,label+" सफल।\n"+run.html_url,"ok");}
