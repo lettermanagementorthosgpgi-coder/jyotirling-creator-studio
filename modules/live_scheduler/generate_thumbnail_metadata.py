@@ -15,10 +15,11 @@ def main():
     subject = os.environ.get("STUDIO_SUBJECT", "").strip()
     lesson = {
         "title": subject or ("भगवद्गीता" if programme == "bhagavadgita" else "शिव पुराण"),
-        "prasang_details": subject,
+        "prasang_details": "",
         "user_hook": "",
         "user_source_text": source_text,
         "user_source_text_limit": 20000,
+        "user_chapter_reference": subject,
     }
     if programme == "bhagavadgita":
         chapter = int(os.environ["STUDIO_GITA_CHAPTER"])
@@ -35,8 +36,31 @@ def main():
         subject = f"अध्याय {chapter} | {verse_range}"
         lesson["title"] = subject
         lesson["prasang_details"] = subject
-    elif not source_text:
-        raise ValueError("शिव पुराण के लिए पूरा पाठ paste करना आवश्यक है।")
+    else:
+        if not source_text:
+            raise ValueError("शिव पुराण के लिए पूरा पाठ या प्रसंग-संकेत दें।")
+        if live.is_shiv_puran_reference(source_text):
+            if not subject:
+                raise ValueError("प्रसंग की ऑनलाइन खोज के लिए नीचे संहिता/खंड/अध्याय का संदर्भ भरें।")
+            online_source = live.fetch_shiv_puran_reference(source_text, subject)
+            lesson["prasang_details"] = source_text
+            lesson["user_source_text"] = online_source["source_text"]
+            lesson["source_provenance"] = {
+                "source_type": "online_sanskrit_primary_text",
+                "source_title": online_source["source_title"],
+                "section_title": online_source["section_title"],
+                "chapter": online_source["chapter"],
+                "source_url": online_source["source_url"],
+                "translation_url": online_source.get("translation_url"),
+                "source_note": online_source["source_note"],
+                "sanskrit_verse_count": online_source.get("sanskrit_verse_count", 0),
+            }
+        else:
+            lesson["user_source_text"] = source_text
+            lesson["source_provenance"] = {
+                "source_type": "user_supplied",
+                "description": "Complete source text supplied by the user.",
+            }
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
     options = lesson.get("title_options", [])
     index = lesson.get("recommended_title_index", 0)
