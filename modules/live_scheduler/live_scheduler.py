@@ -1453,14 +1453,14 @@ TITLE के लिए सर्वोच्च निर्देश:
 - क्लिक की इच्छा पैदा करें, लेकिन झूठा रहस्य, सनसनी, भय, चमत्कार, अतिशयोक्ति, अधूरा वादा या पाठ से बाहर की बात बिल्कुल न जोड़ें।
 - विषय का सबसे महत्वपूर्ण पात्र/घटना/टकराव/कारण पहचानें। सामान्य "आज का प्रवचन" या केवल अध्याय का नाम न लिखें।
 - Title को मोबाइल पर तुरंत समझ आने योग्य, स्वाभाविक और सरल हिंदी में रखें। अनावश्यक अंग्रेज़ी/कीवर्ड भराव, दोहराव और ALL CAPS न करें।
-- पहले 2–3 संभावित कोण मन में तौलें, फिर केवल सबसे मजबूत एक Title लौटाएँ। वैकल्पिक Title JSON में न जोड़ें।
+- तीन अलग, स्पष्ट और प्रभावी SEO Title विकल्प लौटाएँ। तीनों में अलग angle/wording हो, पर तथ्य और विषय एक ही रहें। AI इनमें से सबसे अच्छा विकल्प चुने और उसका छोटा कारण भी दे।
 - भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें। अंतिम Title ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। कुल सीमा 100 characters है; prefix 14 और suffix 29 characters हैं, इसलिए Main Subject अधिकतम 57 characters (spaces सहित) हो।
 DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
 THUMBNAIL_HOOK: भगवद्गीता में पाठ/श्लोक-खंड से अलग, छोटा और जिज्ञासा जगाने वाला Tiny Subject स्वयं बनाएँ। अधिकतम 30 characters (spaces और punctuation सहित)। Hook सत्य और दिए गए पाठ पर आधारित हो।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
-केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"...","thumbnail_hook":"...","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
+केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"30 characters तक का Tiny Subject","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
 '''
     def extract_text(result):
         box = result.get("result", result) if isinstance(result, dict) else {}
@@ -1521,6 +1521,47 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         title = title + " " + suffix
         if not title.endswith(suffix) or len(title) > 100:
             raise ValueError("Title suffix/length validation failed")
+        raw_options = data.get("title_options")
+        if not isinstance(raw_options, list) or len(raw_options) != 3:
+            raise ValueError("AI को ठीक तीन SEO Title विकल्प देने होंगे")
+        def format_candidate(candidate):
+            candidate = str(candidate).strip()
+            candidate = re.sub(r"\\s*\\|\\s*Mahant Rajesh Kumar Tiwari\\s*$", "", candidate, flags=re.I).strip()
+            if programme == "shivpuran":
+                candidate = re.sub(r"^शिव\\s+(?:महा)?पुराण\\s*\\|\\s*", "", candidate, flags=re.I).strip()
+                candidate = re.sub(r"\\s*\\|\\s*(?:रुद्र\\s+संहिता|खंड\\s*\\d+|अध्याय\\s*\\d+).*?$", "", candidate, flags=re.I).strip()
+                prefix = "शिव पुराण | "
+                budget = 100 - len(prefix) - len(" " + suffix)
+            else:
+                candidate = re.sub(r"^BhagvadGita\\s*\\|\\s*", "", candidate, flags=re.I).strip()
+                candidate = re.sub(r"^भगवद्गीता\\s*", "", candidate).strip()
+                if verse_range and verse_range.casefold() not in candidate.casefold():
+                    candidate = f"{verse_range} | {candidate}"
+                prefix = "BhagvadGita | "
+                budget = 100 - len(prefix) - len(" " + suffix)
+            candidate = candidate.strip(" |—–-:।")
+            if not candidate:
+                raise ValueError("AI का एक SEO Title विकल्प खाली है")
+            if len(candidate) > budget:
+                candidate = candidate[:budget + 1].rsplit(" ", 1)[0].rstrip(" -|:।") or candidate[:budget]
+            result = prefix + candidate + " " + suffix
+            if len(result) > 100:
+                raise ValueError("SEO Title विकल्प 100 characters से बड़ा है")
+            return result
+        formatted_options = [format_candidate(x) for x in raw_options]
+        if len(set(formatted_options)) != 3:
+            raise ValueError("तीनों SEO Title विकल्प अलग-अलग होने चाहिए")
+        try:
+            recommended_index = int(data.get("recommended_title_index", 0))
+        except (TypeError, ValueError):
+            recommended_index = 0
+        if recommended_index not in (0, 1, 2):
+            raise ValueError("AI recommendation index 0, 1 या 2 होना चाहिए")
+        lesson["title_options"] = formatted_options
+        lesson["recommended_title_index"] = recommended_index
+        lesson["recommended_title_reason"] = str(data.get("recommended_title_reason", "")).strip()[:500]
+        lesson["recommended_title"] = formatted_options[recommended_index]
+        title = lesson["recommended_title"]
         description = str(data.get("description", "")).strip()
         lesson["thumbnail_hook"] = str(data.get("thumbnail_hook", "")).strip()
         if not lesson["thumbnail_hook"] or len(lesson["thumbnail_hook"]) > 30:
