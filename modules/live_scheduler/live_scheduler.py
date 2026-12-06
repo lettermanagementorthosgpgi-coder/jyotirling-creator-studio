@@ -1729,7 +1729,20 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                     + "\n\n".join(source_blocks)
                 )
                 if sanskrit_block not in description:
-                    description = sanskrit_block + "\n\n" + description
+                    hindi_heading = re.search(r"(?im)^हिंदी विवरण\\s*:", description)
+                    if hindi_heading:
+                        body_start = description.find("\\n", hindi_heading.end())
+                        first_paragraph_end = description.find("\\n\\n", body_start + 1) if body_start >= 0 else -1
+                        if first_paragraph_end >= 0:
+                            description = (
+                                description[:first_paragraph_end]
+                                + "\\n\\n" + sanskrit_block
+                                + description[first_paragraph_end:]
+                            )
+                        else:
+                            description += "\\n\\n" + sanskrit_block
+                    else:
+                        description = sanskrit_block + "\\n\\n" + description
             # Always retain the validated one-entry-per-verse section in the Hindi portion.
             description = re.split(r"श्लोक-दर-श्लोक भावार्थ:", description, maxsplit=1)[0].rstrip()
             english_marker = re.search(r"(?im)^English Description\s*:", description)
