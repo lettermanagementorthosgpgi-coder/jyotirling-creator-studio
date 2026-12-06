@@ -28,6 +28,12 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
             "yuddha",
         )
 
+    def test_english_rudra_sanhita_khand_five_is_recognized(self):
+        self.assertEqual(
+            _section_kind("Rudra Sanhita | Khand 5 | Adhyay 38"),
+            "yuddha",
+        )
+
 
     def test_indexed_shiva_purana_samhitas_are_recognized(self):
         cases = {
