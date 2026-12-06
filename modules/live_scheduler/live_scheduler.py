@@ -1780,10 +1780,13 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 )
             try:
                 raw = invoke(active_prompt).strip()
-                if raw.startswith("'''") or raw.startswith('"""'):
-                    raw = raw.split("\n", 1)[-1]
-                if raw.endswith("'''") or raw.endswith('"""'):
-                    raw = raw[:-3].strip()
+                fence = chr(96) * 3
+                if raw.startswith(fence):
+                    raw = raw[len(fence):].lstrip()
+                    if raw[:4].casefold() == "json":
+                        raw = raw[4:].lstrip()
+                if raw.endswith(fence):
+                    raw = raw[:-len(fence)].strip()
                 return normalise(json.loads(raw), provider_label)
             except Exception as error:
                 last_error = error
