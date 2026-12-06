@@ -260,6 +260,9 @@ def research_youtube_topic(youtube, programme, lesson):
     hook = str(lesson.get("user_hook", "")).strip()
     if hook:
         query += " " + hook
+    prasang = str(lesson.get("prasang_details", "")).strip()
+    if prasang:
+        query += " " + prasang
     if programme == "bhagavadgita" and lesson.get("verse_range"):
         query += " " + str(lesson["verse_range"])
     if programme == "shivpuran":
@@ -1362,6 +1365,29 @@ def fetch_gita_verse_source(chapter, verse_start, verse_end):
 # GEMINI SEO METADATA GENERATION
 # ============================================================
 
+def is_shiv_puran_reference(text):
+    """Short Shiva Purana episode phrases are search cues; longer text is user-supplied lesson content."""
+    value = str(text or "").strip()
+    words = re.findall(r"\S+", value)
+    return bool(value) and len(value) <= 300 and len(words) <= 45
+
+
+def fetch_shiv_puran_reference(prasang, chapter_reference):
+    """Retrieve the user-selected Shiva Purana chapter for a concise episode reference."""
+    reference = str(chapter_reference or "").strip()
+    if not reference:
+        raise ValueError("शिव पुराण के प्रसंग की ऑनलाइन खोज के लिए नीचे खंड/संहिता और अध्याय का संदर्भ भरें।")
+    result = fetch_shiv_puran_online(
+        chapter=None,
+        khanda_name=reference,
+        title=reference,
+    )
+    if result.get("status") != "matched":
+        raise RuntimeError("दिए गए शिव पुराण अध्याय का विश्वसनीय स्रोत से मिलान नहीं हुआ।")
+    result["user_prasang"] = str(prasang or "").strip()
+    return result
+
+
 def generate_youtube_metadata(programme, lesson, research_context=None):
     """Generate high-quality metadata; never silently publish generic fallback."""
     source_title = str(lesson.get("title", "धार्मिक प्रवचन")).strip()
@@ -1412,13 +1438,14 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     lesson["source_provenance"] = source_provenance
     if source_provenance.get("source_type") == "online_sanskrit_primary_text":
         source_instruction = (
-            "इस सामग्री में दिए गए ऑनलाइन अध्याय का संस्कृत मूल-पाठ सत्यापित है और उससे जुड़ा उसी अध्याय का अंग्रेज़ी अनुवाद संदर्भ के रूप में दिया गया है। "
-            "घटनाक्रम और पात्र केवल इसी अध्याय से लें। हिंदी विवरण अपनी मौलिक भाषा में लिखें; अंग्रेज़ी अनुवाद का वाक्य-दर-वाक्य अनुवाद या लंबा उद्धरण न करें। "
-            "स्रोत में न होने वाली घटना, संवाद, शिक्षा या निष्कर्ष न जोड़ें। खंड और अध्याय संख्या ज्यों की त्यों रखें।"
+            "उपयोगकर्ता ने एक संक्षिप्त प्रसंग-संकेत दिया है और नीचे चुने गए शिव पुराण खंड/अध्याय का मूल पाठ तथा उपलब्ध संबद्ध अनुवाद सत्यापन के लिए दिया गया है। "
+            "पहले जाँचें कि उपयोगकर्ता का प्रसंग इसी अध्याय में वास्तव में आता है। नाम की सामान्य वर्तनी/लिप्यंतरण भिन्नता स्वीकारें, लेकिन अलग कथा को समान न मानें। "
+            "केवल सत्यापित अध्याय में मिले पात्रों, घटनाओं और क्रम पर लिखें। हिंदी विवरण मौलिक हो और उसके बाद पूरा, अर्थनिष्ठ अंग्रेज़ी अनुवाद दें; स्रोत अनुवाद की नकल न करें। "
+            "स्रोत में न होने वाली घटना, संवाद, शिक्षा या निष्कर्ष न जोड़ें। उपयोगकर्ता द्वारा दिया गया खंड/अध्याय संदर्भ अक्षरशः सुरक्षित रखें।"
         )
     elif user_source_text:
         source_instruction = (
-            "नीचे दिया गया मूल/उपयोगकर्ता का पाठ ही आज की सामग्री का निर्णायक तथ्यात्मक आधार है। "
+            "नीचे दिया गया उपयोगकर्ता का पूरा पाठ ही आज की सामग्री का निर्णायक तथ्यात्मक आधार है। "
             "उसके अर्थ, घटनाक्रम या निष्कर्ष में अपनी ओर से कुछ न जोड़ें; भाषा, क्रम, व्याकरण और प्रस्तुति सुधार सकते हैं। "
             "यदि पाठ में कोई श्लोक/घटना शामिल नहीं है तो उसका उल्लेख न करें।"
         )
@@ -1442,7 +1469,8 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
 स्रोत-नियम: {source_instruction}
 उपयोगकर्ता द्वारा विस्तार से लिखा गया आज का प्रसंग/कथा-विवरण (यह खोज और विषय-सीमा का मार्गदर्शन है, शास्त्रीय प्रमाण नहीं):
 {prasang_details}
-स्रोत-पहचान, संस्करण, खंड, अध्याय और सत्यापन विवरण: {json.dumps(source_provenance, ensure_ascii=False)}
+स्रोत-पहचान, संस्करण, खंड, अध्याय और सत्यापन विवरण (केवल आंतरिक तथ्य-जाँच हेतु): {json.dumps(source_provenance, ensure_ascii=False)}
+उपयोगकर्ता द्वारा दिया गया खंड/संहिता/अध्याय संदर्भ — इसे प्रकाशित सामग्री में अक्षरशः सुरक्षित रखें: {lesson.get("user_chapter_reference", "")}
 विशेष निर्देश: {range_instruction}
 YouTube पर इसी विषय की खोज से प्राप्त संदर्भ (केवल खोज-शब्द/प्रासंगिकता समझने हेतु; इन्हें शास्त्रीय प्रमाण न मानें):
 {json.dumps(research_context or [], ensure_ascii=False)}
@@ -1457,10 +1485,12 @@ YouTube पर इसी विषय की खोज से प्राप्
 3. DESCRIPTION में "श्लोक-दर-श्लोक भावार्थ" शीर्षक के नीचे सभी श्लोकों का क्रमवार सार दें। अंत में केवल इसी खंड का निष्कर्ष दें; पूरे अध्याय का प्रवचन होने का दावा न करें।
 4. verse_number संख्यात्मक हो। भावार्थ निश्चित न हो तो अनुमान न लगाएँ।
 यदि शिव पुराण का प्रसंग है:
-1. केवल उपयोगकर्ता द्वारा paste किए गए पूरे पाठ को तथ्यात्मक आधार मानें; इंटरनेट से अध्याय खोजने या मिलान करने की जरूरत नहीं है।
-2. उसी पाठ में वर्णित घटनाओं और पात्रों के आधार पर SEO बनाएँ; पाठ से बाहर की कथा/घटना न जोड़ें।
-3. episode_points में उसी पाठ से कम-से-कम 5 क्रमवार मुख्य घटनाएँ/बिंदु दें।
-4. DESCRIPTION में उसी पाठ का सार और विषय-विशिष्ट खोज-शब्द शामिल करें।
+1. यदि उपयोगकर्ता ने पूरा पाठ दिया है, तो उसी को निर्णायक तथ्यात्मक आधार मानें।
+2. यदि उपयोगकर्ता ने संक्षिप्त प्रसंग-संकेत दिया है, तो चुने गए खंड/संहिता/अध्याय के सत्यापित ऑनलाइन मूल पाठ और उपलब्ध संबद्ध अनुवाद में उसी घटना को खोजकर पुष्टि करें। प्रसंग-संकेत खोज का विषय है, शास्त्रीय प्रमाण नहीं।
+3. उपयोगकर्ता द्वारा नीचे दिए गए अध्याय/खंड के नाम और संख्या को किसी भी स्थिति में बदलें, सुधारें, छोटा करें या अनुमान से दूसरा संदर्भ न लिखें। यदि प्रसंग उस अध्याय में न मिले तो source_match=false करके कारण दें।
+4. नाम की वर्तनी में सामान्य अंतर (जैसे शंखचूर्ण/शंखचूड़) को स्रोत में खोजें, पर केवल तभी समान मानें जब कथा और पात्र वास्तव में मेल खाते हों।
+5. episode_points में उसी सत्यापित प्रसंग से कम-से-कम 5 क्रमवार मुख्य घटनाएँ/बिंदु दें; असमर्थित बिंदु न गढ़ें।
+6. DESCRIPTION में हिंदी विवरण और उसका पूरा English translation दोनों दें।
 यदि भगवद्गीता का पूरा पाठ दिया गया है और श्लोक-सीमा नहीं दी गई है, तो उसी पाठ के कम-से-कम 5 मुख्य विचार episode_points में दें।
 TITLE के लिए सर्वोच्च निर्देश:
 - शिव पुराण में अंतिम Title का प्रारूप बिल्कुल यही हो: "शिव पुराण | [आज के पाठ से निकला सबसे आकर्षक, सटीक विषय] | Mahant Rajesh Kumar Tiwari"।
@@ -1475,9 +1505,14 @@ TITLE के लिए सर्वोच्च निर्देश:
 - अंतिम Title का प्रारूप ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। "BhagavadGita", "BhagvadGita" या "भगवद्गीता" को मुख्य विषय में दोबारा न लिखें; ब्रांड केवल स्थायी prefix में एक बार आए। श्लोक-संदर्भ भी मुख्य विषय में दोहराया न जाए।
 - मुख्य विषय श्लोक के वास्तविक विचार पर आधारित, पूरा, स्वाभाविक और व्याकरण की दृष्टि से पूर्ण वाक्यांश हो। "पूर्व मुमुक्ष पुरुषों के" जैसे अधूरे पदबंध, अंत में "के/की/का/से/में/पर/लिए" जैसे लटके हुए शब्द, या बीच में कटे हुए वाक्य बिल्कुल स्वीकार्य नहीं हैं।
 - कुल सीमा 100 characters है; prefix और suffix के बाद पूरा Gita title 100 characters के भीतर होना चाहिए। श्लोक-संदर्भ जोड़ने के बाद मुख्य विषय की उपलब्ध सीमा अपने आप निकाली जाएगी; AI केवल विषय लिखे, श्लोक-संदर्भ न दोहराए। विषय का अधिकतम आकार {gita_topic_limit} characters (spaces सहित) है। सीमा से बड़ा विषय काटकर अधूरा न करें; नया छोटा लेकिन पूर्ण शीर्षक बनाएँ।
-DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
+DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें।
+DESCRIPTION में अनिवार्य रूप से पहले "हिंदी विवरण:" शीर्षक के अंतर्गत पूरा हिंदी विवरण और उसके बाद "English Description:" शीर्षक के अंतर्गत उसी सामग्री का पूरा, स्वाभाविक और अर्थनिष्ठ अंग्रेज़ी अनुवाद दें। अंग्रेज़ी भाग केवल छोटा सार या कुछ कीवर्ड न हो; उसमें वही मुख्य घटनाएँ, भावार्थ, आध्यात्मिक संदेश और दर्शक को मिलने वाली जानकारी पूरी हो।
+भगवद्गीता के लिए प्राप्त प्रत्येक मूल संस्कृत श्लोक को "मूल संस्कृत श्लोक:" के अंतर्गत शामिल करें। प्रत्येक श्लोक अलग हो। यदि मूल पाठ दो पंक्तियों में है तो ठीक दो पंक्तियों में रखें; दोनों पंक्तियाँ जोड़कर एक न करें। श्लोक की वर्तनी न बदलें।
+शिव पुराण के लिए मूल संस्कृत श्लोक तभी उद्धृत करें जब सत्यापित पाठ में स्पष्ट रूप से उपलब्ध हो; अन्यथा काल्पनिक श्लोक न बनाएँ।
+प्रकाशित Description में इंटरनेट/वेबसाइट/स्रोत लिंक, स्रोत खोजने की प्रक्रिया, AI, Automation, SEO Generation, Request ID, Broadcast ID, YouTube ID, Workflow, API, GitHub या Dashboard का उल्लेख बिल्कुल न करें। स्रोत-पहचान केवल आंतरिक सत्यापन के लिए है।
+भाषा स्वाभाविक, मानवीय, विद्वत्तापूर्ण और गरिमापूर्ण हो। किसी भी वाक्य से यह आभास न हो कि सामग्री स्वचालित प्रक्रिया से बनाई गई है।
 THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटे और जिज्ञासा जगाने वाले ठीक तीन Tiny Subject विकल्प बनाएँ। प्रत्येक अधिकतम 30 characters (spaces और punctuation सहित) हो। तीनों अलग wording/angle के हों, पर तथ्य एक ही रहें। इनमें से सबसे अच्छा विकल्प recommended_tiny_title_index (0,1,2) से चुनें और recommended_tiny_title_reason में छोटा कारण दें।
-DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
+DESCRIPTION: हिंदी और अंग्रेज़ी दोनों मिलाकर गीता 300-500 शब्द तथा शिव पुराण 250-450 शब्द। पूरा विवरण 5,000 characters से कम रखें; अनुवाद, श्लोक, भावार्थ, Hashtags और channel footer सहित। किसी भी भाषा का भाग अधूरा न छोड़ें।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
 केवल valid JSON लौटाएँ: {{"source_match":true,"source_mismatch_reason":"","title":"AI की पहली पसंद वाला पूरा SEO Title","title_options":["पूरा Title विकल्प 1","पूरा Title विकल्प 2","पूरा Title विकल्प 3"],"recommended_title_index":0,"recommended_title_reason":"पहले विकल्प को चुनने का संक्षिप्त कारण","thumbnail_hook":"AI की पहली पसंद का Tiny Subject","tiny_title_options":["Tiny Subject विकल्प 1","Tiny Subject विकल्प 2","Tiny Subject विकल्प 3"],"recommended_tiny_title_index":0,"recommended_tiny_title_reason":"सबसे अच्छे विकल्प का संक्षिप्त कारण","description":"...","per_verse_notes":[{{"verse_number":12,"note":"..."}}],"episode_points":["..."],"tags":["..."],"hashtags":["#..."]}}
@@ -1673,9 +1708,37 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             verse_section = "श्लोक-दर-श्लोक भावार्थ:\n" + "\n".join(
                 f"श्लोक {number}: {note}" for number, note in clean_notes
             )
-            # Always append the validated one-entry-per-verse section; never trust a vague AI summary alone.
-            description = description.split("श्लोक-दर-श्लोक भावार्थ:", 1)[0].rstrip()
-            description += "\n\n" + verse_section
+            # Keep exact retrieved Sanskrit text prominent and preserve its original line breaks.
+            if verse_source:
+                source_blocks = []
+                for source_verse in verse_source:
+                    raw_shloka = str(source_verse.get("sanskrit", "")).replace("\r", "\n").strip()
+                    raw_lines = [line.strip() for line in raw_shloka.splitlines() if line.strip()]
+                    if len(raw_lines) == 1:
+                        danda = re.search(r"\s*।\s*", raw_lines[0])
+                        if danda:
+                            raw_lines = [
+                                raw_lines[0][:danda.start()].rstrip() + " ।",
+                                raw_lines[0][danda.end():].lstrip(),
+                            ]
+                    source_blocks.append(
+                        f"श्लोक {source_verse['verse']}\n" + "\n".join(raw_lines)
+                    )
+                sanskrit_block = (
+                    f"मूल संस्कृत श्लोक — अध्याय {lesson.get('chapter')}:\n"
+                    + "\n\n".join(source_blocks)
+                )
+                if sanskrit_block not in description:
+                    description = sanskrit_block + "\n\n" + description
+            # Always retain the validated one-entry-per-verse section in the Hindi portion.
+            description = re.split(r"श्लोक-दर-श्लोक भावार्थ:", description, maxsplit=1)[0].rstrip()
+            english_marker = re.search(r"(?im)^English Description\s*:", description)
+            if english_marker:
+                hindi_part = description[:english_marker.start()].rstrip()
+                english_part = description[english_marker.start():].lstrip()
+                description = hindi_part + "\n\n" + verse_section + "\n\n" + english_part
+            else:
+                description += "\n\n" + verse_section
             if verse_range.casefold() not in description.casefold():
                 description = f"आज का पाठ: श्रीमद्भगवद्गीता, अध्याय {lesson.get('chapter')}, {verse_range}.\n\n" + description
         else:
@@ -1685,20 +1748,27 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             if any(not str(point).strip() for point in episode_points):
                 raise ValueError("शिव पुराण के प्रसंग-बिंदुओं में खाली प्रविष्टि है")
             description = description.split("प्रसंग के मुख्य चरण:", 1)[0].rstrip()
-            description += "\n\nप्रसंग के मुख्य चरण:\n" + "\n".join(
+            points_block = "प्रसंग के मुख्य चरण:\n" + "\n".join(
                 f"{i + 1}. {str(point).strip()}" for i, point in enumerate(episode_points)
             )
-            if source_provenance.get("source_url"):
+            english_marker = re.search(r"(?im)^English Description\s*:", description)
+            if english_marker:
+                hindi_part = description[:english_marker.start()].rstrip()
+                english_part = description[english_marker.start():].lstrip()
+                description = hindi_part + "\n\n" + points_block + "\n\n" + english_part
+            else:
+                description += "\n\n" + points_block
+            # Keep the user's exact chapter reference; never expose internal source URLs.
+            chapter_reference = str(lesson.get("user_chapter_reference", "")).strip()
+            if chapter_reference and chapter_reference not in description:
                 description += (
-                    f"\n\nशास्त्रीय संदर्भ: श्रीशिवमहापुराण, {source_provenance.get('section_title') or ''}, "
-                    f"अध्याय {source_provenance.get('chapter')}।\n"
-                    f"ऑनलाइन संस्कृत पाठ: {source_provenance['source_url']}"
+                    f"\n\nग्रंथ-संदर्भ: {chapter_reference}"
+                    f"\nScriptural reference: {chapter_reference}"
                 )
-                if source_provenance.get("translation_url"):
-                    description += (
-                        f"\nअध्याय का संबद्ध अंग्रेज़ी अनुवाद (संदर्भ): "
-                        f"{source_provenance['translation_url']}"
-                    )
+        if not re.search(r"(?im)^हिंदी विवरण\s*:", description):
+            raise ValueError("Description में पूरा 'हिंदी विवरण:' भाग नहीं मिला")
+        if not re.search(r"(?im)^English Description\s*:", description):
+            raise ValueError("Description में पूरा 'English Description:' अनुवाद नहीं मिला")
         word_count = len(description.split())
         if programme == "bhagavadgita":
             minimum_words, maximum_words = 300, 500
@@ -1749,18 +1819,18 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         if len(hashtags) < 3:
             raise ValueError("AI ने पर्याप्त hashtags नहीं दिए")
         description += "\n\n" + " ".join(list(dict.fromkeys(hashtags))[:6])
-        description += f"\n\nप्रस्तुति: {AUTHOR}\n{CHANNEL_NAME}\n{WEBSITE}\n{CHANNEL_URL}"
-        # YouTube description hard limit is 5,000 characters. Keep a safety margin.
+        description += (
+            f"\n\nप्रस्तुति / Presented by: {AUTHOR}"
+            f"\n{CHANNEL_NAME}"
+            f"\nवेबसाइट / Website: {WEBSITE}"
+            f"\nYouTube Channel: {CHANNEL_URL}"
+        )
+        # Never cut off the English translation or a verse mid-sentence.
         if len(description) > 4900:
-            footer = f"\n\nप्रस्तुति: {AUTHOR}\n{CHANNEL_NAME}\n{WEBSITE}\n{CHANNEL_URL}"
-            body = description[:-len(footer)] if description.endswith(footer) else description
-            hashtags_line = " ".join(list(dict.fromkeys(hashtags))[:6])
-            fixed_tail = "\n\n" + hashtags_line + footer
-            available = 4900 - len(fixed_tail)
-            if available < 300:
-                raise ValueError("Description को 4,900 अक्षरों में सुरक्षित रूप से समेटना संभव नहीं हुआ")
-            body = body[:available].rsplit(" ", 1)[0].rstrip()
-            description = body + fixed_tail
+            raise ValueError(
+                f"द्विभाषी Description {len(description)} characters का है; "
+                "5,000 की सीमा के भीतर दोनों भाषाओं को पूरा रखते हुए दोबारा संक्षिप्त करें।"
+            )
         if len(description) > 5000:
             raise ValueError(f"YouTube description 5,000 अक्षरों से अधिक है: {len(description)}")
         log(f"{provider}: metadata तैयार; title={title!r}, description={len(description)} chars, tags={len(clean_tags)}")
