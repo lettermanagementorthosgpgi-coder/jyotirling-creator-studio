@@ -1385,6 +1385,8 @@ def fetch_shiv_puran_reference(prasang, chapter_reference):
     if result.get("status") != "matched":
         raise RuntimeError("दिए गए शिव पुराण अध्याय का विश्वसनीय स्रोत से मिलान नहीं हुआ।")
     result["user_prasang"] = str(prasang or "").strip()
+    # Keep the user's chapter reference exactly as entered for the public description.
+    result["user_chapter_reference"] = reference
     return result
 
 
@@ -1495,6 +1497,7 @@ YouTube पर इसी विषय की खोज से प्राप्
 TITLE के लिए सर्वोच्च निर्देश:
 - शिव पुराण में अंतिम Title का प्रारूप बिल्कुल यही हो: "शिव पुराण | [आज के पाठ से निकला सबसे आकर्षक, सटीक विषय] | Mahant Rajesh Kumar Tiwari"।
 - "शिव पुराण" और प्रस्तुतकर्ता का नाम स्थायी हैं। बीच के विषय की अधिकतम सीमा 59 characters है; पूरा Title 100 characters से अधिक नहीं होना चाहिए।
+- विषय को 59 characters में पूरा और व्याकरण-सम्मत रखें। सीमा पार होने पर छोटा नया वाक्यांश बनाएँ; किसी वाक्य को काटकर अधूरा न छोड़ें। अंत में "के/की/का/से/में/पर/लिए/द्वारा/और" या "of/for/to/with/and/the" जैसे लटके हुए शब्द स्वीकार न करें।
 - "रुद्र संहिता", "खंड 5", "अध्याय ..." Title में न दोहराएँ; ये Thumbnail पर पहले से दिखते हैं।
 - विषय ऐसा चुनें जिसे देखकर दर्शक के मन में तुरंत प्रश्न/जिज्ञासा जगे और वह प्रसंग जानना चाहे। जहाँ पाठ समर्थन करे वहाँ सार्थक प्रश्न, चौंकाने वाला निर्णय, उसके कारण/परिणाम, या जीवन से जुड़ी सीख को प्राथमिकता दें।
 - क्लिक की इच्छा पैदा करें, लेकिन झूठा रहस्य, सनसनी, भय, चमत्कार, अतिशयोक्ति, अधूरा वादा या पाठ से बाहर की बात बिल्कुल न जोड़ें।
@@ -1619,8 +1622,17 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 raise ValueError("शिव पुराण के लिए जिज्ञासा-आधारित विषय नहीं मिला")
             topic_limit = 100 - len("शिव पुराण | ") - len(" " + suffix)
             if len(title) > topic_limit:
-                shortened = title[:topic_limit + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
-                title = shortened or title[:topic_limit].rstrip(" -|:।")
+                raise ValueError(
+                    "शिव पुराण SEO Title का विषय 59 characters से बड़ा है; काटने के बजाय छोटा और पूरा शीर्षक दोबारा बनाएँ।"
+                )
+            dangling_endings = (
+                "के", "की", "का", "से", "में", "पर", "लिए", "द्वारा",
+                "और", "या", "कि", "जो", "जिस", "जिन", "तक", "को",
+                "of", "for", "to", "with", "and", "the"
+            )
+            final_word = re.sub(r"[?!.।:;]+$", "", title).split()[-1].casefold()
+            if final_word in dangling_endings:
+                raise ValueError("शिव पुराण SEO Title अधूरा है; अंत में लटका हुआ शब्द है। पूरा शीर्षक दोबारा बनाएँ।")
             title = "शिव पुराण | " + title
             title = title + " " + suffix
         else:
@@ -1644,8 +1656,15 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 raise ValueError("AI का एक SEO Title विकल्प खाली है")
             budget = 100 - len("शिव पुराण | ") - len(" " + suffix)
             if len(candidate) > budget:
-                shortened = candidate[:budget + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
-                candidate = shortened or candidate[:budget].rstrip(" -|:।")
+                raise ValueError("शिव पुराण का SEO Title विकल्प 59 characters से बड़ा है; अधूरा काटने के बजाय नया पूरा विकल्प बनाएँ।")
+            dangling_endings = (
+                "के", "की", "का", "से", "में", "पर", "लिए", "द्वारा",
+                "और", "या", "कि", "जो", "जिस", "जिन", "तक", "को",
+                "of", "for", "to", "with", "and", "the"
+            )
+            final_word = re.sub(r"[?!.।:;]+$", "", candidate).split()[-1].casefold()
+            if final_word in dangling_endings:
+                raise ValueError("शिव पुराण का एक SEO Title विकल्प अधूरा है; पूरा विकल्प दोबारा बनाएँ।")
             result = "शिव पुराण | " + candidate + " " + suffix
             if len(result) > 100:
                 raise ValueError("SEO Title विकल्प 100 characters से बड़ा है")
@@ -1771,13 +1790,25 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 description = hindi_part + "\n\n" + points_block + "\n\n" + english_part
             else:
                 description += "\n\n" + points_block
-            # Keep the user's exact chapter reference; never expose internal source URLs.
+            # Preserve the user's exact chapter reference in both language sections.
+            # Never replace it with the online edition's alternate chapter label or expose source URLs.
             chapter_reference = str(lesson.get("user_chapter_reference", "")).strip()
-            if chapter_reference and chapter_reference not in description:
-                description += (
-                    f"\n\nग्रंथ-संदर्भ: {chapter_reference}"
-                    f"\nScriptural reference: {chapter_reference}"
-                )
+            if chapter_reference:
+                hindi_marker = re.search(r"(?im)^हिंदी विवरण\s*:", description)
+                english_marker = re.search(r"(?im)^English Description\s*:", description)
+                if hindi_marker and english_marker:
+                    hindi_part = description[:english_marker.start()].rstrip()
+                    english_part = description[english_marker.start():].lstrip()
+                    if chapter_reference not in hindi_part:
+                        hindi_part += f"\n\nग्रंथ-संदर्भ: {chapter_reference}"
+                    if chapter_reference not in english_part:
+                        english_part += f"\n\nScriptural reference: {chapter_reference}"
+                    description = hindi_part + "\n\n" + english_part
+                elif chapter_reference not in description:
+                    description += (
+                        f"\n\nग्रंथ-संदर्भ: {chapter_reference}"
+                        f"\nScriptural reference: {chapter_reference}"
+                    )
         if not re.search(r"(?im)^हिंदी विवरण\s*:", description):
             raise ValueError("Description में पूरा 'हिंदी विवरण:' भाग नहीं मिला")
         if not re.search(r"(?im)^English Description\s*:", description):
