@@ -417,6 +417,7 @@ def find_master_thumbnail(config):
 
 def make_shiv_background(lesson):
     """Generate thumbnail artwork with sequential AI fallback: Cloudflare, GPT, Gemini."""
+    gita_topic_limit = max(1, 57 - len(verse_range + " | ")) if verse_range else 57
     prompt = f'''
 Create a high-quality devotional Indian mythological painting for a YouTube thumbnail background in widescreen 16:9 format.
 Depict this specific episode from the Shiva Purana: {lesson.get('title', 'Shiv Puran episode')}
@@ -1473,7 +1474,7 @@ TITLE के लिए सर्वोच्च निर्देश:
 - भगवद्गीता में श्लोक-संख्या का नियम अनिवार्य है: यदि आरंभ और अंतिम संख्या समान हों (जैसे 15–15), तो केवल "श्लोक 15" लिखें; यदि अलग हों (जैसे 15–16), तो "श्लोक 15–16" लिखें।
 - अंतिम Title का प्रारूप ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। "BhagavadGita", "BhagvadGita" या "भगवद्गीता" को मुख्य विषय में दोबारा न लिखें; ब्रांड केवल स्थायी prefix में एक बार आए। श्लोक-संदर्भ भी मुख्य विषय में दोहराया न जाए।
 - मुख्य विषय श्लोक के वास्तविक विचार पर आधारित, पूरा, स्वाभाविक और व्याकरण की दृष्टि से पूर्ण वाक्यांश हो। "पूर्व मुमुक्ष पुरुषों के" जैसे अधूरे पदबंध, अंत में "के/की/का/से/में/पर/लिए" जैसे लटके हुए शब्द, या बीच में कटे हुए वाक्य बिल्कुल स्वीकार्य नहीं हैं।
-- कुल सीमा 100 characters है; prefix और suffix के बाद Main Subject अधिकतम 57 characters (spaces सहित) हो। सीमा से बड़ा विषय काटकर अधूरा न करें; नया छोटा लेकिन पूर्ण शीर्षक बनाएँ।
+- कुल सीमा 100 characters है; prefix और suffix के बाद पूरा Gita title 100 characters के भीतर होना चाहिए। श्लोक-संदर्भ जोड़ने के बाद मुख्य विषय की उपलब्ध सीमा अपने आप निकाली जाएगी; AI केवल विषय लिखे, श्लोक-संदर्भ न दोहराए। विषय का अधिकतम आकार {gita_topic_limit} characters (spaces सहित) है। सीमा से बड़ा विषय काटकर अधूरा न करें; नया छोटा लेकिन पूर्ण शीर्षक बनाएँ।
 DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
 THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटे और जिज्ञासा जगाने वाले ठीक तीन Tiny Subject विकल्प बनाएँ। प्रत्येक अधिकतम 30 characters (spaces और punctuation सहित) हो। तीनों अलग wording/angle के हों, पर तथ्य एक ही रहें। इनमें से सबसे अच्छा विकल्प recommended_tiny_title_index (0,1,2) से चुनें और recommended_tiny_title_reason में छोटा कारण दें।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
@@ -1698,9 +1699,16 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                         f"\nअध्याय का संबद्ध अंग्रेज़ी अनुवाद (संदर्भ): "
                         f"{source_provenance['translation_url']}"
                     )
-        minimum_words = (140 if int(lesson.get("verse_start", 0)) == int(lesson.get("verse_end", 0)) else 180) if verse_range else 180
-        if len(description.split()) < minimum_words:
-            raise ValueError(f"विषय-विशिष्ट विवरण बहुत छोटा है; कम-से-कम {minimum_words} शब्द आवश्यक")
+        word_count = len(description.split())
+        if programme == "bhagavadgita":
+            minimum_words, maximum_words = 300, 500
+        else:
+            minimum_words, maximum_words = 250, 450
+        if word_count < minimum_words or word_count > maximum_words:
+            raise ValueError(
+                f"विवरण {word_count} शब्द का है; "
+                f"{programme_name} के लिए {minimum_words} से {maximum_words} शब्द आवश्यक हैं"
+            )
         if len(description) < 500:
             raise ValueError(f"Description बहुत छोटा है ({len(description)} characters); दोबारा प्रयास आवश्यक")
         raw_tags = data.get("tags", [])
