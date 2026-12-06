@@ -36,7 +36,15 @@ def main() -> None:
     live_title = os.getenv("STUDIO_LIVE_TITLE", "").strip()
     if len(live_title) > 100:
         raise ValueError("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।")
-    tiny_title = required("STUDIO_TINY_TITLE")
+    tiny_title = os.getenv("STUDIO_TINY_TITLE", "").strip()
+    metadata_path = os.getenv("STUDIO_METADATA_PATH", "").strip()
+    metadata = {}
+    if metadata_path:
+        metadata_file = REPO_ROOT / metadata_path
+        if metadata_file.is_file():
+            metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+    if programme == "bhagavad_gita" or metadata:
+        tiny_title = str(metadata.get("thumbnail_hook", "")).strip()
     subject = required("STUDIO_SUBJECT")
     topic = required("STUDIO_TOPIC")
     date_text = required("STUDIO_DATE")
@@ -71,10 +79,18 @@ def main() -> None:
         "request_id": request_id,
         "programme": programme,
         "live_title": live_title,
+        "generated_title": str(metadata.get("title", live_title)),
+        "title_options": metadata.get("title_options", []),
+        "recommended_title_index": metadata.get("recommended_title_index", 0),
+        "recommended_title_reason": metadata.get("recommended_title_reason", ""),
         "tiny_title": tiny_title,
         "subject": subject,
         "request": {
             "live_title": live_title,
+            "generated_title": str(metadata.get("title", live_title)),
+            "title_options": metadata.get("title_options", []),
+            "recommended_title_index": metadata.get("recommended_title_index", 0),
+            "recommended_title_reason": metadata.get("recommended_title_reason", ""),
             "topic": topic,
             "source_text": topic,
             "date": date_text,
