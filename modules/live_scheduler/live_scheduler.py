@@ -1566,7 +1566,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         raw_tiny_options = data.get("tiny_title_options")
         if not isinstance(raw_tiny_options, list) or len(raw_tiny_options) != 3:
             raise ValueError("AI को ठीक तीन Tiny Subject विकल्प देने होंगे")
-        tiny_options = [re.sub(r"\\s+", " ", str(x)).strip() for x in raw_tiny_options]
+        tiny_options = [re.sub(r"\s+", " ", str(x)).strip() for x in raw_tiny_options]
         if any(not x or len(x) > 30 for x in tiny_options) or len(set(tiny_options)) != 3:
             raise ValueError("तीनों Tiny Subject अलग, non-empty और 30 characters के भीतर होने चाहिए")
         try:
