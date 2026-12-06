@@ -181,8 +181,12 @@ def main() -> None:
     )
     if not generated_title or not description or not tags:
         raise RuntimeError("SEO generation returned incomplete metadata.")
-    # Both programmes use Cloudflare-first AI-generated titles from the supplied lesson.
-    title = generated_title
+    # User may select one of the three title candidates shown during preview.
+    selected_title = os.getenv("STUDIO_SELECTED_TITLE", "").strip()
+    saved_options = manifest.get("title_options") or request.get("title_options") or []
+    if len(saved_options) != 3 or selected_title not in saved_options:
+        raise RuntimeError("Dashboard का चुना हुआ Title इस Preview के तीन विकल्पों में नहीं है; नया Preview बनाएं।")
+    title = selected_title
     if programme == "bhagavadgita":
         prefix = "BhagvadGita | "
         suffix = " | Mahant Rajesh Kumar Tiwari"
@@ -191,6 +195,8 @@ def main() -> None:
         main_subject = title[len(prefix):-len(suffix)]
         if len(main_subject) > 57:
             raise RuntimeError("भगवद्गीता Main Subject 57 characters से अधिक है।")
+    if len(title) > 100:
+        raise RuntimeError("चुना हुआ SEO Title 100 characters से अधिक है।")
     if not title or len(title) > 100:
         raise RuntimeError("Final YouTube title is empty or exceeds 100 characters.")
 
