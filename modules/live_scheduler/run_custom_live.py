@@ -33,7 +33,7 @@ def optional(name: str) -> str:
 
 
 def read_source_text(supplied: str, lesson: dict) -> str:
-    """Use only the complete lesson text saved from the user's dashboard; never fetch scripture."""
+    """Read the saved lesson text or concise episode reference; caller resolves references when needed."""
     if not supplied:
         raise ValueError("इस Request ID के साथ पूरा Lesson सुरक्षित नहीं मिला। नया Thumbnail Preview बनाएं।")
     if len(supplied) > 20000:
