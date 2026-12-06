@@ -239,7 +239,8 @@ def _resolve_chapter_url(index_html: str, section_kind: str, chapter_number: int
         # Chapter links live after the section link and before the next Book/Section link.
         if re.match(r"^(?:book|section)\s+\d", _normalise(label)):
             break
-        match = re.fullmatch(r"chapter\s+(\d+)", _normalise(label))
+        # Wisdomlib links may include a title, e.g. "Chapter 38 - Kali fights".
+        match = re.match(r"^chapter\s+(\d+)\b", _normalise(label))
         if match and int(match.group(1)) == chapter_number:
             return urljoin(INDEX_URL, item["href"]), selected_section
 
