@@ -24,7 +24,7 @@ Enter it into the dashboard connection field. Never put it into this repository,
 
 ## Dashboard flow
 
-- Fill the Live topic, thumbnail hook, subject, programme and schedule.
+- Fill the Live topic, thumbnail subject, programme and schedule. For Bhagavad Gita, either paste the complete lesson or enter a reference such as “अध्याय 4 श्लोक 15”; the workflow fetches the selected Sanskrit verses and Hindi reference meanings from the verified online verse source. Shiv Puran still requires the complete lesson text.
 - Generate the Thumbnail Preview.
 - Inspect the actual 1280×720 image.
 - Check the approval box and dispatch the Live workflow only when satisfied.
