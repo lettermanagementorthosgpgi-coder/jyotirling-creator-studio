@@ -21,6 +21,12 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
             "yuddha",
         )
 
+    def test_numeric_hindi_rudra_khanda_five_is_preserved_as_yuddha(self):
+        self.assertEqual(
+            _section_kind("रुद्र संहिता खंड 5 अध्याय 36"),
+            "yuddha",
+        )
+
 
     def test_indexed_shiva_purana_samhitas_are_recognized(self):
         cases = {
