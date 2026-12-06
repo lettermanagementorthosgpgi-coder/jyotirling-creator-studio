@@ -1,0 +1,84 @@
+name: Creator Studio — Render Selected Tiny Title Thumbnail
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Existing metadata request ID"
+        required: true
+        type: string
+      selected_title:
+        description: "SEO Title selected by the user"
+        required: true
+        type: string
+      tiny_title:
+        description: "Tiny Title selected or entered by the user"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-thumbnail-render-${{ inputs.request_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-selected:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Creator Studio only
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-dejavu-core fontconfig libraqm0 libharfbuzz0b libfribidi0
+          fc-cache -f
+          python -m pip install --upgrade pip
+          pip install Pillow
+          python -c "from PIL import features; assert features.check('raqm'), 'Pillow RAQM support is required'"
+      - name: Render selected Tiny Title
+        env:
+          STUDIO_REQUEST_ID: ${{ inputs.request_id }}
+          STUDIO_PROGRAMME: ${{ fromJSON('["bhagavad_gita","shiv_puran"]')[0] }}
+          STUDIO_LIVE_TITLE: ""
+          STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
+          STUDIO_SELECTED_TITLE: ${{ inputs.selected_title }}
+          STUDIO_SUBJECT: ${{ vars.STUDIO_SUBJECT }}
+          STUDIO_TOPIC: ${{ vars.STUDIO_TOPIC }}
+          STUDIO_DATE: ${{ vars.STUDIO_DATE }}
+          STUDIO_TIME: ${{ vars.STUDIO_TIME }}
+          STUDIO_PRIVACY: ${{ vars.STUDIO_PRIVACY }}
+          STUDIO_PLAYLIST_ID: ${{ vars.STUDIO_PLAYLIST_ID }}
+          STUDIO_METADATA_PATH: studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
+        run: |
+          python - <<'PY'
+          import json, os
+          p=os.environ["STUDIO_METADATA_PATH"]
+          m=json.loads(open(p,encoding="utf-8").read())
+          # Renderer requires the original request fields, restored from the first preview manifest.
+          old=json.loads(open(p.replace(".metadata.json",".json"),encoding="utf-8").read())
+          req=old["request"]
+          for key, env in [("subject","STUDIO_SUBJECT"),("topic","STUDIO_TOPIC"),("date","STUDIO_DATE"),("time","STUDIO_TIME"),("privacy","STUDIO_PRIVACY"),("playlist_id","STUDIO_PLAYLIST_ID")]:
+              os.environ[env]=str(req.get(key,""))
+          os.environ["STUDIO_PROGRAMME"]="bhagavad_gita" if old["programme"]=="bhagavad_gita" else "shiv_puran"
+          os.environ["STUDIO_GITA_CHAPTER"]=str(req.get("chapter",""))
+          os.environ["STUDIO_GITA_VERSE_START"]=str(req.get("verse_start",""))
+          os.environ["STUDIO_GITA_VERSE_END"]=str(req.get("verse_end",""))
+          PY
+          python modules/thumbnail_manager/render_manual_thumbnail.py
+      - name: Commit selected thumbnail and manifest
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "studio/generated-thumbnails/${REQUEST_ID}.png" "studio/generated-thumbnails/${REQUEST_ID}.json"
+          git commit -m "Apply user-selected Tiny Title to thumbnail"
+          git push origin HEAD:main
