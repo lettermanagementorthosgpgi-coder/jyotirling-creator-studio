@@ -15,7 +15,7 @@ on:
           - bhagavad_gita
           - shiv_puran
       live_title:
-        description: "Manual YouTube title for Bhagavad Gita; Shiv Puran title is generated from the pasted lesson"
+        description: "Manual YouTube title for Bhagavad Gita; Shiv Puran title is generated from the pasted lesson or verified episode reference"
         required: false
         type: string
       tiny_title:
