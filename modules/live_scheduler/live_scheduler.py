@@ -1537,10 +1537,9 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                     "SEO Title अधूरा है; अंत में '" + final_word +
                     "' जैसा लटका हुआ शब्द है। AI से पूरा और स्वाभाविक शीर्षक दोबारा बनवाएँ।"
                 )
-            topic = candidate[len(verse_range) + 3:].strip() if verse_range else candidate
-            if len(topic) > 57:
+            if len(candidate) > 57:
                 raise ValueError(
-                    "SEO Title का मुख्य विषय 57 characters से बड़ा है; काटने के बजाय छोटा, पूरा शीर्षक दोबारा बनाएँ।"
+                    "SEO Title का मुख्य विषय (श्लोक संदर्भ सहित) 57 characters से बड़ा है; काटने के बजाय छोटा, पूरा शीर्षक दोबारा बनाएँ।"
                 )
             result = "BhagvadGita | " + candidate + " " + suffix
             if len(result) > 100:
