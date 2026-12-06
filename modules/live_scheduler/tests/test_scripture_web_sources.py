@@ -114,6 +114,8 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         self.assertTrue(result["source_url"].endswith("/chapter17"))
         self.assertTrue(result["translation_url"].endswith("/english17"))
         self.assertIn("chapter narrates", result["source_text"].lower())
+        self.assertIn("Verified Sanskrit text:", result["source_text"])
+        self.assertIn("sanatkumara uvaca", result["source_text"].lower())
 
     def test_missing_chapter_number_fails(self):
         with self.assertRaises(ValueError):
