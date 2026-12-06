@@ -417,7 +417,6 @@ def find_master_thumbnail(config):
 
 def make_shiv_background(lesson):
     """Generate thumbnail artwork with sequential AI fallback: Cloudflare, GPT, Gemini."""
-    gita_topic_limit = max(1, 57 - len(verse_range + " | ")) if verse_range else 57
     prompt = f'''
 Create a high-quality devotional Indian mythological painting for a YouTube thumbnail background in widescreen 16:9 format.
 Depict this specific episode from the Shiva Purana: {lesson.get('title', 'Shiv Puran episode')}
@@ -1429,6 +1428,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
         f"आज केवल {verse_range} पर प्रवचन है। Title, description, tags और hashtags में यही श्लोक-सीमा स्पष्ट रखें; पूरे अध्याय का प्रवचन होने का दावा न करें।"
         if verse_range else ""
     )
+    gita_topic_limit = max(1, 57 - len(verse_range + " | ")) if verse_range else 57
     prompt = f'''
 आप एक वरिष्ठ हिंदी धार्मिक शोधकर्ता, YouTube SEO विशेषज्ञ और devotional content writer हैं।
 कार्यक्रम: {programme_name}
