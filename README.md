@@ -27,7 +27,7 @@ A new, private, independent control centre for Jyotirling Shivmath's YouTube Liv
 1. The dashboard is the only new control point; processing modules run from this repository.
 2. The daily Live form accepts programme, topic/chapter details, Tiny Title, date, and local time (Asia/Kolkata). It does not require the old sequential lesson selector.
 3. The existing AI Manager thumbnail composer and its approved master designs are reused; the Live workflow consumes the resulting approved image.
-4. Paste the complete lesson (up to 20,000 characters) and supply your own hook. AI uses only that text to create the SEO title, description, hashtags and tags. No scripture PDF sync or separate scripture lookup is used.
+4. Paste the complete lesson (up to 20,000 characters), or provide a concise scripture reference. For Bhagavad Gita, chapter and verse numbers retrieve the exact verses; for Shiva Purana, a concise episode reference is checked against the user-entered samhita/khanda/chapter. The user's chapter reference is preserved exactly. A pasted full lesson remains the primary source. No scripture PDF sync is used.
 5. Each Short requires individual human approval before publication.
 6. Facebook Reels are processed only when an item is explicitly approved.
 7. Every workflow is idempotent where possible and records status/error details.
