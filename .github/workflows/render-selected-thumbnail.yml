@@ -90,7 +90,7 @@ jobs:
                   delimiter = f"STUDIO_ENV_{key}"
                   while delimiter in value:
                       delimiter += "_X"
-                  stream.write(f"{key}<<{delimiter}\\n{value}\\n{delimiter}\\n")
+                  stream.write(f"{key}<<{delimiter}\n{value}\n{delimiter}\n")
 
           print(f"Restored request: {values['STUDIO_PROGRAMME']} | {values['STUDIO_SUBJECT']}")
           print(f"Date/time: {values['STUDIO_DATE']} {values['STUDIO_TIME']}")
