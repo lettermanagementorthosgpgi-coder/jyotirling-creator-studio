@@ -1404,7 +1404,7 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     if len(user_source_text) > source_limit:
         raise ValueError(f"स्रोत-पाठ {source_limit:,} अक्षरों से अधिक है।")
     verse_source = []
-    if verse_range and not user_source_text:
+    if verse_range:
         verse_source = fetch_gita_verse_source(
             lesson.get("chapter"),
             lesson.get("verse_start"),
