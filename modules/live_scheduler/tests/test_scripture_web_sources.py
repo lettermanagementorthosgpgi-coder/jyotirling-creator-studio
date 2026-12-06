@@ -6,6 +6,7 @@ from scripture_web_sources import (
     _section_kind,
     fetch_shiv_puran_online,
 )
+import live_scheduler as live
 
 
 class ShivaPuranaOnlineSourceTests(unittest.TestCase):
@@ -116,6 +117,30 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         self.assertIn("chapter narrates", result["source_text"].lower())
         self.assertIn("Verified Sanskrit text:", result["source_text"])
         self.assertIn("sanatkumara uvaca", result["source_text"].lower())
+
+    @patch("live_scheduler.fetch_shiv_puran_online")
+    def test_episode_reference_uses_exact_user_chapter_reference(self, fetch_online):
+        prasang = "भगवान शिव द्वारा शंखचूर्ण का वध"
+        chapter_reference = "रुद्र संहिता, खंड 5, अध्याय 36"
+        fetch_online.return_value = {
+            "status": "matched",
+            "source_text": "Verified Sanskrit text and linked chapter translation.",
+            "source_title": "Chapter 36",
+        }
+
+        result = live.fetch_shiv_puran_reference(prasang, chapter_reference)
+
+        fetch_online.assert_called_once_with(
+            chapter=None,
+            khanda_name=chapter_reference,
+            title=chapter_reference,
+        )
+        self.assertEqual(result["user_prasang"], prasang)
+        self.assertEqual(result["user_chapter_reference"], chapter_reference)
+
+    def test_short_episode_reference_and_full_pasted_text_are_classified(self):
+        self.assertTrue(live.is_shiv_puran_reference("भगवान शिव द्वारा शंखचूर्ण का वध"))
+        self.assertFalse(live.is_shiv_puran_reference("शिव पुराण का विस्तृत प्रवचन " * 50))
 
     def test_missing_chapter_number_fails(self):
         with self.assertRaises(ValueError):
