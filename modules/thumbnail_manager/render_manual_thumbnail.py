@@ -30,10 +30,19 @@ def main() -> None:
         raise ValueError("STUDIO_REQUEST_ID may contain only letters, digits, '_' and '-' (3-64 chars).")
 
     programme = required("STUDIO_PROGRAMME")
+    if not programme:
+        programme = saved_programme
     if programme not in ("bhagavad_gita", "shiv_puran"):
         raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
 
-    live_title = os.getenv("STUDIO_LIVE_TITLE", "").strip()
+    saved_manifest_path = REPO_ROOT / "studio" / "generated-thumbnails" / f"{request_id}.json"
+    saved_request = {}
+    saved_programme = ""
+    if saved_manifest_path.is_file():
+        saved_manifest = json.loads(saved_manifest_path.read_text(encoding="utf-8"))
+        saved_request = saved_manifest.get("request", {})
+        saved_programme = str(saved_manifest.get("programme", ""))
+    live_title = os.getenv("STUDIO_LIVE_TITLE", "").strip() or str(saved_request.get("live_title", "")).strip()
     if len(live_title) > 100:
         raise ValueError("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।")
     tiny_title = os.getenv("STUDIO_TINY_TITLE", "").strip()
@@ -45,12 +54,14 @@ def main() -> None:
             metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
     if not tiny_title:
         tiny_title = str(metadata.get("thumbnail_hook", "")).strip()
-    subject = required("STUDIO_SUBJECT")
-    topic = required("STUDIO_TOPIC")
-    date_text = required("STUDIO_DATE")
-    time_text = required("STUDIO_TIME")
-    privacy = os.getenv("STUDIO_PRIVACY", "public").strip() or "public"
-    playlist_id = os.getenv("STUDIO_PLAYLIST_ID", "").strip()
+    subject = os.getenv("STUDIO_SUBJECT", "").strip() or str(saved_request.get("subject", "")).strip()
+    topic = os.getenv("STUDIO_TOPIC", "").strip() or str(saved_request.get("topic", "")).strip()
+    date_text = os.getenv("STUDIO_DATE", "").strip() or str(saved_request.get("date", "")).strip()
+    time_text = os.getenv("STUDIO_TIME", "").strip() or str(saved_request.get("time", "")).strip()
+    privacy = os.getenv("STUDIO_PRIVACY", "").strip() or str(saved_request.get("privacy", "public")).strip()
+    playlist_id = os.getenv("STUDIO_PLAYLIST_ID", "").strip() or str(saved_request.get("playlist_id", "")).strip()
+    if not all((subject, topic, date_text, time_text)):
+        raise ValueError("Original preview request details are missing; cannot render selected Tiny Title.")
     if len(tiny_title) > 30 or len(subject) > 180:
         raise ValueError("Thumbnail Tiny Subject must be at most 30 characters; Subject at most 180.")
     if len(topic) > 20000:
@@ -102,9 +113,9 @@ def main() -> None:
             "privacy": privacy,
             "playlist_id": playlist_id,
             "chapter_details": subject,
-            "chapter": os.getenv("STUDIO_GITA_CHAPTER", "").strip(),
-            "verse_start": os.getenv("STUDIO_GITA_VERSE_START", "").strip(),
-            "verse_end": os.getenv("STUDIO_GITA_VERSE_END", "").strip(),
+            "chapter": os.getenv("STUDIO_GITA_CHAPTER", "").strip() or str(saved_request.get("chapter", "")).strip(),
+            "verse_start": os.getenv("STUDIO_GITA_VERSE_START", "").strip() or str(saved_request.get("verse_start", "")).strip(),
+            "verse_end": os.getenv("STUDIO_GITA_VERSE_END", "").strip() or str(saved_request.get("verse_end", "")).strip(),
         },
         "image_path": image_path.relative_to(REPO_ROOT).as_posix(),
         "created_at": datetime.now().astimezone().isoformat(),
