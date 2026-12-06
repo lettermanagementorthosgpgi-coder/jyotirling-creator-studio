@@ -29,12 +29,6 @@ def main() -> None:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{2,63}", request_id):
         raise ValueError("STUDIO_REQUEST_ID may contain only letters, digits, '_' and '-' (3-64 chars).")
 
-    programme = required("STUDIO_PROGRAMME")
-    if not programme:
-        programme = saved_programme
-    if programme not in ("bhagavad_gita", "shiv_puran"):
-        raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
-
     saved_manifest_path = REPO_ROOT / "studio" / "generated-thumbnails" / f"{request_id}.json"
     saved_request = {}
     saved_programme = ""
@@ -42,6 +36,9 @@ def main() -> None:
         saved_manifest = json.loads(saved_manifest_path.read_text(encoding="utf-8"))
         saved_request = saved_manifest.get("request", {})
         saved_programme = str(saved_manifest.get("programme", ""))
+    programme = os.getenv("STUDIO_PROGRAMME", "").strip() or saved_programme
+    if programme not in ("bhagavad_gita", "shiv_puran"):
+        raise ValueError("STUDIO_PROGRAMME must be bhagavad_gita or shiv_puran.")
     live_title = os.getenv("STUDIO_LIVE_TITLE", "").strip() or str(saved_request.get("live_title", "")).strip()
     if len(live_title) > 100:
         raise ValueError("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।")
