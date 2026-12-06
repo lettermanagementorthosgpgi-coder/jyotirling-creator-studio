@@ -151,7 +151,8 @@ def _section_kind(value: str) -> str | None:
     # Accept the user's natural reference form, e.g. "रुद्र संहिता खंड 5 अध्याय 36".
     # The standard five-part Rudra Samhita maps its fifth khanda to Yuddha Khanda.
     numbered_khanda = re.search(
-        r"(?:रुद्र\s*संहिता|\brudrasamhita\b).{0,35}?(?:खंड|खण्ड|khand|khanda)?\s*([1-5])\b",
+        r"(?:रुद्र\s*संहिता|\brudra\s*(?:samhita|sanhita)\b|\brudrasamhita\b)"
+        r".{0,35}?(?:खंड|खण्ड|khand|khanda)?\s*([1-5])\b",
         text,
     )
     if numbered_khanda:
