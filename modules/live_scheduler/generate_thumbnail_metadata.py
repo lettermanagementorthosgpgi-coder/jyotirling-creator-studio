@@ -31,10 +31,9 @@ def main():
             "chapter": chapter, "verse_start": start, "verse_end": end,
             "verse_range": f"श्लोक {start}–{end}",
         })
-        if not subject:
-            subject = f"अध्याय {chapter} | श्लोक {start}" if start == end else f"अध्याय {chapter} | श्लोक {start}–{end}"
-            lesson["title"] = subject
-            lesson["prasang_details"] = subject
+        subject = f"अध्याय {chapter} | श्लोक {start}" if start == end else f"अध्याय {chapter} | श्लोक {start}–{end}"
+        lesson["title"] = subject
+        lesson["prasang_details"] = subject
     elif not source_text:
         raise ValueError("शिव पुराण के लिए पूरा पाठ paste करना आवश्यक है।")
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
