@@ -1,0 +1,79 @@
+{
+  "request_id": "req-20261206-093114-z8ec6",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 15–15 | BhagavadGita | पूर्व मुमुक्ष पुरुषों के | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 15–15 | BhagavadGita | पूर्व मुमुक्ष पुरुषों के | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 15–15 | BhagavadGita | श्लोक 4.15: क्यों करें वही | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 15–15 | BhagavadGita | कर्मयोग का प्राचीन मार्ग | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला विकल्प श्लोक के मुख्य विचार – पूर्वजों के कर्मों का अनुकरण – को स्पष्ट व संक्षिप्त रूप में प्रस्तुत करता है, जिससे दर्शक तुरंत समझ पाएँगे कि यह श्लोक किस बारे में है।",
+  "tiny_title": "कर्मों का पुरातन मार्ग",
+  "tiny_title_options": [
+    "कर्मों का पुरातन मार्ग",
+    "पूर्वजों की सीख",
+    "श्लोक 4.15 का रहस्य"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सीधे श्लोक के मुख्य संदेश को दर्शाता है और जिज्ञासा उत्पन्न करता है – क्या हमें अपने पूर्वजों के कर्मों को दोहराना चाहिए?",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 15",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 15–15 | BhagavadGita | पूर्व मुमुक्ष पुरुषों के | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 15–15 | BhagavadGita | पूर्व मुमुक्ष पुरुषों के | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 15–15 | BhagavadGita | श्लोक 4.15: क्यों करें वही | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 15–15 | BhagavadGita | कर्मयोग का प्राचीन मार्ग | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला विकल्प श्लोक के मुख्य विचार – पूर्वजों के कर्मों का अनुकरण – को स्पष्ट व संक्षिप्त रूप में प्रस्तुत करता है, जिससे दर्शक तुरंत समझ पाएँगे कि यह श्लोक किस बारे में है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-06",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 15",
+    "chapter": "4",
+    "verse_start": "15",
+    "verse_end": "15"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261206-093114-z8ec6.png",
+  "created_at": "2026-12-06T04:02:15.485464+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261206-093114-z8ec6.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "कर्मों का पुरातन मार्ग",
+    "chapter_text": "अध्याय 4 | श्लोक 15",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
