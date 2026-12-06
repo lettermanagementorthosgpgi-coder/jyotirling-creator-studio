@@ -1454,9 +1454,9 @@ TITLE के लिए सर्वोच्च निर्देश:
 - विषय का सबसे महत्वपूर्ण पात्र/घटना/टकराव/कारण पहचानें। सामान्य "आज का प्रवचन" या केवल अध्याय का नाम न लिखें।
 - Title को मोबाइल पर तुरंत समझ आने योग्य, स्वाभाविक और सरल हिंदी में रखें। अनावश्यक अंग्रेज़ी/कीवर्ड भराव, दोहराव और ALL CAPS न करें।
 - पहले 2–3 संभावित कोण मन में तौलें, फिर केवल सबसे मजबूत एक Title लौटाएँ। वैकल्पिक Title JSON में न जोड़ें।
-- भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें; विषय-विशिष्ट जिज्ञासा बनाएँ। सभी कार्यक्रमों में अंत में ठीक "| Mahant Rajesh Kumar Tiwari" लगाएँ।
+- भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें। अंतिम Title ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। कुल सीमा 100 characters है; prefix 14 और suffix 29 characters हैं, इसलिए Main Subject अधिकतम 57 characters (spaces सहित) हो।
 DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
-THUMBNAIL_HOOK: उपयोगकर्ता ने जो Hook दिया है, उसी को प्राथमिकता दें; शब्द बदलकर अर्थ न बदलें। यदि Hook खाली हो तभी पाठ से 3-8 शब्द का सटीक Hook बनाएँ।
+THUMBNAIL_HOOK: भगवद्गीता में पाठ/श्लोक-खंड से अलग, छोटा और जिज्ञासा जगाने वाला Tiny Subject स्वयं बनाएँ। अधिकतम 30 characters (spaces और punctuation सहित)। Hook सत्य और दिए गए पाठ पर आधारित हो।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
 TAGS: 18-25 वास्तविक विषय-विशिष्ट खोज वाक्यांश, Hindi और English; # न लगाएँ।
 HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
@@ -1503,19 +1503,19 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 title = shortened or title[:topic_limit].rstrip(" -|:।")
             title = "शिव पुराण | " + title
         else:
-            # Gita SEO title must always name the exact verse range first.
+            # Fixed Bhagavad Gita title format; 14-char prefix + 29-char suffix leaves 57.
+            title = re.sub(r"^BhagvadGita\\s*\\|\\s*", "", title, flags=re.I).strip()
+            title = re.sub(r"^भगवद्गीता\\s*", "", title).strip()
             if verse_range and verse_range.casefold() not in title.casefold():
-                title = f"भगवद्गीता {verse_range} | {title}"
-            max_prefix = 100 - len(suffix) - 1
-            if len(title) > max_prefix:
-                words = title.split()
-                kept = []
-                for word in words:
-                    candidate = " ".join(kept + [word])
-                    if len(candidate) > max_prefix:
-                        break
-                    kept.append(word)
-                title = " ".join(kept).rstrip(" -|:।")
+                title = f"{verse_range} | {title}"
+            title = title.strip(" |—–-:।")
+            topic_limit = 100 - len("BhagvadGita | ") - len(" " + suffix)
+            if not title:
+                raise ValueError("भगवद्गीता के लिए विषय-आधारित SEO Title नहीं मिला")
+            if len(title) > topic_limit:
+                shortened = title[:topic_limit + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
+                title = shortened or title[:topic_limit].rstrip(" -|:।")
+            title = "BhagvadGita | " + title
         if not title:
             raise ValueError("SEO title suffix से पहले खाली हो गया")
         title = title + " " + suffix
@@ -1523,7 +1523,7 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             raise ValueError("Title suffix/length validation failed")
         description = str(data.get("description", "")).strip()
         lesson["thumbnail_hook"] = str(data.get("thumbnail_hook", "")).strip()
-        if not lesson["thumbnail_hook"] or len(lesson["thumbnail_hook"]) > 70:
+        if not lesson["thumbnail_hook"] or len(lesson["thumbnail_hook"]) > 30:
             raise ValueError("विषय-विशिष्ट thumbnail_hook नहीं मिला या बहुत लंबा है")
 
         if programme == "bhagavadgita" and verse_range:
