@@ -988,6 +988,15 @@ def get_slot(config, programme):
 BHAGAVADGITA_CHAPTER_COUNT = 18
 
 
+def format_gita_verse_range(start, end):
+    """Render a single verse once, or preserve a genuine multi-verse range."""
+    start_number = int(start)
+    end_number = int(end)
+    if start_number == end_number:
+        return f"श्लोक {start_number}"
+    return f"श्लोक {start_number}–{end_number}"
+
+
 def apply_gita_verse_range(slot_key, index, lesson, progress):
     """Attach the manually selected verse range only to its matching chapter."""
     if slot_key != "bhagavadgita":
@@ -999,7 +1008,7 @@ def apply_gita_verse_range(slot_key, index, lesson, progress):
     end = int(selected["end"])
     lesson["verse_start"] = start
     lesson["verse_end"] = end
-    lesson["verse_range"] = f"श्लोक {start}–{end}"
+    lesson["verse_range"] = format_gita_verse_range(start, end)
     return lesson
 
 
@@ -1361,6 +1370,9 @@ def generate_youtube_metadata(programme, lesson, research_context=None):
     programme_name = "शिव पुराण" if programme == "shivpuran" else "श्रीमद्भगवद्गीता"
     suffix = "| Mahant Rajesh Kumar Tiwari"
     verse_range = str(lesson.get("verse_range", "")).strip() if programme == "bhagavadgita" else ""
+    if programme == "bhagavadgita" and lesson.get("verse_start") is not None and lesson.get("verse_end") is not None:
+        verse_range = format_gita_verse_range(lesson.get("verse_start"), lesson.get("verse_end"))
+        lesson["verse_range"] = verse_range
     user_source_text = str(lesson.get("user_source_text", "")).strip()
     source_limit = int(lesson.get("user_source_text_limit", 20000))
     if len(user_source_text) > source_limit:
@@ -1458,7 +1470,10 @@ TITLE के लिए सर्वोच्च निर्देश:
 - विषय का सबसे महत्वपूर्ण पात्र/घटना/टकराव/कारण पहचानें। सामान्य "आज का प्रवचन" या केवल अध्याय का नाम न लिखें।
 - Title को मोबाइल पर तुरंत समझ आने योग्य, स्वाभाविक और सरल हिंदी में रखें। अनावश्यक अंग्रेज़ी/कीवर्ड भराव, दोहराव और ALL CAPS न करें।
 - तीन अलग, स्पष्ट और प्रभावी SEO Title विकल्प लौटाएँ। तीनों में अलग angle/wording हो, पर तथ्य और विषय एक ही रहें। AI इनमें से सबसे अच्छा विकल्प चुने और उसका छोटा कारण भी दे।
-- भगवद्गीता में आज की सही श्लोक-सीमा और उसका मुख्य विचार स्पष्ट रखें। अंतिम Title ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। कुल सीमा 100 characters है; prefix 14 और suffix 29 characters हैं, इसलिए Main Subject अधिकतम 57 characters (spaces सहित) हो।
+- भगवद्गीता में श्लोक-संख्या का नियम अनिवार्य है: यदि आरंभ और अंतिम संख्या समान हों (जैसे 15–15), तो केवल "श्लोक 15" लिखें; यदि अलग हों (जैसे 15–16), तो "श्लोक 15–16" लिखें।
+- अंतिम Title का प्रारूप ठीक "BhagvadGita | [मुख्य विषय] | Mahant Rajesh Kumar Tiwari" हो। "BhagavadGita", "BhagvadGita" या "भगवद्गीता" को मुख्य विषय में दोबारा न लिखें; ब्रांड केवल स्थायी prefix में एक बार आए। श्लोक-संदर्भ भी मुख्य विषय में दोहराया न जाए।
+- मुख्य विषय श्लोक के वास्तविक विचार पर आधारित, पूरा, स्वाभाविक और व्याकरण की दृष्टि से पूर्ण वाक्यांश हो। "पूर्व मुमुक्ष पुरुषों के" जैसे अधूरे पदबंध, अंत में "के/की/का/से/में/पर/लिए" जैसे लटके हुए शब्द, या बीच में कटे हुए वाक्य बिल्कुल स्वीकार्य नहीं हैं।
+- कुल सीमा 100 characters है; prefix और suffix के बाद Main Subject अधिकतम 57 characters (spaces सहित) हो। सीमा से बड़ा विषय काटकर अधूरा न करें; नया छोटा लेकिन पूर्ण शीर्षक बनाएँ।
 DESCRIPTION की शुरुआत की पहली 2 पंक्तियों में आज के प्रसंग का सबसे महत्वपूर्ण प्रश्न/लाभ और उसका सटीक संदर्भ दें; सामान्य परिचय से शुरुआत न करें। पहले 150 characters को खास तौर पर उपयोगी और आकर्षक रखें। इसके बाद पाठ का क्रमवार, स्पष्ट सार दें। दर्शक को क्या समझ आएगा, यह बताएं; लेकिन पाठ से बाहर कोई वादा न करें।
 THUMBNAIL_HOOK: दोनों कार्यक्रमों के लिए आज के पाठ/श्लोक-खंड से अलग, छोटे और जिज्ञासा जगाने वाले ठीक तीन Tiny Subject विकल्प बनाएँ। प्रत्येक अधिकतम 30 characters (spaces और punctuation सहित) हो। तीनों अलग wording/angle के हों, पर तथ्य एक ही रहें। इनमें से सबसे अच्छा विकल्प recommended_tiny_title_index (0,1,2) से चुनें और recommended_tiny_title_reason में छोटा कारण दें।
 DESCRIPTION: गीता 300-500 शब्द और सभी श्लोकों का क्रमवार भावार्थ; शिव पुराण 250-450 शब्द और केवल उसी प्रसंग का घटनाक्रम।
@@ -1494,7 +1509,45 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
         if not title:
             raise ValueError("AI ने title नहीं दिया")
 
-        # शिव पुराण के लिए स्थायी series prefix/suffix और 59-character topic budget.
+        # एक ही validation सभी Gita title options पर लागू होती है।
+        def format_gita_candidate(candidate):
+            candidate = str(candidate).strip()
+            candidate = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", candidate, flags=re.I).strip()
+            candidate = re.sub(r"(?i)bhag(?:vad|avad)gita", " ", candidate)
+            candidate = re.sub(r"भगवद्गीता", " ", candidate)
+            candidate = re.sub(r"श्लोक\s*\d+\s*(?:[-–]\s*\d+)?", " ", candidate, flags=re.I)
+            candidate = re.sub(r"अध्याय\s*\d+", " ", candidate)
+            candidate = re.sub(r"\s+", " ", candidate)
+            candidate = re.sub(r"\s*\|\s*", " | ", candidate).strip(" |—–-:। ")
+            if verse_range:
+                candidate = verse_range + " | " + candidate
+            candidate = re.sub(r"\s+", " ", candidate).strip(" |—–-:। ")
+            if not candidate or candidate == verse_range:
+                raise ValueError("भगवद्गीता के लिए श्लोक के मुख्य विचार वाला पूरा SEO विषय नहीं मिला")
+            dangling_endings = (
+                "के", "की", "का", "से", "में", "पर", "लिए", "द्वारा",
+                "और", "या", "कि", "जो", "जिस", "जिन", "तक", "को",
+                "of", "for", "to", "with", "and", "the"
+            )
+            final_word = re.sub(r"[?!.।:;]+$", "", candidate).split()[-1].casefold()
+            if final_word in dangling_endings:
+                raise ValueError(
+                    "SEO Title अधूरा है; अंत में '" + final_word +
+                    "' जैसा लटका हुआ शब्द है। AI से पूरा और स्वाभाविक शीर्षक दोबारा बनवाएँ।"
+                )
+            topic = candidate[len(verse_range) + 3:].strip() if verse_range else candidate
+            if len(topic) > 57:
+                raise ValueError(
+                    "SEO Title का मुख्य विषय 57 characters से बड़ा है; काटने के बजाय छोटा, पूरा शीर्षक दोबारा बनाएँ।"
+                )
+            result = "BhagvadGita | " + candidate + " " + suffix
+            if len(result) > 100:
+                raise ValueError("SEO Title 100 characters से बड़ा है")
+            if re.search(r"(?i)bhag(?:vad|avad)gita.*bhag(?:vad|avad)gita", result):
+                raise ValueError("SEO Title में BhagavadGita दोहराया गया है")
+            return result
+
+        # शिव पुराण का मौजूदा स्थायी prefix/suffix नियम यथावत।
         if programme == "shivpuran":
             title = re.sub(r"^शिव\s+(?:महा)?पुराण\s*\|\s*", "", title, flags=re.I).strip()
             title = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", title, flags=re.I).strip()
@@ -1506,55 +1559,34 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
                 shortened = title[:topic_limit + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
                 title = shortened or title[:topic_limit].rstrip(" -|:।")
             title = "शिव पुराण | " + title
+            title = title + " " + suffix
         else:
-            # Fixed Bhagavad Gita title format; 14-char prefix + 29-char suffix leaves 57.
-            title = re.sub(r"^BhagvadGita\s*\|\s*", "", title, flags=re.I).strip()
-            title = re.sub(r"^भगवद्गीता\s*", "", title).strip()
-            if verse_range and verse_range.casefold() not in title.casefold():
-                title = f"{verse_range} | {title}"
-            title = title.strip(" |—–-:।")
-            topic_limit = 100 - len("BhagvadGita | ") - len(" " + suffix)
-            if not title:
-                raise ValueError("भगवद्गीता के लिए विषय-आधारित SEO Title नहीं मिला")
-            if len(title) > topic_limit:
-                shortened = title[:topic_limit + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
-                title = shortened or title[:topic_limit].rstrip(" -|:।")
-            title = "BhagvadGita | " + title
-        if not title:
-            raise ValueError("SEO title suffix से पहले खाली हो गया")
-        title = title + " " + suffix
+            title = format_gita_candidate(title)
+
         if not title.endswith(suffix) or len(title) > 100:
             raise ValueError("Title suffix/length validation failed")
         raw_options = data.get("title_options")
         if not isinstance(raw_options, list) or len(raw_options) != 3:
             raise ValueError("AI को ठीक तीन SEO Title विकल्प देने होंगे")
+
         def format_candidate(candidate):
+            if programme == "bhagavadgita":
+                return format_gita_candidate(candidate)
             candidate = str(candidate).strip()
             candidate = re.sub(r"\s*\|\s*Mahant Rajesh Kumar Tiwari\s*$", "", candidate, flags=re.I).strip()
-            if programme == "shivpuran":
-                candidate = re.sub(r"^शिव\s+(?:महा)?पुराण\s*\|\s*", "", candidate, flags=re.I).strip()
-                candidate = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", candidate, flags=re.I).strip()
-                prefix = "शिव पुराण | "
-                budget = 100 - len(prefix) - len(" " + suffix)
-            else:
-                candidate = re.sub(r"^BhagvadGita\s*\|\s*", "", candidate, flags=re.I).strip()
-                candidate = re.sub(r"^भगवद्गीता\s*", "", candidate).strip()
-                if verse_range and verse_range.casefold() not in candidate.casefold():
-                    candidate = f"{verse_range} | {candidate}"
-                prefix = "BhagvadGita | "
-                budget = 100 - len(prefix) - len(" " + suffix)
+            candidate = re.sub(r"^शिव\s+(?:महा)?पुराण\s*\|\s*", "", candidate, flags=re.I).strip()
+            candidate = re.sub(r"\s*\|\s*(?:रुद्र\s+संहिता|खंड\s*\d+|अध्याय\s*\d+).*?$", "", candidate, flags=re.I).strip()
             candidate = candidate.strip(" |—–-:।")
             if not candidate:
                 raise ValueError("AI का एक SEO Title विकल्प खाली है")
+            budget = 100 - len("शिव पुराण | ") - len(" " + suffix)
             if len(candidate) > budget:
-                candidate = candidate[:budget + 1].rsplit(" ", 1)[0].rstrip(" -|:।") or candidate[:budget]
-            result = prefix + candidate + " " + suffix
+                shortened = candidate[:budget + 1].rsplit(" ", 1)[0].rstrip(" -|:।")
+                candidate = shortened or candidate[:budget].rstrip(" -|:।")
+            result = "शिव पुराण | " + candidate + " " + suffix
             if len(result) > 100:
                 raise ValueError("SEO Title विकल्प 100 characters से बड़ा है")
             return result
-        formatted_options = [format_candidate(x) for x in raw_options]
-        if len(set(formatted_options)) != 3:
-            raise ValueError("तीनों SEO Title विकल्प अलग-अलग होने चाहिए")
         try:
             recommended_index = int(data.get("recommended_title_index", 0))
         except (TypeError, ValueError):
