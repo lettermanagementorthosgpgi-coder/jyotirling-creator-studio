@@ -60,16 +60,21 @@ def load_approved_thumbnail(request_id: str) -> tuple[Path, dict]:
         raise RuntimeError("इस पुराने Thumbnail में पूरा request data नहीं है। Dashboard से नया Preview बनाएं।")
     if manifest.get("safety", {}).get("youtube_api_called") is not False:
         raise RuntimeError("Thumbnail preview manifest does not pass the no-publish safety check.")
-    required_fields = ("topic", "source_text", "date", "time", "privacy")
+    required_fields = ("date", "time", "privacy")
     missing = [key for key in required_fields if not str(request.get(key, "")).strip()]
     if missing:
         raise RuntimeError("Request ID के साथ आवश्यक विवरण सुरक्षित नहीं हैं: " + ", ".join(missing))
-    if request.get("topic") != request.get("source_text"):
+    if request.get("topic", "") != request.get("source_text", ""):
         raise RuntimeError("Saved lesson text mismatch; refusing to schedule.")
-    if len(request["source_text"]) > 20000:
+    if len(str(request.get("source_text", ""))) > 20000:
         raise RuntimeError("पूरा पाठ 20,000 अक्षरों से अधिक है।")
     if manifest.get("programme") not in ("bhagavad_gita", "shiv_puran"):
         raise RuntimeError("Saved programme is invalid.")
+    if manifest.get("programme") == "shiv_puran" and not str(request.get("source_text", "")).strip():
+        raise RuntimeError("शिव पुराण के लिए पूरा पाठ सुरक्षित नहीं मिला।")
+    if manifest.get("programme") == "bhagavad_gita":
+        if not all(str(request.get(k, "")).strip() for k in ("chapter", "verse_start", "verse_end")):
+            raise RuntimeError("गीता के लिए अध्याय और श्लोक सीमा सुरक्षित नहीं है।")
     if not manifest.get("tiny_title") or not manifest.get("subject"):
         raise RuntimeError("Thumbnail title/subject missing from manifest.")
     return image_path, manifest
@@ -115,10 +120,18 @@ def main() -> None:
     live_title = str(request.get("live_title") or "").strip()
     if len(live_title) > 100:
         raise ValueError("Saved YouTube Live Title 100 characters से अधिक है; नया Preview बनाएं।")
-    topic = request["topic"]
-    source_text = request["source_text"]
+    topic = str(request.get("topic", "") or "")
+    source_text = str(request.get("source_text", "") or "")
     topic_lines = [line.strip() for line in topic.splitlines() if line.strip()]
-    topic_label = (topic_lines[0] if topic_lines else topic)[:180]
+    if topic_lines:
+        topic_label = topic_lines[0][:180]
+    elif programme_input == "bhagavad_gita":
+        if str(request.get("verse_start")) == str(request.get("verse_end")):
+            topic_label = f"अध्याय {request.get('chapter')} | श्लोक {request.get('verse_start')}"
+        else:
+            topic_label = f"अध्याय {request.get('chapter')} | श्लोक {request.get('verse_start')}–{request.get('verse_end')}"
+    else:
+        topic_label = str(request.get("subject", "आज का पाठ"))[:180]
     tiny_title = manifest["tiny_title"]
     subject = manifest["subject"]
     chapter_details = str(request.get("chapter_details") or subject).strip()
@@ -163,7 +176,20 @@ def main() -> None:
             "verse_range": f"श्लोक {verse_start}–{verse_end}",
         })
 
-    source_text = read_source_text(source_text, lesson)
+    if source_text:
+        source_text = read_source_text(source_text, lesson)
+    elif programme == "bhagavadgita" and lesson.get("verse_range"):
+        lesson["source_provenance"] = {
+            "source_type": "online_verse_api",
+            "source_title": "VedicScriptures — Bhagavad Gita verse API",
+            "chapter": lesson["chapter"],
+            "verse_start": lesson["verse_start"],
+            "verse_end": lesson["verse_end"],
+            "source_url": f"https://vedicscriptures.github.io/slok/{lesson['chapter']}/{lesson['verse_start']}",
+            "source_note": "Selected verses are fetched and checked individually before SEO generation.",
+        }
+    else:
+        raise ValueError("शिव पुराण के लिए पूरा पाठ सुरक्षित नहीं मिला।")
     lesson["user_source_text"] = source_text
     lesson["user_source_text_limit"] = 20000
 
