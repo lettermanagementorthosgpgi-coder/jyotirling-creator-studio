@@ -99,10 +99,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install Live Scheduler runtime for reference-mode checks
+        run: pip install -r modules/live_scheduler/requirements.txt
       - name: Test Shiva Purana online chapter and khanda matching
         env:
           PYTHONPATH: modules/live_scheduler
-        run: python -m unittest modules/live_scheduler/tests/test_scripture_web_sources.py -v
+        run: |
+          python -m unittest modules/live_scheduler/tests/test_scripture_web_sources.py -v
+          python - <<'PY'
+          import live_scheduler as live
+          assert live.is_shiv_puran_reference("भगवान शिव द्वारा शंखचूर्ण का वध")
+          assert not live.is_shiv_puran_reference("शिव पुराण का विस्तृत प्रवचन " * 50)
+          print("Concise Shiva episode references and full lesson text are classified correctly.")
+          PY
 
   syntax-check:
     runs-on: ubuntu-latest
