@@ -1589,6 +1589,11 @@ HASHTAGS: 4-6 सटीक विषय-आधारित hashtags।
             if len(result) > 100:
                 raise ValueError("SEO Title विकल्प 100 characters से बड़ा है")
             return result
+
+        formatted_options = [format_candidate(option) for option in raw_options]
+        if len(set(formatted_options)) != 3:
+            raise ValueError("तीनों SEO Title विकल्प दोहराव-रहित और अलग-अलग होने चाहिए")
+
         try:
             recommended_index = int(data.get("recommended_title_index", 0))
         except (TypeError, ValueError):
