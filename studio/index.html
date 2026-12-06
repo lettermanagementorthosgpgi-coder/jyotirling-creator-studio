@@ -120,7 +120,7 @@ async function makeThumbnail(){
   $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'"><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+' characters</small></span></label>').join("");
   $("titleRecommendation").textContent="AI की पहली पसंद: "+options[recommended]+" — "+(manifest.recommended_title_reason||"विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर।");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
-  activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,date:x.date,time:x.time,playlist_id:x.playlist_id};
+  activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,section_index:x.section_index,date:x.date,time:x.time,playlist_id:x.playlist_id};
   $("previewBox").classList.remove("hidden");
   $("titleOptions").querySelectorAll('input[name="seoTitleChoice"]').forEach(el=>el.addEventListener("change",()=>showTinyChoices(Number(el.value))));
   status("thumbStatus","SEO Title विकल्प तैयार। एक विकल्प चुनें।","ok");
@@ -162,13 +162,14 @@ async function finalizeTinyTitle(value){
 }
 async function scheduleLive(){
  try{
+  const mobileId=$("mobileBroadcastId").value.trim();
+  if(!mobileId)throw new Error("पहले YouTube मोबाइल App में Scheduled Live बनाएं और उसका URL या Broadcast ID यहाँ डालें। उसके बाद ही Live Update होगा।");
   const x=validate();if(!activePreview)throw new Error("पहले नया thumbnail preview बनाएं।");
   if(!$("approveThumb").checked)throw new Error("Thumbnail approval checkbox चुनें।");
   if(!activePreview.tiny_title)throw new Error("पहले Tiny Title चुनें।");
-  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
+  for(const k of ["request_id","programme","live_title","tiny_title","subject","topic","chapter_details","chapter","verse_start","verse_end","khanda_name","section_index","date","time","playlist_id"])if(x[k]!==activePreview[k])throw new Error("Preview के बाद "+k+" बदल गया है। नया preview बनाएं।");
   if(liveRunSubmitted)throw new Error("इस request का Live workflow पहले dispatch हो चुका है।");
   $("scheduleLive").disabled=true;const started=Date.now();status("liveStatus","Approval प्राप्त। YouTube Live workflow भेजा जा रहा है…");
-  const mobileId=$("mobileBroadcastId").value.trim();if(!mobileId)throw new Error("पहले YouTube मोबाइल App से Scheduled Live बनाकर उसका URL या Broadcast ID यहाँ डालें।");
   if(!activePreview.selectedTitle||!activePreview.title_options.includes(activePreview.selectedTitle))throw new Error("तीन SEO विकल्पों में से एक Title चुनें।");
    await dispatch("schedule-custom-live.yml",{request_id:x.request_id,approved:"true",broadcast_id:mobileId,selected_title:activePreview.selectedTitle});
   liveRunSubmitted=true;const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",300000);
