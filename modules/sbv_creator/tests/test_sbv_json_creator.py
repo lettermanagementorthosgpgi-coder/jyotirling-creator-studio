@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from src.sbv_json_creator import parse_sbv, make_batches, make_candidate_windows, _subtitles, _candidate, _select, PROVIDERS, _generate_with_fallback
+from src.sbv_json_creator import parse_sbv, make_batches, make_candidate_windows, _subtitles, _candidate, _select, PROVIDERS
 
 class SBVTests(unittest.TestCase):
     def test_parse_multiline_and_ms(self):
@@ -22,16 +22,8 @@ class SBVTests(unittest.TestCase):
     def test_batches_keep_every_cue(self):
         cues=[{"start":i*10.0,"end":i*10.0+2,"text":str(i)} for i in range(80)]
         batches=make_batches(cues,100); self.assertEqual(sum(map(len,batches)),80); self.assertEqual([c for b in batches for c in b],cues)
-    def test_openai_is_primary_and_cloudflare_is_fallback(self):
-        self.assertEqual(PROVIDERS, ("openai", "cloudflare"))
-
-    def test_cloudflare_is_used_immediately_when_openai_fails(self):
-        with patch("src.sbv_json_creator.generate", side_effect=[RuntimeError("OpenAI rate limit"), ("{\\\"ok\\\":true}", "cloudflare-model", {},)] ) as mocked:
-            result = _generate_with_fallback("openai", "test prompt")
-        self.assertEqual(result[0], "{\\\"ok\\\":true}")
-        self.assertEqual(result[3], "cloudflare")
-        self.assertEqual(mocked.call_args_list[0].args[0], "openai")
-        self.assertEqual(mocked.call_args_list[1].args[0], "cloudflare")
+    def test_openai_is_the_only_configured_reviewer(self):
+        self.assertEqual(PROVIDERS, ("openai",))
 
     def test_ten_minute_batches_reduce_request_count(self):
         cues=[{"start":i*10.0,"end":i*10.0+2,"text":str(i)} for i in range(540)]
