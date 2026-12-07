@@ -11,14 +11,14 @@ on:
         description: "Maximum Shorts to render"
         required: true
         type: string
-        default: "50"
+        default: "10"
       minimum_seconds:
-        description: "Minimum clip duration"
+        description: "Minimum clip duration (50-180 seconds)"
         required: true
         type: string
-        default: "10"
+        default: "50"
       maximum_seconds:
-        description: "Maximum clip duration"
+        description: "Maximum clip duration (50-180 seconds)"
         required: true
         type: string
         default: "180"
