@@ -484,10 +484,10 @@ def main():
         raise RuntimeError("shorts_input/source.mp4 नहीं मिली। Release में source.mp4 upload करें।")
 
     count = int(os.getenv("SHORTS_COUNT", "10"))
-    minimum = int(os.getenv("SHORTS_MIN_SECONDS", "10"))
-    maximum = int(os.getenv("SHORTS_MAX_SECONDS", "60"))
-    if not 1 <= count <= 10 or not 5 <= minimum < maximum <= 60:
-        raise RuntimeError("Shorts संख्या 1–10 और अवधि 5–60 सेकंड के बीच रखें।")
+    minimum = int(os.getenv("SHORTS_MIN_SECONDS", "50"))
+    maximum = int(os.getenv("SHORTS_MAX_SECONDS", "180"))
+    if not 1 <= count <= 10 or not 50 <= minimum < maximum <= 180:
+        raise RuntimeError("Shorts संख्या 1–10 और अवधि 50–180 सेकंड के बीच रखें।")
 
     source_duration = get_video_duration(VIDEO)
     print(f"Source video duration: {source_duration:.3f} seconds", flush=True)
