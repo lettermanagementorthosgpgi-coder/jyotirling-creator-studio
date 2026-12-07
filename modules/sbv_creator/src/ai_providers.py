@@ -78,9 +78,9 @@ def _generate_once(provider, prompt):
             f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}",
             {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
             {"messages": [
-                {"role": "system", "content": "You are an independent transcript reviewer. Be factual and careful."},
+                {"role": "system", "content": "You are an independent transcript reviewer. Be factual and careful. Return exactly one valid JSON object only. Do not use Markdown fences, comments, or trailing commas."},
                 {"role": "user", "content": prompt},
-            ]},
+            ], "response_format": {"type": "json_object"}},
         )
         if not data.get("success", False):
             raise RuntimeError(f"Cloudflare Workers AI returned errors: {data.get('errors', [])}")
