@@ -14,7 +14,10 @@ def clip_text(cues, start, end):
 
 
 def _words(text):
-    return re.findall(r"[\w]+", text.casefold(), flags=re.UNICODE)
+    # Whitespace tokenization preserves Devanagari vowel marks and conjuncts.
+    punctuation = "।,!?;:()[]{}“”\"‘’"
+    return [token.strip(punctuation) for token in text.casefold().split()
+            if token.strip(punctuation)]
 
 
 def validate_clip_text(cues, start, end):
@@ -28,7 +31,8 @@ def validate_clip_text(cues, start, end):
     if not tokens:
         return ["Transcript contains no readable words."]
     opening_phrases = {" ".join(_words(x)) for x in DEPENDENT_OPENINGS}
-    if " ".join(tokens[:2]) in opening_phrases or " ".join(tokens[:3]) in opening_phrases:
+    opening = " ".join(tokens[:4])
+    if any(opening.startswith(phrase) for phrase in opening_phrases):
         issues.append("Opening appears context-dependent or begins with a conjunction.")
     last = tokens[-1]
     if last in DANGLING_ENDINGS:
