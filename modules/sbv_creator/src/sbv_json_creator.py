@@ -188,7 +188,7 @@ Do not rewrite or fabricate spoken words. Do not claim to inspect video/audio. Y
 For each index return approved (true/false), issues (array), revised_title, revised_description, revised_start_seconds, revised_end_seconds. Leave revisions null if not needed.
 Return ONLY JSON: {{"reviews":[{{"index":1,"approved":true,"issues":[],"revised_title":null,"revised_description":null,"revised_start_seconds":null,"revised_end_seconds":null}}]}}
 Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separators=(',',':'))}"""
-        raw,model,_usage=generate(provider,prompt)
+        raw,model,_usage,provider=_generate_with_fallback(provider,prompt)
         reviews=_json(raw).get("reviews",[])
         if not isinstance(reviews,list) or len(reviews)!=len(current):
             raise RuntimeError("AI final review returned an incomplete review list; refusing to publish.")
@@ -222,7 +222,7 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
                 for b in repaired[i+1:]:
                     if a["start_seconds"]<b["end_seconds"] and b["start_seconds"]<a["end_seconds"]:
                         raise RuntimeError("AI-approved Shorts overlap after review; refusing to publish.")
-            return repaired,cycle,last_issues
+            return repaired,cycle,last_issues,provider
         current=repaired
     raise RuntimeError("One or more Shorts failed AI final review after 3 cycles. Manifest publication is blocked. "
                        +json.dumps(last_issues,ensure_ascii=False)[:3000])
@@ -274,7 +274,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     if not candidates: raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
     selected=_select(candidates,count)
     if not selected: raise RuntimeError("No non-overlapping candidates passed validation.")
-    selected, review_cycles, review_issues = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
+    selected, review_cycles, review_issues, active_provider = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
     shorts=[]
     for item in selected:
         subs=_subtitles(cues,item["start_seconds"],item["end_seconds"])
