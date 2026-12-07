@@ -112,6 +112,47 @@ def _json(raw):
     if not isinstance(result,dict): raise ValueError("AI response must be a JSON object.")
     return result
 
+def _generate_validated_json(primary_provider, prompt, required_key, validator):
+    """Validate AI JSON; repair twice, then try the alternate provider."""
+    errors = []
+    for provider_index in range(2):
+        try:
+            if provider_index == 0:
+                raw, model, _usage, provider = _generate_with_fallback(primary_provider, prompt)
+            else:
+                provider = "cloudflare" if primary_provider != "cloudflare" else "openai"
+                raw, model, _usage = generate(provider, prompt)
+        except Exception as exc:
+            errors.append(f"{provider_index}: {exc}")
+            continue
+        for repair_number in range(3):
+            try:
+                payload = _json(raw)
+                if required_key not in payload or not isinstance(payload[required_key], list):
+                    raise ValueError(f"Missing required array: {required_key}")
+                validator(payload)
+                if repair_number:
+                    print(f"{provider}: JSON repair succeeded on attempt {repair_number}.", flush=True)
+                return payload, model, provider
+            except Exception as exc:
+                if repair_number == 2:
+                    errors.append(f"{provider}: invalid after two repairs: {exc}")
+                    break
+                print(f"{provider}: invalid JSON/schema; repair {repair_number + 1}/2.", flush=True)
+                repair_prompt = (
+                    "Repair this AI response. Return only one valid JSON object matching "
+                    f"the original task schema with top-level array '{required_key}'.\n"
+                    f"Original task:\n{prompt}\nValidation error: {exc}\n"
+                    f"Invalid response:\n{str(raw)[:16000]}"
+                )
+                try:
+                    raw, model, _usage = generate(provider, repair_prompt)
+                except Exception as repair_error:
+                    errors.append(f"{provider} repair request failed: {repair_error}")
+                    break
+    raise RuntimeError("AI JSON/schema validation failed after repair and provider fallback: " + " | ".join(errors)[:3000])
+
+
 def _prompt(batch, number, total, minimum, maximum):
     return f"""You are an expert Hindi spiritual-discourse Shorts editor. Analyze every supplied timestamped SBV cue in batch {number}/{total}.
 SBV is the only authority for spoken words. Never invent, paraphrase, rewrite, or add speech.
@@ -188,13 +229,18 @@ Do not rewrite or fabricate spoken words. Do not claim to inspect video/audio. Y
 For each index return approved (true/false), issues (array), revised_title, revised_description, revised_start_seconds, revised_end_seconds. Leave revisions null if not needed.
 Return ONLY JSON: {{"reviews":[{{"index":1,"approved":true,"issues":[],"revised_title":null,"revised_description":null,"revised_start_seconds":null,"revised_end_seconds":null}}]}}
 Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separators=(',',':'))}"""
-        raw,model,_usage,provider=_generate_with_fallback(provider,prompt)
-        reviews=_json(raw).get("reviews",[])
-        if not isinstance(reviews,list) or len(reviews)!=len(current):
-            raise RuntimeError("AI final review returned an incomplete review list; refusing to publish.")
+        def validate_reviews(payload):
+            reviews = payload["reviews"]
+            if len(reviews) != len(current):
+                raise ValueError("AI final review returned an incomplete review list.")
+            by_index = {r.get("index"): r for r in reviews if isinstance(r, dict)}
+            if set(by_index) != set(range(1, len(current) + 1)):
+                raise ValueError("AI final review omitted or duplicated a Short.")
+            if any(not isinstance(r.get("approved"), bool) for r in by_index.values()):
+                raise ValueError("Every review must contain a boolean approved value.")
+        review_payload,model,provider=_generate_validated_json(provider,prompt,"reviews",validate_reviews)
+        reviews=review_payload["reviews"]
         by_index={r.get("index"):r for r in reviews if isinstance(r,dict)}
-        if set(by_index)!=set(range(1,len(current)+1)):
-            raise RuntimeError("AI final review omitted or duplicated a Short; refusing to publish.")
         all_approved=True
         repaired=[]
         for index,item in enumerate(current,1):
@@ -238,12 +284,17 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     active_provider = "openai"
     used_providers = []
     for n,batch in enumerate(batches,1):
-        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with OpenAI.",flush=True)
+        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with {active_provider}.",flush=True)
         try:
-            raw,model,_usage,active_provider=_generate_with_fallback(active_provider,_prompt(batch,n,len(batches),minimum,maximum))
+            batch_prompt=_prompt(batch,n,len(batches),minimum,maximum)
+            def validate_candidates(payload):
+                if any(not isinstance(item,dict) for item in payload["candidates"]):
+                    raise ValueError("Every candidate must be a JSON object.")
+            candidate_payload,model,active_provider=_generate_validated_json(
+                active_provider,batch_prompt,"candidates",validate_candidates
+            )
             if active_provider not in used_providers: used_providers.append(active_provider)
-            items=_json(raw).get("candidates",[])
-            if not isinstance(items,list): raise ValueError("AI candidates must be a list.")
+            items=candidate_payload["candidates"]
             accepted=0
             for item in items:
                 if isinstance(item,dict):
@@ -271,7 +322,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
             "AI review incomplete; manifest generation and publishing are blocked. "
             + (" | ".join(failures[:8]) if failures else "Not all transcript batches were reviewed.")
         )
-    if not candidates: raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
+    if not candidates: raise RuntimeError("No valid candidates after AI reviewed every transcript batch.")
     selected=_select(candidates,count)
     if not selected: raise RuntimeError("No non-overlapping candidates passed validation.")
     selected, review_cycles, review_issues, active_provider = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
