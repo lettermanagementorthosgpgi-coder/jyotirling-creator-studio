@@ -203,7 +203,7 @@ async function loadShorts(){
    }
    box.appendChild(div);
   }
-  status("shortStatus",cards.length+" Shorts metadata loaded. Video preview के बाद हर Short को अलग approve करें।","ok");
+  status("shortStatus",cards.length?cards.length+" Shorts metadata loaded. Video preview के बाद हर Short को अलग approve करें।":"AI ranking report loaded. Rendering के बाद actual Shorts preview और individual approval उपलब्ध होंगे।","ok");
  }catch(e){status("shortStatus",e.message,"err");}
 }
 async function readQueue(path){
