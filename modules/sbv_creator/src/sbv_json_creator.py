@@ -323,13 +323,17 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
         else:
             eligible.append(item)
     duplicate_pairs=find_near_duplicate_clips(eligible,cues)
-    duplicate_indexes={idx for pair in duplicate_pairs for idx in pair}
+    duplicate_losers=set()
+    for left,right in duplicate_pairs:
+        # Keep the stronger candidate; never discard both members of a duplicate pair.
+        loser = right if eligible[left]["quality_score"] >= eligible[right]["quality_score"] else left
+        duplicate_losers.add(loser)
     deduplicated=[]
     for idx,item in enumerate(eligible):
-        if idx in duplicate_indexes:
+        if idx in duplicate_losers:
             rejected.append({"title":item["title"],"start_seconds":item["start_seconds"],
                              "end_seconds":item["end_seconds"],
-                             "issues":["Transcript substantially duplicates another candidate."]})
+                             "issues":["Transcript substantially duplicates a higher-ranked candidate."]})
         else:
             deduplicated.append(item)
     selected=_select(deduplicated,count)
