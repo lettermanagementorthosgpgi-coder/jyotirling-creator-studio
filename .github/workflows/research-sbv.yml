@@ -89,7 +89,7 @@ jobs:
               for cue in item["subtitles"]:
                   if float(cue["start_seconds"]) < 0 or float(cue["end_seconds"]) <= float(cue["start_seconds"]) or not cue.get("text"):
                       raise SystemExit(f"Short {n}: invalid subtitle cue.")
-          print(f"Manifest contract passed: {len(shorts)} Shorts.")
+          print(f"Manifest contract passed: {len(shorts)} Shorts (50-180 seconds).")
           PY
 
       - name: Add or replace only shorts_manifest.json in the same Release
