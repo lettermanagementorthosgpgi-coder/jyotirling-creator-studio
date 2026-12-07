@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 from src.sbv_json_creator import parse_sbv, make_batches, make_candidate_windows, _subtitles, _candidate, _select, PROVIDERS
+from src.quality_gate import validate_clip_text, find_near_duplicate_clips
 
 class SBVTests(unittest.TestCase):
     def test_parse_multiline_and_ms(self):
@@ -56,6 +57,27 @@ class SBVTests(unittest.TestCase):
         selected=_select(candidates,10)
         self.assertEqual(len(selected),1)
         self.assertEqual(selected[0]["title"],"एक ही शीर्षक")
+
+    def test_quality_gate_rejects_truncated_hindi_verb(self):
+        cues=[{"start":0.0,"end":60.0,"text":"जीवन में हमें सही दिशा प्राप्त होती रहेंग"}]
+        issues=validate_clip_text(cues,0,60)
+        self.assertTrue(any("truncated Hindi verb" in x for x in issues))
+
+    def test_quality_gate_rejects_dependent_opening_and_dangling_connector(self):
+        cues=[{"start":0.0,"end":60.0,"text":"लेकिन हमें अपने जीवन में सत्य का पालन करना चाहिए और"}]
+        issues=validate_clip_text(cues,0,60)
+        self.assertTrue(any("context-dependent" in x for x in issues))
+        self.assertTrue(any("unfinished connector" in x for x in issues))
+
+    def test_quality_gate_accepts_complete_text(self):
+        cues=[{"start":0.0,"end":60.0,"text":"मनुष्य को अपने कर्तव्य का पालन करना चाहिए। यही जीवन का सच्चा मार्ग है।"}]
+        self.assertEqual(validate_clip_text(cues,0,60),[])
+
+    def test_near_duplicate_transcripts_are_detected(self):
+        body="मनुष्य को अपने जीवन में सत्य और धर्म का पालन करना चाहिए क्योंकि यही जीवन का सच्चा मार्ग है और इससे समाज का कल्याण होता है।"
+        cues=[{"start":0.0,"end":60.0,"text":body},{"start":70.0,"end":130.0,"text":body}]
+        candidates=[{"start_seconds":0,"end_seconds":60},{"start_seconds":70,"end_seconds":130}]
+        self.assertEqual(find_near_duplicate_clips(candidates,cues),[(0,1)])
 
     def test_candidate_duration_guard(self):
         cues=[{"start":10.0,"end":70.0,"text":"विचार"}]
