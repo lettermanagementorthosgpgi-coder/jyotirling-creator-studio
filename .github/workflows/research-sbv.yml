@@ -82,8 +82,8 @@ jobs:
               raise SystemExit("Manifest must contain 1-10 Shorts.")
           for n, item in enumerate(shorts, 1):
               start, end = float(item["start_seconds"]), float(item["end_seconds"])
-              if not 5 <= end - start <= 60:
-                  raise SystemExit(f"Short {n}: duration outside 5-60 seconds.")
+              if not 50 <= end - start <= 180:
+                  raise SystemExit(f"Short {n}: duration outside 50-180 seconds.")
               if not item.get("title") or not item.get("description") or not item.get("subtitles"):
                   raise SystemExit(f"Short {n}: missing title, description, or subtitles.")
               for cue in item["subtitles"]:
