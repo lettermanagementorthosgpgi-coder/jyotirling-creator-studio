@@ -115,16 +115,19 @@ def _json(raw):
 def _generate_validated_json(primary_provider, prompt, required_key, validator):
     """Validate AI JSON; repair twice, then try the alternate provider."""
     errors = []
+    first_successful_provider = None
     for provider_index in range(2):
         try:
             if provider_index == 0:
                 raw, model, _usage, provider = _generate_with_fallback(primary_provider, prompt)
             else:
-                provider = "cloudflare" if primary_provider != "cloudflare" else "openai"
+                provider = "cloudflare" if first_successful_provider == "openai" else "openai"
                 raw, model, _usage = generate(provider, prompt)
         except Exception as exc:
             errors.append(f"{provider_index}: {exc}")
             continue
+        if first_successful_provider is None:
+            first_successful_provider = provider
         for repair_number in range(3):
             try:
                 payload = _json(raw)
