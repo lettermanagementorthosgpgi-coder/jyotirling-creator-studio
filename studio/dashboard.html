@@ -166,10 +166,24 @@ async function previewShortVideo(item,holder,button){
 }
 async function loadShorts(){
  try{
-  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name));
+  const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name)),reportAsset=assets.find(a=>a.name==="sbv_review_report.json");
   if(!sidecars.length)throw new Error("short_XX_metadata.json नहीं मिला। पहले Shorts rendering पूरा करें।");
   const cards=[];for(const a of sidecars){const meta=JSON.parse(await assetText(a)),m=a.name.match(/short_(\d+)_metadata\.json/i),num=m?m[1]:"",zip=assets.find(z=>z.name.toLowerCase()===("short_"+num+"_package.zip").toLowerCase());cards.push({num,meta,zip,previewed:false});}
   const box=$("shortCards");box.innerHTML="";
+  if(reportAsset){
+   try{
+    const report=JSON.parse(await assetText(reportAsset));
+    if(Array.isArray(report.selected)&&report.selected.length){
+     const rank=document.createElement("div");rank.className="asset";
+     const heading=document.createElement("h3");heading.textContent="AI Quality Ranking — "+report.selected.length+" selected Shorts";rank.appendChild(heading);
+     report.selected.forEach((entry,index)=>{
+      const line=document.createElement("p");line.textContent="Short "+(index+1)+" | "+Number(entry.quality_score||0).toFixed(2)+"/10 | "+(entry.title||"")+(entry.reason?" — "+entry.reason:"");rank.appendChild(line);
+     });
+     const note=document.createElement("p");note.className="hint";note.textContent="Ranking में वास्तविक ज्ञान, व्यावहारिक उपयोगिता, पूर्ण विचार और दर्शक-प्रासंगिकता को अंक दिए गए हैं।";rank.appendChild(note);
+     box.appendChild(rank);
+    }
+   }catch(e){status("shortStatus","Ranking report पढ़ने में समस्या: "+e.message);}
+  }
   for(const item of cards){
    const div=document.createElement("div");div.className="asset";
    const title=document.createElement("h3");title.textContent="Short "+item.num+" — "+(item.meta.title||"Untitled");div.appendChild(title);
