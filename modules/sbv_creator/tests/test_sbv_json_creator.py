@@ -44,7 +44,7 @@ class SBVTests(unittest.TestCase):
         self.assertEqual(selected[0]["title"],"एक ही शीर्षक")
 
     def test_candidate_duration_guard(self):
-        cues=[{"start":10.0,"end":20.0,"text":"विचार"}]
+        cues=[{"start":10.0,"end":70.0,"text":"विचार"}]
         item={"start_seconds":10,"end_seconds":70,"title":"शीर्षक","description":"विवरण","reason":"पूर्ण",
               "scores":{"hook":1.0,"audience_relevance":1.0,"discussion_potential":0.75,
                         "accurate_knowledge":1.5,"practical_usefulness":1.5,"new_perspective":1.0,
