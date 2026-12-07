@@ -99,6 +99,33 @@ def make_batches(cues, window_seconds=600):
     if sum(map(len,batches))!=len(cues): raise AssertionError("Transcript batching lost SBV cues.")
     return batches
 
+def make_candidate_windows(cues, window_seconds=360, step_seconds=180):
+    """Create overlapping compact AI-review windows without truncating SBV cues.
+
+    Any candidate up to 180 seconds can fit wholly inside a 360-second window
+    when windows advance by 180 seconds. All original cue text is preserved.
+    """
+    if window_seconds <= 0 or step_seconds <= 0 or step_seconds > window_seconds:
+        raise ValueError("Candidate window and step sizes must be positive; step cannot exceed window.")
+    first, last = cues[0]["start"], cues[-1]["end"]
+    windows = []
+    start = first
+    while start < last:
+        end = start + window_seconds
+        window = [cue for cue in cues if cue["start"] >= start and cue["end"] <= end]
+        if window:
+            windows.append(window)
+        start += step_seconds
+    covered = {id(cue) for window in windows for cue in window}
+    if len(covered) != len(cues):
+        missing = [cue for cue in cues if id(cue) not in covered]
+        for cue in missing:
+            windows.append([cue])
+        covered = {id(cue) for window in windows for cue in window}
+    if len(covered) != len(cues):
+        raise AssertionError("Candidate windowing lost SBV cues.")
+    return windows
+
 def _json(raw):
     value=raw.strip(); fence=chr(96)*3
     if value.startswith(fence): value=value[len(fence):].lstrip()
@@ -279,7 +306,9 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
 
 def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     path=Path(sbv_path); cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
-    batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
+    window_seconds=int(os.getenv("SBV_WINDOW_SECONDS","360"))
+    step_seconds=int(os.getenv("SBV_WINDOW_STEP_SECONDS","180"))
+    batches=make_candidate_windows(cues,window_seconds,step_seconds)
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is required; this workflow requires OpenAI as the primary provider and Cloudflare as fallback.")
 
@@ -287,9 +316,17 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     active_provider = "openai"
     used_providers = []
     for n,batch in enumerate(batches,1):
-        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with {active_provider}.",flush=True)
+        window_start=batch[0]["start"]
+        window_end=batch[-1]["end"]
+        print(f"Reviewing compact transcript window {n}/{len(batches)} ({len(batch)} cues; {window_start:.1f}-{window_end:.1f}s) with {active_provider}.",flush=True)
         try:
             batch_prompt=_prompt(batch,n,len(batches),minimum,maximum)
+            batch_prompt += (
+                f"\\nThis compact window covers {window_start:.3f} to {window_end:.3f} seconds. "
+                "Every candidate MUST begin and end within this window and use exact supplied cue boundaries. "
+                "Return at most 2 candidates, or an empty candidates array if no complete useful thought fits. "
+                "Keep each candidate object concise; do not add extra fields."
+            )
             def validate_candidates(payload):
                 if any(not isinstance(item,dict) for item in payload["candidates"]):
                     raise ValueError("Every candidate must be a JSON object.")
