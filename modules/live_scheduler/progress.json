@@ -220,6 +220,17 @@
           "अकर्म क्या है"
         ]
       }
+    },
+    "req-20261207-142243-vwtpf": {
+      "request_id": "req-20261207-142243-vwtpf",
+      "programme": "shivpuran",
+      "topic": "Rudra Sanhita Khand 5 Yuddhy khand Bhagvan shiv ka Shankhchoorn ke sath bhayankar yuddh. adhyay 39.",
+      "title": "शिव पुराण | शंखचूड़ के युद्ध में शिव की अकल्पनीय वीरता | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-08T07:45:00+05:30",
+      "broadcast_id": "IUF3h_ajmpo",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261207-142243-vwtpf.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-07T14:28:29.126220+05:30"
     }
   }
 }
