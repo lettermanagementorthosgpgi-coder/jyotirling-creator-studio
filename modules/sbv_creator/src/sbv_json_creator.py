@@ -4,32 +4,7 @@ from pathlib import Path
 from .ai_providers import generate
 
 TS = re.compile(r"^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$")
-PROVIDERS = ("openai", "cloudflare")
-
-
-def _generate_with_fallback(primary_provider, prompt):
-    """Try OpenAI first; switch to Cloudflare immediately if OpenAI cannot serve."""
-    try:
-        raw, model, usage = generate(primary_provider, prompt)
-        return raw, model, usage, primary_provider
-    except Exception as primary_error:
-        if primary_provider == "cloudflare":
-            raise
-        print(
-            f"OpenAI unavailable ({type(primary_error).__name__}: {primary_error}). "
-            "Switching immediately to Cloudflare Workers AI.",
-            flush=True,
-        )
-        try:
-            raw, model, usage = generate("cloudflare", prompt)
-            print(f"Cloudflare fallback active ({model}).", flush=True)
-            return raw, model, usage, "cloudflare"
-        except Exception as fallback_error:
-            raise RuntimeError(
-                "Both AI providers failed. OpenAI: "
-                + str(primary_error)[:700]
-                + " | Cloudflare: " + str(fallback_error)[:700]
-            ) from fallback_error
+PROVIDERS = ("openai",)
 
 
 def _sec(h,m,s,ms):
@@ -140,53 +115,37 @@ def _json(raw):
     return result
 
 def _generate_validated_json(primary_provider, prompt, required_key, validator):
-    """Validate AI JSON; repair twice, then try the alternate provider."""
+    """Use OpenAI only; repair malformed JSON with the same provider."""
     errors = []
-    first_successful_provider = None
-    for provider_index in range(2):
+    provider = "openai"
+    for attempt in range(3):
+        raw = ""
         try:
-            if provider_index == 0:
-                raw, model, _usage, provider = _generate_with_fallback(primary_provider, prompt)
-            else:
-                provider = "cloudflare" if first_successful_provider == "openai" else "openai"
-                raw, model, _usage = generate(provider, prompt)
+            raw, model, _usage = generate(provider, prompt)
+            payload = _json(raw)
+            if required_key not in payload or not isinstance(payload[required_key], list):
+                raise ValueError(f"Missing required array: {required_key}")
+            validator(payload)
+            if attempt:
+                print(f"openai: JSON repair succeeded on attempt {attempt}.", flush=True)
+            return payload, model, provider
         except Exception as exc:
-            errors.append(f"{provider_index}: {exc}")
-            continue
-        if first_successful_provider is None:
-            first_successful_provider = provider
-        for repair_number in range(3):
-            try:
-                payload = _json(raw)
-                if required_key not in payload or not isinstance(payload[required_key], list):
-                    raise ValueError(f"Missing required array: {required_key}")
-                validator(payload)
-                if repair_number:
-                    print(f"{provider}: JSON repair succeeded on attempt {repair_number}.", flush=True)
-                return payload, model, provider
-            except Exception as exc:
-                if repair_number == 2:
-                    errors.append(f"{provider}: invalid after two repairs: {exc}")
-                    break
-                print(f"{provider}: invalid JSON/schema; repair {repair_number + 1}/2.", flush=True)
-                repair_prompt = (
-                    "Repair this AI response. Return only one valid JSON object matching "
-                    f"the original task schema with top-level array '{required_key}'.\n"
-                    f"Original task:\n{prompt}\nValidation error: {exc}\n"
-                    f"Invalid response:\n{str(raw)[:16000]}"
-                )
-                try:
-                    raw, model, _usage = generate(provider, repair_prompt)
-                except Exception as repair_error:
-                    errors.append(f"{provider} repair request failed: {repair_error}")
-                    break
-    raise RuntimeError("AI JSON/schema validation failed after repair and provider fallback: " + " | ".join(errors)[:3000])
-
-
+            errors.append(f"openai attempt {attempt + 1}: {type(exc).__name__}: {exc}")
+            if attempt == 2:
+                break
+            print(f"openai: invalid JSON/schema; repair {attempt + 1}/2.", flush=True)
+            prompt = (
+                "Repair the response below. Return only one valid JSON object matching "
+                f"the original task schema with top-level array '{required_key}'. "
+                "Do not omit required fields or add commentary.\n"
+                f"Original task and schema:\n{prompt}\nValidation error: {exc}\n"
+                f"Invalid response:\n{str(raw)[:16000]}"
+            )
+    raise RuntimeError("OpenAI JSON/schema validation failed after two repairs: " + " | ".join(errors)[:3000])
 def _prompt(batch, number, total, minimum, maximum):
     return f"""You are an expert Hindi spiritual-discourse Shorts editor. Analyze every supplied timestamped SBV cue in batch {number}/{total}.
 SBV is the only authority for spoken words. Never invent, paraphrase, rewrite, or add speech.
-Find up to 2 complete, self-contained clips of {minimum}-{maximum} seconds. Start and end only at natural sentence/thought boundaries; include necessary setup and conclusion. Never cut an unfinished sentence or idea. Reject context-dependent fragments and duplicates.
+Find up to 4 complete, self-contained clips of {minimum}-{maximum} seconds. Start and end only at natural sentence/thought boundaries; include necessary setup and conclusion. Never cut an unfinished sentence or idea. Reject context-dependent fragments and duplicates.
 Prioritize genuine knowledge and practical usefulness to viewers, then audience relevance, clear explanation, fresh perspective, memorable presentation and an engaging hook. Do not optimize only for virality. Never invent scripture, quotations, dialogue, or religious context. If context is uncertain, do not select it.
 Return ONLY JSON: {{"candidates":[{{"start_seconds":120.0,"end_seconds":190.0,"title":"Hindi title","description":"Accurate concise description","reason":"Why complete, accurate and useful","scores":{{"hook":0.8,"audience_relevance":0.8,"discussion_potential":0.6,"accurate_knowledge":1.3,"practical_usefulness":1.4,"new_perspective":0.9,"complete_thought":1.0,"clarity":0.7,"creativity":0.7,"duration_fit":0.4}}}}]}}
 Each score must be between 0 and its maximum: hook 1.25, audience_relevance 1.00, discussion_potential 0.75, accurate_knowledge 1.50, practical_usefulness 1.50, new_perspective 1.00, complete_thought 1.00, clarity 0.75, creativity 0.75, duration_fit 0.50. Their sum is the score out of 10. Never inflate scores. A candidate must score at least 8/10, and complete_thought must be 1.0. Do not output subtitles; Python reconstructs them verbatim from SBV. Use exact cue-boundary timestamps from the supplied transcript.
@@ -305,79 +264,71 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
 
 
 def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
-    path=Path(sbv_path); cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
-    window_seconds=int(os.getenv("SBV_WINDOW_SECONDS","360"))
-    step_seconds=int(os.getenv("SBV_WINDOW_STEP_SECONDS","180"))
-    batches=make_candidate_windows(cues,window_seconds,step_seconds)
+    path=Path(sbv_path)
+    cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
+    batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
     if not os.getenv("OPENAI_API_KEY"):
-        raise RuntimeError("OPENAI_API_KEY is required; this workflow requires OpenAI as the primary provider and Cloudflare as fallback.")
+        raise RuntimeError("OPENAI_API_KEY is required; this workflow uses OpenAI only.")
 
-    candidates=[]; failures=[]; reviewed_batches=0
-    active_provider = "openai"
-    used_providers = []
+    candidates=[]
+    failures=[]
+    reviewed_batches=0
     for n,batch in enumerate(batches,1):
-        window_start=batch[0]["start"]
-        window_end=batch[-1]["end"]
-        print(f"Reviewing compact transcript window {n}/{len(batches)} ({len(batch)} cues; {window_start:.1f}-{window_end:.1f}s) with {active_provider}.",flush=True)
+        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with OpenAI.",flush=True)
         try:
-            batch_prompt=_prompt(batch,n,len(batches),minimum,maximum)
-            batch_prompt += (
-                f"\\nThis compact window covers {window_start:.3f} to {window_end:.3f} seconds. "
-                "Every candidate MUST begin and end within this window and use exact supplied cue boundaries. "
-                "Return at most 2 candidates, or an empty candidates array if no complete useful thought fits. "
-                "Keep each candidate object concise; do not add extra fields."
-            )
-            def validate_candidates(payload):
-                if any(not isinstance(item,dict) for item in payload["candidates"]):
-                    raise ValueError("Every candidate must be a JSON object.")
-            candidate_payload,model,active_provider=_generate_validated_json(
-                active_provider,batch_prompt,"candidates",validate_candidates
-            )
-            if active_provider not in used_providers: used_providers.append(active_provider)
-            items=candidate_payload["candidates"]
+            raw,model,_usage=generate("openai",_prompt(batch,n,len(batches),minimum,maximum))
+            payload=_json(raw)
+            items=payload.get("candidates",[])
+            if not isinstance(items,list):
+                raise ValueError("AI candidates must be a list.")
             accepted=0
             for item in items:
                 if isinstance(item,dict):
-                    found=_candidate(item,batch,active_provider,minimum,maximum)
-                    if found: found["model"]=model; candidates.append(found); accepted+=1
+                    found=_candidate(item,batch,"openai",minimum,maximum)
+                    if found:
+                        found["model"]=model
+                        candidates.append(found)
+                        accepted+=1
             reviewed_batches+=1
-            print(f"{active_provider} ({model}): {accepted} candidate(s).",flush=True)
+            print(f"openai ({model}): {accepted} candidate(s).",flush=True)
         except Exception as exc:
-            message=f"{active_provider} batch {n}: {type(exc).__name__}: {exc}"
+            message=f"openai batch {n}: {type(exc).__name__}: {exc}"
             failures.append(message)
             print("WARNING: "+message,flush=True)
-            # OpenAI is the sole reviewer. Stop on the first failure rather than
-            # wasting requests on later batches when this run cannot publish.
             break
 
     if failures or reviewed_batches != len(batches):
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-                "reviewed_batch_count":reviewed_batches,"providers":used_providers,
+                "reviewed_batch_count":reviewed_batches,"providers":["openai"],
                 "candidate_count":len(candidates),"selected_count":0,
-                "warnings":failures,"status":"incomplete_ai_review"}
+                "warnings":failures,"status":"incomplete_openai_review"}
         Path("sbv_review_report.json").write_text(
             json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
         )
         raise RuntimeError(
-            "AI review incomplete; manifest generation and publishing are blocked. "
+            "OpenAI review incomplete; manifest generation and publishing are blocked. "
             + (" | ".join(failures[:8]) if failures else "Not all transcript batches were reviewed.")
         )
-    if not candidates: raise RuntimeError("No valid candidates after AI reviewed every transcript batch.")
+    if not candidates:
+        raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
     selected=_select(candidates,count)
-    if not selected: raise RuntimeError("No non-overlapping candidates passed validation.")
-    selected, review_cycles, review_issues, active_provider = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
-    if active_provider not in used_providers: used_providers.append(active_provider)
+    if not selected:
+        raise RuntimeError("No non-overlapping candidates passed validation.")
+    selected,review_cycles,review_issues,final_provider=_review_and_repair(
+        selected,cues,minimum,maximum,provider="openai"
+    )
     shorts=[]
     for item in selected:
         subs=_subtitles(cues,item["start_seconds"],item["end_seconds"])
-        if not subs: raise RuntimeError("Selected clip has no SBV subtitles; refusing empty captions.")
+        if not subs:
+            raise RuntimeError("Selected clip has no SBV subtitles; refusing empty captions.")
         shorts.append({"start_seconds":item["start_seconds"],"end_seconds":item["end_seconds"],
                        "title":item["title"],"description":item["description"],"subtitles":subs})
     manifest={"shorts":shorts}
     Path(output_path).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-            "reviewed_batch_count":reviewed_batches,"providers":used_providers,
-            "final_review_provider":active_provider,"final_review_cycles":review_cycles,
+            "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+            "final_review_provider":final_provider,"final_review_cycles":review_cycles,
             "candidate_count":len(candidates),"selected_count":len(shorts),
             "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","scores","reason","reviewers")} for x in selected],
             "warnings":review_issues}
