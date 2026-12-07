@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from src.sbv_json_creator import parse_sbv, make_batches, _subtitles, _candidate, _select, PROVIDERS, _generate_with_fallback
+from src.sbv_json_creator import parse_sbv, make_batches, make_candidate_windows, _subtitles, _candidate, _select, PROVIDERS, _generate_with_fallback
 
 class SBVTests(unittest.TestCase):
     def test_parse_multiline_and_ms(self):
@@ -38,6 +38,19 @@ class SBVTests(unittest.TestCase):
         batches=make_batches(cues,600)
         self.assertEqual(len(batches),9)
         self.assertEqual(sum(map(len,batches)),len(cues))
+
+
+    def test_candidate_windows_overlap_and_preserve_all_cues(self):
+        cues=[{"start":i*10.0,"end":i*10.0+2,"text":str(i)} for i in range(80)]
+        windows=make_candidate_windows(cues,window_seconds=360,step_seconds=180)
+        self.assertGreater(len(windows),2)
+        self.assertEqual({id(c) for w in windows for c in w},{id(c) for c in cues})
+        self.assertTrue(any(w[0]["start"] <= 170 and w[-1]["end"] >= 352 for w in windows))
+
+    def test_candidate_windows_reject_invalid_step(self):
+        cues=[{"start":0.0,"end":2.0,"text":"एक"}]
+        with self.assertRaises(ValueError):
+            make_candidate_windows(cues,window_seconds=180,step_seconds=240)
 
     def test_subtitles_are_verbatim_and_relative(self):
         cues=[{"start":10.0,"end":12.0,"text":"नमस्ते"},{"start":12.0,"end":16.0,"text":"भगवान शिव"}]
