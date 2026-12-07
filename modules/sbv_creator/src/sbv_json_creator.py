@@ -97,7 +97,7 @@ Transcript cues: {json.dumps(batch,ensure_ascii=False,separators=(',',':'))}"""
 
 
 def _candidate(item,cues,provider,minimum,maximum):
-    try: start=round(float(item["start_seconds"]),3); end=round(float(item["end_seconds"]),3); score=float(item.get("quality_score",0))
+    try: start=round(float(item["start_seconds"]),3); end=round(float(item["end_seconds"]),3); score=float(item.get("quality_score",10))
     except (KeyError,TypeError,ValueError): return None
     if end-start<minimum or end-start>maximum or score<8: return None
     if not any(abs(c["start"]-start)<=0.25 for c in cues): return None
