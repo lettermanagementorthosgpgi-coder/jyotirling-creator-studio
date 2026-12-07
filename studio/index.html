@@ -61,19 +61,19 @@ async function api(path,options={}){
 }
 async function connect(){
  const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
- try{const data=await api("/repos/"+OWNER+"/"+REPO);localStorage.setItem(TOKEN_STORAGE_KEY,candidate);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Token इस browser में save हो गया। अगली बार अपने-आप connect होगा।","ok");}
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);localStorage.setItem(TOKEN_STORAGE_KEY,candidate);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Token इस browser में save हो गया। अगली बार अपने-आप connect होगा।","ok");resumeActiveSbvResearch();}
  catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);status("connection",e.message,"err");}
 }
 function clearToken(){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token इस browser से clear कर दिया गया।");}
 async function restoreSavedToken(){
  const saved=localStorage.getItem(TOKEN_STORAGE_KEY);if(!saved)return;
  token=saved;$("pat").value=saved;status("connection","Saved token मिल गया। GitHub connection verify हो रहा है…");
- try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Saved token automatically restored.","ok");}
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Saved token automatically restored.","ok");resumeActiveSbvResearch();}
  catch(e){token="";localStorage.removeItem(TOKEN_STORAGE_KEY);$("pat").value="";status("connection","Saved token अब मान्य नहीं है। कृपया नया token Connect करें।\n"+e.message,"err");}
 }
 async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function waitRun(file,after,statusId,timeout=240000){
+async function waitRun(file,after,statusId,timeout=240000,singleCheck=false){
  const started=Date.now();let lastMessage="";
  const labels=[
   [/Set up job/i,"GitHub job तैयार करना"],
@@ -126,6 +126,7 @@ async function waitRun(file,after,statusId,timeout=240000){
     }
    }catch(e){detail="Workflow चल रहा है। सभी चरणों की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
    if(detail!==lastMessage){status(statusId,detail);lastMessage=detail;}
+   if(singleCheck)return run;
    if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}
   }else{
    const msg="GitHub को workflow start करने की पुष्टि की प्रतीक्षा…";
@@ -134,6 +135,13 @@ async function waitRun(file,after,statusId,timeout=240000){
   await sleep(5000);
  }
  throw new Error("Workflow अभी पूरा नहीं हुआ। GitHub Actions में status देखें।");
+}
+async function resumeActiveSbvResearch(){
+ try{
+  const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/research-sbv.yml/runs?branch=main&event=workflow_dispatch&per_page=5");
+  const run=(q.workflow_runs||[]).find(x=>x.status==="in_progress");
+  if(run)await waitRun("research-sbv.yml",Date.parse(run.created_at),"shortStatus",10000,true);
+ }catch(e){console.warn("Could not resume active SBV progress:",e);}
 }
 function newRequestId(){const d=new Date(),p=n=>String(n).padStart(2,"0");return "req-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+Math.random().toString(36).slice(2,7);}
 const PLAYLISTS={bhagavad_gita:"PLT3G-EjFKuSs",shiv_puran:"PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3"};
