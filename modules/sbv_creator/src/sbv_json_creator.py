@@ -87,17 +87,14 @@ def _json(raw):
     return result
 
 def _prompt(batch, number, total, minimum, maximum):
-    return f"""You independently select YouTube Shorts from a Hindi spiritual discourse.
-Transcript batch {number}/{total}. Analyze every supplied timestamped SBV cue.
-SBV is authoritative for spoken words. Never invent, paraphrase, rewrite, or add speech.
-Find up to 4 self-contained clips of {minimum}-{maximum} seconds. Begin/end at natural thought boundaries;
-include setup and conclusion. Prefer compelling, emotional, practical, explanatory or spiritually meaningful passages.
-Reject greetings, dead air, weak introductions, incomplete questions, mid-sentence cuts and context-dependent fragments.
-Do not force a target count. Use only supplied timestamps.
-Return ONLY JSON: {{"candidates":[{{"start_seconds":12.3,"end_seconds":39.8,"title":"Clickable Hindi title","description":"Accurate concise description","quality_score":9.2,"reason":"Why complete and compelling"}}]}}
-Score 0-10 for completeness, hook, value, context independence and faithful meaning.
-Do not output subtitles; Python will reconstruct them verbatim from SBV.
-Transcript cues: {json.dumps(batch,ensure_ascii=False,separators=(",",":"))}"""
+    return f"""You are an expert Hindi spiritual-discourse Shorts editor. Analyze every supplied timestamped SBV cue in batch {number}/{total}.
+SBV is the only authority for spoken words. Never invent, paraphrase, rewrite, or add speech.
+Find up to 4 complete, self-contained clips of {minimum}-{maximum} seconds. Start and end only at natural sentence/thought boundaries; include necessary setup and conclusion. Never cut an unfinished sentence or idea. Reject context-dependent fragments and duplicates.
+Prioritize genuine knowledge and practical usefulness to viewers, then audience relevance, clear explanation, fresh perspective, memorable presentation and an engaging hook. Do not optimize only for virality. Never invent scripture, quotations, dialogue, or religious context. If context is uncertain, do not select it.
+Return ONLY JSON: {{"candidates":[{{"start_seconds":120.0,"end_seconds":190.0,"title":"Hindi title","description":"Accurate concise description","reason":"Why complete, accurate and useful","scores":{{"hook":0.8,"audience_relevance":0.8,"discussion_potential":0.6,"accurate_knowledge":1.3,"practical_usefulness":1.4,"new_perspective":0.9,"complete_thought":1.0,"clarity":0.7,"creativity":0.7,"duration_fit":0.4}}}}]}}
+Each score must be between 0 and its maximum: hook 1.25, audience_relevance 1.00, discussion_potential 0.75, accurate_knowledge 1.50, practical_usefulness 1.50, new_perspective 1.00, complete_thought 1.00, clarity 0.75, creativity 0.75, duration_fit 0.50. Their sum is the score out of 10. Never inflate scores. A candidate must score at least 8/10, and complete_thought must be 1.0. Do not output subtitles; Python reconstructs them verbatim from SBV. Use exact cue-boundary timestamps from the supplied transcript.
+Transcript cues: {json.dumps(batch,ensure_ascii=False,separators=(',',':'))}"""
+
 
 def _candidate(item,cues,provider,minimum,maximum):
     try: start=round(float(item["start_seconds"]),3); end=round(float(item["end_seconds"]),3); score=float(item.get("quality_score",0))
@@ -107,8 +104,20 @@ def _candidate(item,cues,provider,minimum,maximum):
     if not any(abs(c["end"]-end)<=0.25 for c in cues): return None
     title=str(item.get("title","")).strip(); desc=str(item.get("description","")).strip(); reason=str(item.get("reason","")).strip()
     if not title or not desc or not reason: return None
+    scores=item.get("scores", {})
+    if not isinstance(scores,dict): return None
+    limits={"hook":1.25,"audience_relevance":1.0,"discussion_potential":0.75,"accurate_knowledge":1.5,
+            "practical_usefulness":1.5,"new_perspective":1.0,"complete_thought":1.0,"clarity":0.75,
+            "creativity":0.75,"duration_fit":0.5}
+    try:
+        normalized={k:float(scores[k]) for k in limits}
+    except (KeyError,TypeError,ValueError):
+        return None
+    if any(v<0 or v>limits[k] for k,v in normalized.items()): return None
+    score=round(sum(normalized.values()),2)
+    if score<8 or normalized["complete_thought"]<1.0: return None
     return {"start_seconds":start,"end_seconds":end,"title":title[:100],"description":desc[:1200],
-            "quality_score":min(10,score),"reason":reason[:1000],"provider":provider}
+            "quality_score":score,"scores":normalized,"reason":reason[:1000],"provider":provider}
 
 def _subtitles(cues,start,end):
     out=[]
@@ -125,7 +134,7 @@ def _select(candidates,count):
     for items in groups.values():
         best=max(items,key=lambda x:x["quality_score"]); reviewers=sorted({x["provider"] for x in items})
         merged.append({**best,"reviewers":reviewers,"quality_score":round(min(10,best["quality_score"]+0.25*(len(reviewers)-1)),2)})
-    merged.sort(key=lambda x:(len(x["reviewers"]),x["quality_score"]),reverse=True)
+    merged.sort(key=lambda x:(x["quality_score"],len(x["reviewers"])),reverse=True)
     chosen=[]; seen_titles=set()
     for item in merged:
         s,e=item["start_seconds"],item["end_seconds"]
@@ -134,9 +143,9 @@ def _select(candidates,count):
         if any(s<old["end_seconds"] and e>old["start_seconds"] for old in chosen): continue
         chosen.append(item); seen_titles.add(title_key)
         if len(chosen)>=count: break
-    return sorted(chosen,key=lambda x:x["start_seconds"])
+    return chosen
 
-def create_manifest(sbv_path,output_path,count=10,minimum=10,maximum=60):
+def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     path=Path(sbv_path); cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
     if not os.getenv("OPENAI_API_KEY"):
@@ -190,7 +199,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=10,maximum=60):
     report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
             "reviewed_batch_count":reviewed_batches,"providers":["openai"],
             "candidate_count":len(candidates),"selected_count":len(shorts),
-            "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","reason","reviewers")} for x in selected],
+            "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","scores","reason","reviewers")} for x in selected],
             "warnings":[]}
     Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Manifest ready: {len(shorts)} Shorts from all {len(cues)} SBV cues, reviewed by OpenAI.",flush=True)
