@@ -1,4 +1,4 @@
-name: Creator Studio — Research SBV (OpenAI first, Cloudflare fallback)
+name: Creator Studio — Research SBV and Save Manifest
 
 on:
   workflow_dispatch:
@@ -54,13 +54,10 @@ jobs:
           PYTHONPATH: modules/sbv_creator
         run: python -m unittest discover -s modules/sbv_creator/tests -v
 
-      - name: Research complete SBV with OpenAI first and Cloudflare fallback
+      - name: Research complete SBV with OpenAI only
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL }}
           SBV_BATCH_SECONDS: "600"
           AI_MIN_INTERVAL_SECONDS: "120"
           AI_MAX_RETRIES: "3"
@@ -102,7 +99,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$RELEASE_TAG" shorts_manifest.json sbv_review_report.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" shorts_manifest.json --repo "$GITHUB_REPOSITORY" --clobber
           echo "Only shorts_manifest.json was added/replaced. Existing source.mp4 and every other Release asset were preserved."
 
       - name: Retain research report
