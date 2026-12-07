@@ -76,17 +76,31 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitRun(file,after,statusId,timeout=240000){
  const started=Date.now();let lastMessage="";
  const labels=[
-  [/Set up job|checkout/i,"GitHub job तैयार हो रहा है"],
-  [/setup-python|Install SBV Creator dependencies/i,"Python और आवश्यक libraries तैयार की जा रही हैं"],
-  [/Download and validate one SBV/i,"Release से SBV डाउनलोड और जाँच की जा रही है"],
-  [/Run SBV validation tests/i,"SBV validation tests चल रहे हैं"],
-  [/Research complete SBV with OpenAI/i,"OpenAI पूरी SBV का अध्ययन करके सर्वोत्तम Shorts चुन रहा है"],
-  [/Validate the manifest contract/i,"तैयार JSON की संरचना और नियम जाँचे जा रहे हैं"],
-  [/Add or replace only shorts_manifest.json/i,"नया shorts_manifest.json Release में सुरक्षित किया जा रहा है"],
-  [/Retain research report/i,"Research report Release में सुरक्षित की जा रही है"],
-  [/Post Run|Complete job/i,"अंतिम सफाई और job पूरा किया जा रहा है"]
+  [/Set up job/i,"GitHub job तैयार करना"],
+  [/checkout/i,"Repository का code प्राप्त करना"],
+  [/setup-python/i,"Python environment तैयार करना"],
+  [/Install SBV Creator dependencies/i,"SBV Creator की आवश्यक libraries install करना"],
+  [/Install SBV dependencies/i,"SBV की आवश्यक libraries install करना"],
+  [/Download and validate one SBV/i,"Release से SBV डाउनलोड करना और file जाँचना"],
+  [/Run SBV validation tests/i,"SBV validation tests चलाना"],
+  [/Research complete SBV with OpenAI/i,"OpenAI से पूरी SBV का अध्ययन और Shorts का चयन"],
+  [/Validate the manifest contract/i,"JSON Manifest के format और सभी नियम जाँचना"],
+  [/Add or replace only shorts_manifest.json/i,"Release में shorts_manifest.json बनाना / पुरानी file बदलना"],
+  [/Retain research report/i,"Research report को Release में सुरक्षित करना"],
+  [/cleanup|Complete job|Post Run/i,"अंतिम सफाई और workflow बंद करना"],
+  [/Configure GitHub Pages/i,"GitHub Pages configure करना"],
+  [/Upload dashboard site/i,"Dashboard files upload करना"],
+  [/Deploy dashboard/i,"Dashboard को live deploy करना"],
+  [/Run Facebook safety and storage tests/i,"Facebook safety और storage tests चलाना"],
+  [/Compile all copied Python source files/i,"Python files की syntax जाँचना"],
+  [/Syntax-check local dashboard JavaScript/i,"Dashboard JavaScript की syntax जाँचना"],
+  [/Run SBV Creator tests/i,"SBV Creator के tests चलाना"],
+  [/Test Shiva Purana online chapter/i,"Shiva Purana chapter-source verification test"],
+  [/Run AI Manager tests/i,"AI Manager tests चलाना"],
+  [/Render both approved master templates/i,"दोनों approved thumbnail templates जाँचना"]
  ];
- const hindiStep=name=>{const found=labels.find(([re])=>re.test(name||""));return found?found[1]:("अब चल रहा है: "+(name||"GitHub workflow step"));};
+ const hindiStep=name=>{const found=labels.find(([re])=>re.test(name||""));return found?found[1]:(name||"GitHub workflow step");};
+ const stepMark=step=>step.status==="completed"?(step.conclusion==="success"?"✓":step.conclusion==="skipped"?"—":"✕"):step.status==="in_progress"?"▶":"…";
  while(Date.now()-started<timeout){
   const q=await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/runs?branch=main&event=workflow_dispatch&per_page=10");
   const run=(q.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=after-15000);
@@ -96,15 +110,21 @@ async function waitRun(file,after,statusId,timeout=240000){
     "\n"+run.html_url;
    try{
     const jobs=await api("/repos/"+OWNER+"/"+REPO+"/actions/runs/"+run.id+"/jobs?per_page=20");
-    const job=(jobs.jobs||[]).find(j=>j.status==="in_progress")||(jobs.jobs||[]).slice(-1)[0];
+    const allJobs=jobs.jobs||[];
+    const job=allJobs.find(j=>j.status==="in_progress")||allJobs.find(j=>j.conclusion==="failure")||allJobs[allJobs.length-1];
     if(job){
-     const step=(job.steps||[]).find(s=>s.status==="in_progress")||(job.steps||[]).filter(s=>s.status==="completed").slice(-1)[0];
-     if(step)detail="कार्य प्रगति में है — "+hindiStep(step.name)+(step.status==="completed"?" ✓":"")+
-      "\nJob: "+job.name+" | Step "+(step.number||"")+
-      "\nRun #"+run.run_number+" | "+run.html_url;
-     else detail="GitHub Actions job शुरू हो रहा है…\nRun #"+run.run_number+" | "+run.html_url;
+     const steps=job.steps||[];
+     const active=steps.find(x=>x.status==="in_progress");
+     const failed=steps.find(x=>x.conclusion==="failure");
+     const current=active||failed||steps.filter(x=>x.status==="completed").slice(-1)[0];
+     const heading=active?"अभी चल रहा है: ":failed?"यह चरण असफल हुआ: ":"अंतिम पूरा चरण: ";
+     const checklist=steps.map(x=>stepMark(x)+" "+hindiStep(x.name)+(x.status==="in_progress"?" — जारी है":x.status==="completed"?(x.conclusion==="success"?" — सफल":x.conclusion==="skipped"?" — छोड़ा गया":" — "+(x.conclusion||"समाप्त")):" — प्रतीक्षा में")).join("\n");
+     detail=(active||failed?heading:"प्रगति: ")+(current?hindiStep(current.name):"GitHub job शुरू हो रहा है")+
+      "\nJob: "+job.name+" | "+job.status+(job.conclusion?" / "+job.conclusion:"")+
+      "\n\nचरण-दर-चरण स्थिति:\n"+checklist+
+      "\n\nRun #"+run.run_number+" | "+run.html_url;
     }
-   }catch(e){detail="Workflow चल रहा है। Step की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
+   }catch(e){detail="Workflow चल रहा है। सभी चरणों की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
    if(detail!==lastMessage){status(statusId,detail);lastMessage=detail;}
    if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}
   }else{
