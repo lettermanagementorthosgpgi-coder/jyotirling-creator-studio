@@ -167,7 +167,7 @@ async function previewShortVideo(item,holder,button){
 async function loadShorts(){
  try{
   const rel=await getRelease(),assets=rel.assets||[],sidecars=assets.filter(a=>/^short_\d+_metadata\.json$/i.test(a.name)),reportAsset=assets.find(a=>a.name==="sbv_review_report.json");
-  if(!sidecars.length)throw new Error("short_XX_metadata.json नहीं मिला। पहले Shorts rendering पूरा करें।");
+  if(!sidecars.length&&!reportAsset)throw new Error("SBV ranking report या rendered Shorts metadata नहीं मिला। पहले SBV research चलाएं।");
   const cards=[];for(const a of sidecars){const meta=JSON.parse(await assetText(a)),m=a.name.match(/short_(\d+)_metadata\.json/i),num=m?m[1]:"",zip=assets.find(z=>z.name.toLowerCase()===("short_"+num+"_package.zip").toLowerCase());cards.push({num,meta,zip,previewed:false});}
   const box=$("shortCards");box.innerHTML="";
   if(reportAsset){
