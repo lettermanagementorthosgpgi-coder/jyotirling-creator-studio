@@ -4,7 +4,33 @@ from pathlib import Path
 from .ai_providers import generate
 
 TS = re.compile(r"^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$")
-PROVIDERS = ("openai",)
+PROVIDERS = ("openai", "cloudflare")
+
+
+def _generate_with_fallback(primary_provider, prompt):
+    """Try OpenAI first; switch to Cloudflare immediately if OpenAI cannot serve."""
+    try:
+        raw, model, usage = generate(primary_provider, prompt)
+        return raw, model, usage, primary_provider
+    except Exception as primary_error:
+        if primary_provider == "cloudflare":
+            raise
+        print(
+            f"OpenAI unavailable ({type(primary_error).__name__}: {primary_error}). "
+            "Switching immediately to Cloudflare Workers AI.",
+            flush=True,
+        )
+        try:
+            raw, model, usage = generate("cloudflare", prompt)
+            print(f"Cloudflare fallback active ({model}).", flush=True)
+            return raw, model, usage, "cloudflare"
+        except Exception as fallback_error:
+            raise RuntimeError(
+                "Both AI providers failed. OpenAI: "
+                + str(primary_error)[:700]
+                + " | Cloudflare: " + str(fallback_error)[:700]
+            ) from fallback_error
+
 
 def _sec(h,m,s,ms):
     return int(h)*3600 + int(m)*60 + int(s) + int(str(ms).ljust(3,"0")[:3])/1000
@@ -145,7 +171,7 @@ def _select(candidates,count):
         if len(chosen)>=count: break
     return chosen
 
-def _review_and_repair(selected, cues, minimum, maximum):
+def _review_and_repair(selected, cues, minimum, maximum, provider="openai"):
     """AI final review; allow at most three review/repair cycles. SBV remains authoritative."""
     current=[dict(x) for x in selected]
     last_issues=[]
@@ -162,7 +188,7 @@ Do not rewrite or fabricate spoken words. Do not claim to inspect video/audio. Y
 For each index return approved (true/false), issues (array), revised_title, revised_description, revised_start_seconds, revised_end_seconds. Leave revisions null if not needed.
 Return ONLY JSON: {{"reviews":[{{"index":1,"approved":true,"issues":[],"revised_title":null,"revised_description":null,"revised_start_seconds":null,"revised_end_seconds":null}}]}}
 Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separators=(',',':'))}"""
-        raw,model,_usage=generate("openai",prompt)
+        raw,model,_usage=generate(provider,prompt)
         reviews=_json(raw).get("reviews",[])
         if not isinstance(reviews,list) or len(reviews)!=len(current):
             raise RuntimeError("AI final review returned an incomplete review list; refusing to publish.")
@@ -209,21 +235,24 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
         raise RuntimeError("OPENAI_API_KEY is required; this workflow uses OpenAI only.")
 
     candidates=[]; failures=[]; reviewed_batches=0
+    active_provider = "openai"
+    used_providers = []
     for n,batch in enumerate(batches,1):
         print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with OpenAI.",flush=True)
         try:
-            raw,model,_usage=generate("openai",_prompt(batch,n,len(batches),minimum,maximum))
+            raw,model,_usage,active_provider=_generate_with_fallback(active_provider,_prompt(batch,n,len(batches),minimum,maximum))
+            if active_provider not in used_providers: used_providers.append(active_provider)
             items=_json(raw).get("candidates",[])
             if not isinstance(items,list): raise ValueError("AI candidates must be a list.")
             accepted=0
             for item in items:
                 if isinstance(item,dict):
-                    found=_candidate(item,batch,"openai",minimum,maximum)
+                    found=_candidate(item,batch,active_provider,minimum,maximum)
                     if found: found["model"]=model; candidates.append(found); accepted+=1
             reviewed_batches+=1
             print(f"openai ({model}): {accepted} candidate(s).",flush=True)
         except Exception as exc:
-            message=f"openai batch {n}: {type(exc).__name__}: {exc}"
+            message=f"{active_provider} batch {n}: {type(exc).__name__}: {exc}"
             failures.append(message)
             print("WARNING: "+message,flush=True)
             # OpenAI is the sole reviewer. Stop on the first failure rather than
@@ -232,7 +261,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
 
     if failures or reviewed_batches != len(batches):
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-                "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+                "reviewed_batch_count":reviewed_batches,"providers":used_providers,
                 "candidate_count":len(candidates),"selected_count":0,
                 "warnings":failures,"status":"incomplete_openai_review"}
         Path("sbv_review_report.json").write_text(
@@ -245,6 +274,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     if not candidates: raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
     selected=_select(candidates,count)
     if not selected: raise RuntimeError("No non-overlapping candidates passed validation.")
+    selected, review_cycles, review_issues = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
     shorts=[]
     for item in selected:
         subs=_subtitles(cues,item["start_seconds"],item["end_seconds"])
@@ -254,10 +284,11 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     manifest={"shorts":shorts}
     Path(output_path).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-            "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+            "reviewed_batch_count":reviewed_batches,"providers":used_providers,
+            "final_review_provider":active_provider,"final_review_cycles":review_cycles,
             "candidate_count":len(candidates),"selected_count":len(shorts),
             "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","scores","reason","reviewers")} for x in selected],
-            "warnings":[]}
+            "warnings":review_issues}
     Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Manifest ready: {len(shorts)} Shorts from all {len(cues)} SBV cues, reviewed by OpenAI.",flush=True)
     return manifest
