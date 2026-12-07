@@ -2,6 +2,7 @@
 import json, os, re
 from pathlib import Path
 from .ai_providers import generate
+from .quality_gate import validate_clip_text, find_near_duplicate_clips
 
 TS = re.compile(r"^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$")
 PROVIDERS = ("openai",)
@@ -311,12 +312,50 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
         )
     if not candidates:
         raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
-    selected=_select(candidates,count)
+    # Independent deterministic gate: do not trust model self-scoring alone.
+    eligible=[]
+    rejected=[]
+    for item in candidates:
+        issues=validate_clip_text(cues,item["start_seconds"],item["end_seconds"])
+        if issues:
+            rejected.append({"title":item["title"],"start_seconds":item["start_seconds"],
+                             "end_seconds":item["end_seconds"],"issues":issues})
+        else:
+            eligible.append(item)
+    duplicate_pairs=find_near_duplicate_clips(eligible,cues)
+    duplicate_losers=set()
+    for left,right in duplicate_pairs:
+        # Keep the stronger candidate; never discard both members of a duplicate pair.
+        loser = right if eligible[left]["quality_score"] >= eligible[right]["quality_score"] else left
+        duplicate_losers.add(loser)
+    deduplicated=[]
+    for idx,item in enumerate(eligible):
+        if idx in duplicate_losers:
+            rejected.append({"title":item["title"],"start_seconds":item["start_seconds"],
+                             "end_seconds":item["end_seconds"],
+                             "issues":["Transcript substantially duplicates a higher-ranked candidate."]})
+        else:
+            deduplicated.append(item)
+    selected=_select(deduplicated,count)
     if not selected:
-        raise RuntimeError("No non-overlapping candidates passed validation.")
+        report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
+                "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+                "candidate_count":len(candidates),"eligible_candidate_count":len(deduplicated),
+                "selected_count":0,"deterministic_rejections":rejected,
+                "status":"no_candidates_passed_deterministic_quality_gate"}
+        Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        raise RuntimeError("No candidates passed the independent transcript completeness and duplicate checks.")
     selected,review_cycles,review_issues,final_provider=_review_and_repair(
         selected,cues,minimum,maximum,provider="openai"
     )
+    final_rejections=[]
+    for item in selected:
+        issues=validate_clip_text(cues,item["start_seconds"],item["end_seconds"])
+        if issues:
+            final_rejections.append({"title":item["title"],"issues":issues})
+    if final_rejections:
+        raise RuntimeError("Final review proposed Shorts that failed deterministic transcript checks; publishing blocked: "
+                           +json.dumps(final_rejections,ensure_ascii=False)[:2500])
     shorts=[]
     for item in selected:
         subs=_subtitles(cues,item["start_seconds"],item["end_seconds"])
@@ -329,7 +368,8 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
             "reviewed_batch_count":reviewed_batches,"providers":["openai"],
             "final_review_provider":final_provider,"final_review_cycles":review_cycles,
-            "candidate_count":len(candidates),"selected_count":len(shorts),
+            "candidate_count":len(candidates),"eligible_candidate_count":len(deduplicated),
+            "deterministic_rejections":rejected,"selected_count":len(shorts),
             "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","scores","reason","reviewers")} for x in selected],
             "warnings":review_issues}
     Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
