@@ -232,7 +232,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     path=Path(sbv_path); cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
     if not os.getenv("OPENAI_API_KEY"):
-        raise RuntimeError("OPENAI_API_KEY is required; this workflow uses OpenAI only.")
+        raise RuntimeError("OPENAI_API_KEY is required; this workflow requires OpenAI as the primary provider and Cloudflare as fallback.")
 
     candidates=[]; failures=[]; reviewed_batches=0
     active_provider = "openai"
@@ -250,7 +250,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
                     found=_candidate(item,batch,active_provider,minimum,maximum)
                     if found: found["model"]=model; candidates.append(found); accepted+=1
             reviewed_batches+=1
-            print(f"openai ({model}): {accepted} candidate(s).",flush=True)
+            print(f"{active_provider} ({model}): {accepted} candidate(s).",flush=True)
         except Exception as exc:
             message=f"{active_provider} batch {n}: {type(exc).__name__}: {exc}"
             failures.append(message)
@@ -263,12 +263,12 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
                 "reviewed_batch_count":reviewed_batches,"providers":used_providers,
                 "candidate_count":len(candidates),"selected_count":0,
-                "warnings":failures,"status":"incomplete_openai_review"}
+                "warnings":failures,"status":"incomplete_ai_review"}
         Path("sbv_review_report.json").write_text(
             json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
         )
         raise RuntimeError(
-            "OpenAI review incomplete; manifest generation and publishing are blocked. "
+            "AI review incomplete; manifest generation and publishing are blocked. "
             + (" | ".join(failures[:8]) if failures else "Not all transcript batches were reviewed.")
         )
     if not candidates: raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
