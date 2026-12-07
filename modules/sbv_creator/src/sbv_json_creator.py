@@ -275,6 +275,7 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     selected=_select(candidates,count)
     if not selected: raise RuntimeError("No non-overlapping candidates passed validation.")
     selected, review_cycles, review_issues, active_provider = _review_and_repair(selected, cues, minimum, maximum, provider=active_provider)
+    if active_provider not in used_providers: used_providers.append(active_provider)
     shorts=[]
     for item in selected:
         subs=_subtitles(cues,item["start_seconds"],item["end_seconds"])
