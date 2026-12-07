@@ -73,7 +73,7 @@ def _generate_once(provider, prompt):
         account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
         if not token or not account_id:
             raise RuntimeError("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required")
-        model = os.getenv("CLOUDFLARE_MODEL") or "@cf/meta/llama-3.2-1b-instruct"
+        model = os.getenv("CLOUDFLARE_MODEL") or "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
         data = _post(
             f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}",
             {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
