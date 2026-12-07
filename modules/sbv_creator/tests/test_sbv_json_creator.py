@@ -45,8 +45,14 @@ class SBVTests(unittest.TestCase):
 
     def test_candidate_duration_guard(self):
         cues=[{"start":10.0,"end":20.0,"text":"विचार"}]
-        item={"start_seconds":10,"end_seconds":20,"quality_score":9,"title":"शीर्षक","description":"विवरण","reason":"पूर्ण"}
-        self.assertIsNotNone(_candidate(item,cues,"openai",10,60)); item["end_seconds"]=80
-        self.assertIsNone(_candidate(item,cues,"openai",10,60))
+        item={"start_seconds":10,"end_seconds":70,"title":"शीर्षक","description":"विवरण","reason":"पूर्ण",
+              "scores":{"hook":1.0,"audience_relevance":1.0,"discussion_potential":0.75,
+                        "accurate_knowledge":1.5,"practical_usefulness":1.5,"new_perspective":1.0,
+                        "complete_thought":1.0,"clarity":0.75,"creativity":0.75,"duration_fit":0.5}}
+        self.assertIsNotNone(_candidate(item,cues,"openai",50,180))
+        item["end_seconds"]=40
+        self.assertIsNone(_candidate(item,cues,"openai",50,180))
+        item["end_seconds"]=70; item["scores"]["complete_thought"]=0.5
+        self.assertIsNone(_candidate(item,cues,"openai",50,180))
 
 if __name__=="__main__": unittest.main()
