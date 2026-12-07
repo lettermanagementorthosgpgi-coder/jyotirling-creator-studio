@@ -56,11 +56,11 @@ async function api(path,options={}){
 }
 async function connect(){
  const candidate=$("pat").value.trim();if(!candidate){status("connection","Token भरें।","err");return;}token=candidate;
- try{const data=await api("/repos/"+OWNER+"/"+REPO);status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Repository access verified. Workflow permission will be checked when needed.","ok");}
- catch(e){token="";status("connection",e.message,"err");}
+ try{const data=await api("/repos/"+OWNER+"/"+REPO);await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/research-sbv.yml");status("connection","Connected: "+data.full_name+" | "+data.visibility+" | Repository access and Actions workflow read access verified. Dispatch write access is confirmed when a workflow is started.","ok");}
+ catch(e){token="";const msg=e.message.includes("GitHub API 403")?"GitHub repository access मिला, लेकिन Actions workflow access नहीं मिला। इस repository के Fine-grained PAT में Actions: Read and write जाँचें।\n"+e.message:e.message;status("connection",msg,"err");}
 }
 function clearToken(){token="";$("pat").value="";status("connection","Token cleared from this page's memory.");}
-async function dispatch(file,inputs){return api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}
+async function dispatch(file,inputs){try{return await api("/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+file+"/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs})});}catch(e){if(e.message.includes("GitHub API 403"))throw new Error("Workflow Dispatch अस्वीकृत (403)। Repository token में Actions: Read and write permission और इसी repository का access जाँचें। Repository access अकेले पर्याप्त नहीं है।\n"+e.message);throw e;}}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitRun(file,after,statusId,timeout=240000){
  const started=Date.now();
