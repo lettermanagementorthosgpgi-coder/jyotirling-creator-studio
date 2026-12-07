@@ -99,7 +99,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$RELEASE_TAG" shorts_manifest.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" shorts_manifest.json sbv_review_report.json --repo "$GITHUB_REPOSITORY" --clobber
           echo "Only shorts_manifest.json was added/replaced. Existing source.mp4 and every other Release asset were preserved."
 
       - name: Retain research report
