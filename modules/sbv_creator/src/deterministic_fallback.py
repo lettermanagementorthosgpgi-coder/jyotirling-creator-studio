@@ -5,9 +5,9 @@ uses conservative punctuation-based sentence boundaries, and records that
 human semantic review is required because no AI semantic understanding exists.
 """
 import re
-from .quality_gate import validate_clip_text, find_near_duplicate_clips
+from .quality_gate import validate_clip_text
 
-_END = re.compile(r"(?:[।.!?॥]|…|\\?)['\"”’)]*$")
+_END = re.compile(r"(?:[।.!?॥]|…)['\"”’)]*$")
 _CONNECTOR_START = re.compile(r"^(?:और|लेकिन|क्योंकि|कि|तो|यदि|अगर|जब|तथा|अथवा)\\b")
 _CONNECTOR_END = re.compile(r"(?:और|लेकिन|क्योंकि|कि|तो|यदि|अगर|जब|ताकि|जिससे|जिसका|जिसकी|जैसे)$")
 _WORD = re.compile(r"[\\wँ-ॿ]+", re.UNICODE)
