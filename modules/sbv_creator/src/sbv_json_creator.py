@@ -264,7 +264,7 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
                        +json.dumps(last_issues,ensure_ascii=False)[:3000])
 
 
-def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
+def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180):
     path=Path(sbv_path)
     cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
@@ -375,3 +375,64 @@ def create_manifest(sbv_path,output_path,count=10,minimum=50,maximum=180):
     Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Manifest ready: {len(shorts)} Shorts from all {len(cues)} SBV cues, reviewed by OpenAI.",flush=True)
     return manifest
+
+
+
+def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
+    """AI-first research with deterministic fallback on any AI/review failure.
+
+    Invalid SBV input is never silently papered over. If the source parses,
+    AI is attempted first. If AI is missing, rate-limited, unavailable, returns
+    malformed data, or fails final review, the deterministic engine is used.
+    The deterministic report clearly flags mandatory human semantic review.
+    """
+    path = Path(sbv_path)
+    # Parse once before the AI attempt: corrupted source must fail, not be hidden.
+    cues = parse_sbv(path.read_text(encoding="utf-8-sig"))
+    try:
+        manifest = _create_manifest_ai(
+            sbv_path, output_path, count=count, minimum=minimum, maximum=maximum
+        )
+        report_path = Path("sbv_review_report.json")
+        if report_path.exists():
+            try:
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+            except Exception:
+                report = {}
+            report["mode"] = "ai_success"
+            report["ai_used"] = True
+            report["human_semantic_review_required"] = True
+            report["fallback_used"] = False
+            report_path.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+        return manifest
+    except Exception as ai_error:
+        print(
+            "AI research/review failed; switching to deterministic SBV fallback. "
+            f"Reason: {type(ai_error).__name__}: {ai_error}",
+            flush=True,
+        )
+        from .deterministic_fallback import build_fallback_manifest
+        manifest, report = build_fallback_manifest(
+            cues, count=count, minimum=minimum, maximum=maximum
+        )
+        report["ai_used"] = False
+        report["fallback_used"] = True
+        report["ai_failure"] = f"{type(ai_error).__name__}: {str(ai_error)[:1200]}"
+        report["mode"] = "deterministic_fallback_after_ai_failure"
+        Path(output_path).write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        Path("sbv_review_report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        print(
+            f"Fallback manifest ready: {len(manifest['shorts'])} Shorts. "
+            "Human semantic review is required before publishing.",
+            flush=True,
+        )
+        return manifest
