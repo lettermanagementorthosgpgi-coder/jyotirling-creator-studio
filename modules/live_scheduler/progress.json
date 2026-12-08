@@ -294,6 +294,17 @@
           "Gita explanation"
         ]
       }
+    },
+    "req-20261208-133949-eovec": {
+      "request_id": "req-20261208-133949-eovec",
+      "programme": "shivpuran",
+      "topic": "Rudra Sanhita Khand 5 Tulsi ka Vishnu ji ko shap   Adhyay 40",
+      "title": "शिव पुराण | शंखचूड़ की मृत्यु और विष्णु की छलकारी | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-09T07:45:00+05:30",
+      "broadcast_id": "wqH-ue23kMg",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261208-133949-eovec.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-08T13:49:38.361673+05:30"
     }
   }
 }
