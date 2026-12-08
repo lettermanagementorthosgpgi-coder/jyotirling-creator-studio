@@ -54,7 +54,7 @@ jobs:
           PYTHONPATH: modules/sbv_creator
         run: python -m unittest discover -s modules/sbv_creator/tests -v
 
-      - name: Research complete SBV with OpenAI only
+      - name: AI-first SBV research with automatic deterministic fallback
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
