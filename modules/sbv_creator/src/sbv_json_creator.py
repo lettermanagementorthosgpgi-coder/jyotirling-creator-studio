@@ -116,9 +116,9 @@ def _json(raw):
     return result
 
 def _generate_validated_json(primary_provider, prompt, required_key, validator):
-    """Use OpenAI only; repair malformed JSON with the same provider."""
+    """Repair malformed JSON using the same selected AI provider."""
     errors = []
-    provider = "openai"
+    provider = primary_provider
     for attempt in range(3):
         raw = ""
         try:
@@ -128,13 +128,13 @@ def _generate_validated_json(primary_provider, prompt, required_key, validator):
                 raise ValueError(f"Missing required array: {required_key}")
             validator(payload)
             if attempt:
-                print(f"openai: JSON repair succeeded on attempt {attempt}.", flush=True)
+                print(f"{provider}: JSON repair succeeded on attempt {attempt}.", flush=True)
             return payload, model, provider
         except Exception as exc:
-            errors.append(f"openai attempt {attempt + 1}: {type(exc).__name__}: {exc}")
+            errors.append(f"{provider} attempt {attempt + 1}: {type(exc).__name__}: {exc}")
             if attempt == 2:
                 break
-            print(f"openai: invalid JSON/schema; repair {attempt + 1}/2.", flush=True)
+            print(f"{provider}: invalid JSON/schema; repair {attempt + 1}/2.", flush=True)
             prompt = (
                 "Repair the response below. Return only one valid JSON object matching "
                 f"the original task schema with top-level array '{required_key}'. "
@@ -142,7 +142,7 @@ def _generate_validated_json(primary_provider, prompt, required_key, validator):
                 f"Original task and schema:\n{prompt}\nValidation error: {exc}\n"
                 f"Invalid response:\n{str(raw)[:16000]}"
             )
-    raise RuntimeError("OpenAI JSON/schema validation failed after two repairs: " + " | ".join(errors)[:3000])
+    raise RuntimeError("AI JSON/schema validation failed after two repairs: " + " | ".join(errors)[:3000])
 def _prompt(batch, number, total, minimum, maximum):
     return f"""You are an expert Hindi spiritual-discourse Shorts editor. Analyze every supplied timestamped SBV cue in batch {number}/{total}.
 SBV is the only authority for spoken words. Never invent, paraphrase, rewrite, or add speech.
@@ -264,18 +264,18 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
                        +json.dumps(last_issues,ensure_ascii=False)[:3000])
 
 
-def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180):
+def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider=provider):
     path=Path(sbv_path)
     cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
-    if not os.getenv("OPENAI_API_KEY"):
-        raise RuntimeError("OPENAI_API_KEY is required; this workflow uses OpenAI only.")
+    if provider == "openai" and not os.getenv("OPENAI_API_KEY"):
+        raise RuntimeError("OPENAI_API_KEY is required for the OpenAI provider.")
 
     candidates=[]
     failures=[]
     reviewed_batches=0
     for n,batch in enumerate(batches,1):
-        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with OpenAI.",flush=True)
+        print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with AI provider.",flush=True)
         try:
             raw,model,_usage=generate("openai",_prompt(batch,n,len(batches),minimum,maximum))
             payload=_json(raw)
@@ -373,66 +373,66 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180):
             "selected":[{k:x[k] for k in ("start_seconds","end_seconds","title","quality_score","scores","reason","reviewers")} for x in selected],
             "warnings":review_issues}
     Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Manifest ready: {len(shorts)} Shorts from all {len(cues)} SBV cues, reviewed by OpenAI.",flush=True)
+    print(f"Manifest ready: {len(shorts)} Shorts from all {len(cues)} SBV cues, reviewed by the selected AI provider.",flush=True)
     return manifest
 
 
 
 def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
-    """AI-first research with deterministic fallback on any AI/review failure.
-
-    Invalid SBV input is never silently papered over. If the source parses,
-    AI is attempted first. If AI is missing, rate-limited, unavailable, returns
-    malformed data, or fails final review, the deterministic engine is used.
-    The deterministic report clearly flags mandatory human semantic review.
-    """
+    """Try OpenAI, then an on-runner local Ollama model, then deterministic Python."""
     path = Path(sbv_path)
-    # Parse once before the AI attempt: corrupted source must fail, not be hidden.
     cues = parse_sbv(path.read_text(encoding="utf-8-sig"))
-    try:
-        manifest = _create_manifest_ai(
-            sbv_path, output_path, count=count, minimum=minimum, maximum=maximum
-        )
-        report_path = Path("sbv_review_report.json")
-        if report_path.exists():
-            try:
-                report = json.loads(report_path.read_text(encoding="utf-8"))
-            except Exception:
-                report = {}
-            report["mode"] = "ai_success"
+    ai_failures = []
+
+    for provider in ("openai", "local"):
+        try:
+            print(f"Starting Shorts semantic research with provider: {provider}.", flush=True)
+            manifest = _create_manifest_ai(
+                sbv_path, output_path, count=count, minimum=minimum,
+                maximum=maximum, provider=provider
+            )
+            report_path = Path("sbv_review_report.json")
+            report = {}
+            if report_path.exists():
+                try:
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+                except Exception:
+                    report = {}
+            report["mode"] = f"{provider}_success"
             report["ai_used"] = True
+            report["ai_provider"] = provider
             report["human_semantic_review_required"] = True
             report["fallback_used"] = False
             report_path.write_text(
-                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
                 encoding="utf-8",
             )
-        return manifest
-    except Exception as ai_error:
-        print(
-            "AI research/review failed; switching to deterministic SBV fallback. "
-            f"Reason: {type(ai_error).__name__}: {ai_error}",
-            flush=True,
-        )
-        from .deterministic_fallback import build_fallback_manifest
-        manifest, report = build_fallback_manifest(
-            cues, count=count, minimum=minimum, maximum=maximum
-        )
-        report["ai_used"] = False
-        report["fallback_used"] = True
-        report["ai_failure"] = f"{type(ai_error).__name__}: {str(ai_error)[:1200]}"
-        report["mode"] = "deterministic_fallback_after_ai_failure"
-        Path(output_path).write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        Path("sbv_review_report.json").write_text(
-                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        print(
-            f"Fallback manifest ready: {len(manifest['shorts'])} Shorts. "
-            "Human semantic review is required before publishing.",
-            flush=True,
-        )
-        return manifest
+            print(f"Manifest created using {provider}: {len(manifest['shorts'])} Shorts.", flush=True)
+            return manifest
+        except Exception as ai_error:
+            message = f"{provider}: {type(ai_error).__name__}: {str(ai_error)[:1200]}"
+            ai_failures.append(message)
+            print(f"AI provider {provider} failed; moving to next fallback. {message}", flush=True)
+
+    from .deterministic_fallback import build_fallback_manifest
+    manifest, report = build_fallback_manifest(
+        cues, count=count, minimum=minimum, maximum=maximum
+    )
+    report["ai_used"] = False
+    report["fallback_used"] = True
+    report["ai_failure"] = " | ".join(ai_failures)[:3000]
+    report["mode"] = "deterministic_fallback_after_openai_and_local_ai_failure"
+    Path(output_path).write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    Path("sbv_review_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    print(
+        f"Deterministic fallback manifest ready: {len(manifest['shorts'])} Shorts. "
+        "Human semantic review is required before publishing.",
+        flush=True,
+    )
+    return manifest
