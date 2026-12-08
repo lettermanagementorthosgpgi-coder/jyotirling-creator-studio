@@ -286,7 +286,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     for n,batch in enumerate(batches,1):
         print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with AI provider.",flush=True)
         try:
-            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum,simple=(provider == "local"))
+            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum,simple=(provider == "local")))
             payload=_json(raw)
             items=payload.get("candidates",[])
             if not isinstance(items,list):
