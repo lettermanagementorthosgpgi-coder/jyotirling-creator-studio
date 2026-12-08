@@ -90,7 +90,7 @@ def _generate_once(provider, prompt):
         return result, model, {}
 
     if provider == "local":
-        model = os.getenv("LOCAL_AI_MODEL") or "qwen2.5:1.5b"
+        model = os.getenv("LOCAL_AI_MODEL") or "qwen2.5:3b"
         data = _post(
             os.getenv("LOCAL_AI_URL", "http://127.0.0.1:11434/api/chat"),
             {"Content-Type": "application/json"},
