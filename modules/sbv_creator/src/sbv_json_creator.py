@@ -5,7 +5,7 @@ from .ai_providers import generate
 from .quality_gate import validate_clip_text, find_near_duplicate_clips
 
 TS = re.compile(r"^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$")
-PROVIDERS = ("openai",)
+PROVIDERS = ("openai", "local")
 
 
 def _sec(h,m,s,ms):
@@ -302,7 +302,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
                 "reviewed_batch_count":reviewed_batches,"providers":[provider],
                 "candidate_count":len(candidates),"selected_count":0,
-                "warnings":failures,"status":"incomplete_openai_review"}
+                "warnings":failures,"status":"incomplete_ai_review"}
         Path("sbv_review_report.json").write_text(
             json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
         )
