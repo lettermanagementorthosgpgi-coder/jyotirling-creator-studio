@@ -1,0 +1,79 @@
+{
+  "request_id": "req-20261208-133949-eovec",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | शंखचूड़ की मृत्यु और विष्णु की छलकारी | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | शंखचूड़ की मृत्यु और विष्णु की छलकारी | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | कैसे विष्णु ने शंखचूड़ को धोखा दिया और शिव ने त्रिशूल चलाया | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | शंखचूड़ का विनाश: शिव का त्रिशूल और विष्णु की चाल | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक सबसे संक्षिप्त है, मुख्य घटना‑शंखचूड़ की मृत्यु और विष्णु की चाल को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत आकर्षित होते हैं।",
+  "tiny_title": "शंखचूड़ का अंत",
+  "tiny_title_options": [
+    "शंखचूड़ का अंत",
+    "विष्णु की छलकारी",
+    "शिव का त्रिशूल"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सीधे कथा के क्लाइमैक्स को दर्शाता है – शंखचूड़ की मृत्यु, जो दर्शकों की जिज्ञासा को तुरंत जगाता है।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 40",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | शंखचूड़ की मृत्यु और विष्णु की छलकारी | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | शंखचूड़ की मृत्यु और विष्णु की छलकारी | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | कैसे विष्णु ने शंखचूड़ को धोखा दिया और शिव ने त्रिशूल चलाया | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | शंखचूड़ का विनाश: शिव का त्रिशूल और विष्णु की चाल | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक सबसे संक्षिप्त है, मुख्य घटना‑शंखचूड़ की मृत्यु और विष्णु की चाल को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत आकर्षित होते हैं।",
+    "topic": "Rudra Sanhita Khand 5 Tulsi ka Vishnu ji ko shap   Adhyay 40",
+    "source_text": "Rudra Sanhita Khand 5 Tulsi ka Vishnu ji ko shap   Adhyay 40",
+    "date": "2026-12-09",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 40",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261208-133949-eovec.png",
+  "created_at": "2026-12-08T08:10:52.149045+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261208-133949-eovec.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "शंखचूड़ का अंत",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 40",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
