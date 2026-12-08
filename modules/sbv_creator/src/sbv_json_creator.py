@@ -5,7 +5,7 @@ from .ai_providers import generate
 from .quality_gate import validate_clip_text, find_near_duplicate_clips
 
 TS = re.compile(r"^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$")
-PROVIDERS = ("openai", "local")
+PROVIDERS = ("local", "openai")
 
 
 def _sec(h,m,s,ms):
@@ -152,13 +152,13 @@ def _prompt(batch, number, total, minimum, maximum, simple=False):
 उत्तर केवल JSON हो: {{"candidates":[{{"start_seconds":120.0,"end_seconds":190.0,"title":"हिंदी शीर्षक","description":"सटीक सार","reason":"पूरा और उपयोगी क्यों है","complete_thought":true,"confidence":0.9}}]}}
 समय cues की वास्तविक सीमा से ही लें। complete_thought केवल पूरे विचार पर true करें। confidence 0 से 1 तक।
 भाग {number}/{total}. Cues: {transcript}'''
-    return f'''You are an expert Hindi spiritual-discourse Shorts editor. Analyze all supplied SBV cues.
-Find up to 4 complete self-contained clips of {minimum}-{maximum} seconds. Never invent or paraphrase speech.
-Use natural sentence/thought boundaries, exact cue timestamps, and reject fragments or duplicates.
-Return only JSON with candidates containing start_seconds, end_seconds, title, description, reason, and scores.
-Each score: hook 0-1.25, audience_relevance 0-1, discussion_potential 0-.75, accurate_knowledge 0-1.5,
-practical_usefulness 0-1.5, new_perspective 0-1, complete_thought 0-1, clarity 0-.75, creativity 0-.75, duration_fit 0-.5.
-Require total score >=8 and complete_thought=1.0. Cues: {transcript}'''
+    return f'''You are an expert Hindi spiritual-discourse Shorts editor. Analyze every supplied timestamped SBV cue in batch {number}/{total}.
+SBV is the only authority for spoken words. Never invent, paraphrase, rewrite, or add speech.
+Find up to 4 complete, self-contained clips of {minimum}-{maximum} seconds. Start and end only at natural sentence/thought boundaries; include necessary setup and conclusion. Never cut an unfinished sentence or idea. Reject context-dependent fragments and duplicates.
+Prioritize genuine knowledge and practical usefulness to viewers, then audience relevance, clear explanation, fresh perspective, memorable presentation and an engaging hook. Do not optimize only for virality. Never invent scripture, quotations, dialogue, or religious context. If context is uncertain, do not select it.
+Return ONLY JSON: {{"candidates":[{{"start_seconds":120.0,"end_seconds":190.0,"title":"Hindi title","description":"Accurate concise description","reason":"Why complete, accurate and useful","scores":{{"hook":0.8,"audience_relevance":0.8,"discussion_potential":0.6,"accurate_knowledge":1.3,"practical_usefulness":1.4,"new_perspective":0.9,"complete_thought":1.0,"clarity":0.7,"creativity":0.7,"duration_fit":0.4}}}}]}}
+Each score must be between 0 and its maximum: hook 1.25, audience_relevance 1.00, discussion_potential 0.75, accurate_knowledge 1.50, practical_usefulness 1.50, new_perspective 1.00, complete_thought 1.00, clarity 0.75, creativity 0.75, duration_fit 0.50. Their sum is the score out of 10. Never inflate scores. A candidate must score at least 8/10, and complete_thought must be 1.0. Do not output subtitles; Python reconstructs them verbatim from SBV. Use exact cue-boundary timestamps from the supplied transcript.
+Transcript cues: {transcript}'''
 def _candidate(item,cues,provider,minimum,maximum):
     try: start=round(float(item["start_seconds"]),3); end=round(float(item["end_seconds"]),3); score=float(item.get("quality_score",10))
     except (KeyError,TypeError,ValueError): return None
@@ -388,7 +388,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
 
 
 def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
-    """Try OpenAI, then an on-runner local Ollama model, then deterministic Python."""
+    """Try small-task local Ollama first, then OpenAI, then deterministic Python."""
     path = Path(sbv_path)
     cues = parse_sbv(path.read_text(encoding="utf-8-sig"))
     ai_failures = []
