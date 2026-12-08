@@ -1,0 +1,107 @@
+name: Creator Studio — Resume Incomplete Shorts
+
+on:
+  workflow_run:
+    workflows:
+      - Creator Studio — Render Shorts from Approved Manifest
+    types:
+      - completed
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: creator-studio-render-auto-retry
+  cancel-in-progress: false
+
+jobs:
+  inspect-and-retry:
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download original render request
+        uses: actions/download-artifact@v4
+        with:
+          name: creator-studio-render-request-${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: retry-request
+
+      - name: Read request and inspect Release completion map
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test -s retry-request/request.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          request = json.loads(Path("retry-request/request.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              for key, value in request.items():
+                  f.write(f"RETRY_{key.upper()}={value}\n")
+          PY
+          mkdir -p retry-input
+          gh release download "$RETRY_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "shorts_manifest.json" --dir retry-input
+          gh release view "$RETRY_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > retry-input/release-assets.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          request = json.loads(Path("retry-request/request.json").read_text(encoding="utf-8"))
+          count = int(request["shorts_count"])
+          manifest = json.loads(Path("retry-input/shorts_manifest.json").read_text(encoding="utf-8-sig"))
+          shorts = manifest.get("shorts", [])
+          if not isinstance(shorts, list) or len(shorts) < count:
+              raise SystemExit(
+                  f"Automatic retry stopped: manifest contains {len(shorts) if isinstance(shorts, list) else 0} "
+                  f"Shorts, but {count} are required. Rendering cannot create missing selections; "
+                  "run SBV research with Local AI and produce a complete manifest first."
+              )
+          assets = json.loads(Path("retry-input/release-assets.json").read_text(encoding="utf-8"))["assets"]
+          uploaded = {
+              a["name"] for a in assets
+              if a.get("state") == "uploaded" and int(a.get("size", 0)) > 0
+          }
+          missing = [
+              n for n in range(1, count + 1)
+              if f"short_{n:02d}_package.zip" not in uploaded
+          ]
+          print(f"Release tag: {request['release_tag']}")
+          print(f"Already complete: {count - len(missing)}/{count}")
+          print(f"Missing Shorts: {missing}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"missing_count={len(missing)}\n")
+              f.write(f"next_attempt={int(request.get('retry_attempt', 0)) + 1}\n")
+          PY
+
+      - name: Wait before automatic retry
+        if: steps.inspect-and-retry.outputs.missing_count != '0'
+        run: |
+          attempt="${{ steps.inspect-and-retry.outputs.next_attempt }}"
+          delay=$((attempt * 30))
+          if [ "$delay" -gt 300 ]; then delay=300; fi
+          echo "Retry attempt $attempt; waiting $delay seconds."
+          sleep "$delay"
+
+      - name: Dispatch retry for missing Shorts only
+        if: steps.inspect-and-retry.outputs.missing_count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run render-shorts.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f release_tag="$RETRY_RELEASE_TAG" \
+            -f shorts_count="$RETRY_SHORTS_COUNT" \
+            -f minimum_seconds="$RETRY_MINIMUM_SECONDS" \
+            -f maximum_seconds="$RETRY_MAXIMUM_SECONDS" \
+            -f retry_attempt="${{ steps.inspect-and-retry.outputs.next_attempt }}"
+          echo "Automatic retry dispatched. Existing Release packages will be skipped by the renderer."
+
+      - name: All requested Shorts are already complete
+        if: steps.inspect-and-retry.outputs.missing_count == '0'
+        run: echo "All requested Short package ZIPs already exist in the Release; no retry is needed."
