@@ -40,7 +40,7 @@ jobs:
           request = json.loads(Path("retry-request/request.json").read_text(encoding="utf-8"))
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
               for key, value in request.items():
-                  f.write(f"RETRY_{key.upper()}={value}\\n")
+                  f.write(f"RETRY_{key.upper()}={value}\n")
           PY
 
       - name: Inspect Release completion map
@@ -79,8 +79,8 @@ jobs:
           print(f"Already complete: {count - len(missing)}/{count}")
           print(f"Missing Shorts: {missing}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"missing_count={len(missing)}\\n")
-              f.write(f"next_attempt={int(request.get('retry_attempt', 0)) + 1}\\n")
+              f.write(f"missing_count={len(missing)}\n")
+              f.write(f"next_attempt={int(request.get('retry_attempt', 0)) + 1}\n")
           PY
 
       - name: Wait before automatic retry
