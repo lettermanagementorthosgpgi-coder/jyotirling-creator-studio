@@ -1,18 +1,19 @@
-# SBV Shorts: AI-first with deterministic fallback
+# SBV Shorts: OpenAI, local AI, then deterministic fallback
 
 The research workflow follows this order:
 
 1. Parse and validate the SBV file. Invalid timestamps or unsafe source timing stop the run; the source is never silently repaired by guessing.
 2. Ask OpenAI to identify complete, useful Shorts from the timestamped transcript.
 3. Validate candidate JSON, exact SBV cue boundaries, 50-180 second duration, transcript completeness heuristics, overlap and duplicate rules.
-4. Ask AI for a final review. If AI research or final review fails for any reason (missing key, rate limit/cooldown, API outage, malformed JSON, schema failure or rejected clips), switch to the deterministic fallback.
-5. The fallback uses only SBV cue timing, punctuation-based sentence boundaries, transcript text heuristics and deterministic ranking. It never invents or paraphrases spoken captions.
-6. The fallback produces fewer than the requested count if it cannot find enough safe candidates. If it cannot establish sentence boundaries or find any eligible clip, it fails closed and does not write a manifest.
-7. sbv_review_report.json records the mode, AI failure reason, candidate count, selected count and review warning. GitHub Actions also displays the mode in the run summary.
+4. If OpenAI is unavailable, rate-limited, missing its key, or fails review, use a local Qwen 2.5 3B Instruct model through Ollama running on the GitHub Actions hosted runner. The model is downloaded and run on that runner; it is not dependent on the user's Windows PC.
+5. Apply the same deterministic transcript checks and AI final review to local-model candidates. SBV remains the sole authority for spoken words and timestamps.
+6. If both OpenAI and the local model fail, switch to the deterministic Python fallback.
+7. The deterministic fallback uses only SBV cue timing, punctuation-based sentence boundaries, transcript text heuristics and deterministic ranking. It never invents or paraphrases spoken captions.
+8. The fallback produces fewer than the requested count if it cannot find enough safe candidates. It explicitly marks human semantic review as mandatory.
 
 ## Important limitation
 
-A deterministic program cannot reliably understand the spiritual meaning, context, factual correctness or teaching value of a Hindi discourse the way a capable language model or human reviewer can. Its score is a transparent heuristic, not a semantic truth score. Therefore every fallback result is explicitly marked as requiring human semantic review before publication. AI-produced results also remain subject to the existing human review/approval process.
+The local Qwen model is a fallback, not a guarantee of human-level understanding. It can make mistakes, especially with long Hindi religious context. Deterministic validation checks timing, sentence completeness, exact cue boundaries, overlap and duplicates, but cannot independently prove theological correctness. Human review remains required before publication.
 
 ## Safety rules
 
@@ -21,6 +22,6 @@ A deterministic program cannot reliably understand the spiritual meaning, contex
 - Clip duration must be 50-180 seconds.
 - Do not split a sentence or accept an obvious dangling connector.
 - Reject overlapping and near-duplicate selections.
-- Do not force 10 clips when fewer pass.
+- Do not force 10 clips when fewer pass the quality checks.
 - Never publish a partial manifest after incomplete AI review.
 - Keep the manifest's existing {shorts:[...]} structure unchanged.
