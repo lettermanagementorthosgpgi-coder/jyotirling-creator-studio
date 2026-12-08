@@ -91,4 +91,16 @@ class SBVTests(unittest.TestCase):
         item["end_seconds"]=70; item["scores"]["complete_thought"]=0.5
         self.assertIsNone(_candidate(item,cues,"openai",50,180))
 
+
+    def test_local_candidate_uses_simple_complete_thought_schema(self):
+        cues=[{"start":10.0,"end":70.0,"text":"मनुष्य को धर्म का पालन करना चाहिए।"}]
+        item={"start_seconds":10,"end_seconds":70,"title":"धर्म का पालन",
+              "description":"जीवन में धर्म का महत्व","reason":"पूरा और उपयोगी विचार",
+              "complete_thought":True,"confidence":0.9}
+        found=_candidate(item,cues,"local",50,180)
+        self.assertIsNotNone(found)
+        self.assertEqual(found["provider"],"local")
+        item["complete_thought"]=False
+        self.assertIsNone(_candidate(item,cues,"local",50,180))
+
 if __name__=="__main__": unittest.main()
