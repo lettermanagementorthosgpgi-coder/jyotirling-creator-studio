@@ -77,11 +77,14 @@ jobs:
           PYTHONPATH: modules/sbv_creator
         run: python -m unittest discover -s modules/sbv_creator/tests -v
 
-      - name: OpenAI-first, Local AI second, deterministic Python last
+      - name: Local Ollama first, OpenAI second, deterministic Python last
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           SBV_BATCH_SECONDS: "600"
+          SBV_LOCAL_WINDOW_SECONDS: "300"
+          SBV_LOCAL_STEP_SECONDS: "150"
+          LOCAL_AI_MODEL: "qwen2.5:3b"
           AI_MIN_INTERVAL_SECONDS: "120"
           AI_MAX_RETRIES: "3"
           AI_MAX_RETRY_WAIT_SECONDS: "900"
