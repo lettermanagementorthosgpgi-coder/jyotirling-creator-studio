@@ -71,6 +71,34 @@ jobs:
           create_manifest(str(files[0]), "shorts_manifest.json", count=int("${{ inputs.shorts_count }}"))
           PY
 
+      - name: Show whether AI or deterministic fallback created the manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = Path("sbv_review_report.json")
+          if not report.exists():
+              print("No research report was produced.")
+              raise SystemExit(0)
+          data = json.loads(report.read_text(encoding="utf-8"))
+          lines = [
+              "### Shorts research mode",
+              f"- Mode: **{data.get('mode', 'unknown')}**",
+              f"- Shorts selected: **{data.get('selected_count', 0)}**",
+              f"- AI used: **{data.get('ai_used', 'unknown')}**",
+              f"- Automatic fallback: **{data.get('fallback_used', False)}**",
+              f"- Human semantic review required: **{data.get('human_semantic_review_required', True)}**",
+          ]
+          if data.get("warning"):
+              lines.extend(["", f"> {data['warning']}"])
+          if data.get("ai_failure"):
+              lines.extend(["", f"AI failure: {data['ai_failure']}"])
+          with open(Path(__import__('os').environ['GITHUB_STEP_SUMMARY']), "a", encoding="utf-8") as f:
+              f.write("\\n".join(lines) + "\\n")
+          print("\\n".join(lines))
+          PY
+
       - name: Validate the manifest contract
         run: |
           python - <<'PY'
