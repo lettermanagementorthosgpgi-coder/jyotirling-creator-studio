@@ -277,7 +277,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     for n,batch in enumerate(batches,1):
         print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with AI provider.",flush=True)
         try:
-            raw,model,_usage=generate("openai",_prompt(batch,n,len(batches),minimum,maximum))
+            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum))
             payload=_json(raw)
             items=payload.get("candidates",[])
             if not isinstance(items,list):
@@ -285,22 +285,22 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
             accepted=0
             for item in items:
                 if isinstance(item,dict):
-                    found=_candidate(item,batch,"openai",minimum,maximum)
+                    found=_candidate(item,batch,provider,minimum,maximum)
                     if found:
                         found["model"]=model
                         candidates.append(found)
                         accepted+=1
             reviewed_batches+=1
-            print(f"openai ({model}): {accepted} candidate(s).",flush=True)
+            print(f"{provider} ({model}): {accepted} candidate(s).",flush=True)
         except Exception as exc:
-            message=f"openai batch {n}: {type(exc).__name__}: {exc}"
+            message=f"{provider} batch {n}: {type(exc).__name__}: {exc}"
             failures.append(message)
             print("WARNING: "+message,flush=True)
             break
 
     if failures or reviewed_batches != len(batches):
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-                "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+                "reviewed_batch_count":reviewed_batches,"providers":[provider],
                 "candidate_count":len(candidates),"selected_count":0,
                 "warnings":failures,"status":"incomplete_openai_review"}
         Path("sbv_review_report.json").write_text(
