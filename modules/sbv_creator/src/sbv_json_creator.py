@@ -217,67 +217,61 @@ def _select(candidates,count):
         if len(chosen)>=count: break
     return chosen
 
-def _review_and_repair(selected, cues, minimum, maximum, provider="openai"):
-    """AI final review; allow at most three review/repair cycles. SBV remains authoritative."""
-    current=[dict(x) for x in selected]
-    last_issues=[]
-    for cycle in range(1,4):
-        review_items=[]
-        for index,item in enumerate(current,1):
-            clip=[c for c in cues if c["end"]>item["start_seconds"] and c["start"]<item["end_seconds"]]
-            review_items.append({"index":index,"start_seconds":item["start_seconds"],
-                "end_seconds":item["end_seconds"],"title":item["title"],"description":item["description"],
-                "scores":item.get("scores",{}),"transcript_cues":clip})
-        prompt=f"""You are the final quality gate for Hindi spiritual-discourse Shorts. Review every item below against its verbatim SBV cues.
-A Short passes only if it is 50-180 seconds, a complete self-contained thought with natural beginning and ending, factually faithful to the supplied words, useful/knowledge-rich, non-duplicative, and has no invented scripture, quotation, dialogue or context.
-Do not rewrite or fabricate spoken words. Do not claim to inspect video/audio. You may improve title/description and may suggest corrected timestamps only if they exactly match existing cue boundaries and preserve a complete thought.
-For each index return approved (true/false), issues (array), revised_title, revised_description, revised_start_seconds, revised_end_seconds. Leave revisions null if not needed.
-Return ONLY JSON: {{"reviews":[{{"index":1,"approved":true,"issues":[],"revised_title":null,"revised_description":null,"revised_start_seconds":null,"revised_end_seconds":null}}]}}
-Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separators=(',',':'))}"""
-        def validate_reviews(payload):
-            reviews = payload["reviews"]
-            if len(reviews) != len(current):
-                raise ValueError("AI final review returned an incomplete review list.")
-            by_index = {r.get("index"): r for r in reviews if isinstance(r, dict)}
-            if set(by_index) != set(range(1, len(current) + 1)):
-                raise ValueError("AI final review omitted or duplicated a Short.")
-            if any(not isinstance(r.get("approved"), bool) for r in by_index.values()):
-                raise ValueError("Every review must contain a boolean approved value.")
-        review_payload,model,provider=_generate_validated_json(provider,prompt,"reviews",validate_reviews)
-        reviews=review_payload["reviews"]
-        by_index={r.get("index"):r for r in reviews if isinstance(r,dict)}
-        all_approved=True
-        repaired=[]
-        for index,item in enumerate(current,1):
-            review=by_index[index]
-            updated=dict(item)
-            if review.get("revised_title"): updated["title"]=str(review["revised_title"]).strip()[:100]
-            if review.get("revised_description"): updated["description"]=str(review["revised_description"]).strip()[:1200]
-            proposed_start=review.get("revised_start_seconds")
-            proposed_end=review.get("revised_end_seconds")
-            if proposed_start is not None and proposed_end is not None:
-                try: ps,pe=round(float(proposed_start),3),round(float(proposed_end),3)
-                except (TypeError,ValueError): ps,pe=-1,-1
-                if (minimum<=pe-ps<=maximum and
-                    any(abs(c["start"]-ps)<=0.001 for c in cues) and
-                    any(abs(c["end"]-pe)<=0.001 for c in cues)):
-                    updated["start_seconds"],updated["end_seconds"]=ps,pe
+def _review_and_repair(selected, cues, minimum, maximum, provider='openai'):
+    """Review one Short per AI request so a small local model handles a narrow task."""
+    current = [dict(x) for x in selected]
+    last_issues = []
+    for cycle in range(1, 4):
+        repaired = []
+        all_approved = True
+        for index, item in enumerate(current, 1):
+            clip = [c for c in cues if c['end'] > item['start_seconds'] and c['start'] < item['end_seconds']]
+            review_item = {'start_seconds': item['start_seconds'], 'end_seconds': item['end_seconds'],
+                           'title': item['title'], 'description': item['description'], 'transcript_cues': clip}
+            prompt = f'''आप अंतिम गुणवत्ता जाँचकर्ता हैं। केवल इस एक Short को उसके मूल SBV cues से जाँचें।
+जाँचें: अवधि 50-180 सेकंड, शुरुआत और अंत पर पूरा विचार, बोले गए शब्दों के प्रति निष्ठा, उपयोगी विषय और कोई गढ़ा हुआ संदर्भ नहीं।
+पूरा और सही हो तभी approved true करें। अन्यथा false और स्पष्ट कारण दें। बोले गए शब्द न बदलें।
+उत्तर केवल JSON हो: {{"reviews":[{{"index":1,"approved":true,"issues":[],"revised_title":null,"revised_description":null,"revised_start_seconds":null,"revised_end_seconds":null}}]}}
+Short: {json.dumps(review_item, ensure_ascii=False, separators=(',', ':'))}'''
+            def validate_one(payload):
+                reviews = payload['reviews']
+                if len(reviews) != 1 or not isinstance(reviews[0], dict):
+                    raise ValueError('Expected exactly one Short review.')
+                if reviews[0].get('index') != 1 or not isinstance(reviews[0].get('approved'), bool):
+                    raise ValueError('Review must contain index 1 and a boolean approved value.')
+            payload, model, _used_provider = _generate_validated_json(provider, prompt, 'reviews', validate_one)
+            review = payload['reviews'][0]
+            updated = dict(item)
+            if review.get('revised_title'):
+                updated['title'] = str(review['revised_title']).strip()[:100]
+            if review.get('revised_description'):
+                updated['description'] = str(review['revised_description']).strip()[:1200]
+            ps, pe = review.get('revised_start_seconds'), review.get('revised_end_seconds')
+            if ps is not None and pe is not None:
+                try:
+                    ps, pe = round(float(ps), 3), round(float(pe), 3)
+                except (TypeError, ValueError):
+                    ps, pe = -1, -1
+                if (minimum <= pe - ps <= maximum and
+                    any(abs(c['start'] - ps) <= 0.001 for c in cues) and
+                    any(abs(c['end'] - pe) <= 0.001 for c in cues)):
+                    updated['start_seconds'], updated['end_seconds'] = ps, pe
                 else:
-                    all_approved=False
-            if review.get("approved") is not True:
-                all_approved=False
-                last_issues.append({"short":index,"cycle":cycle,"issues":review.get("issues",[])})
+                    review['approved'] = False
+                    review.setdefault('issues', []).append('Suggested timestamps are not valid cue boundaries.')
+            if review['approved'] is not True:
+                all_approved = False
+                last_issues.append({'short': index, 'cycle': cycle, 'issues': review.get('issues', [])})
             repaired.append(updated)
         if all_approved:
-            for i,a in enumerate(repaired):
-                for b in repaired[i+1:]:
-                    if a["start_seconds"]<b["end_seconds"] and b["start_seconds"]<a["end_seconds"]:
-                        raise RuntimeError("AI-approved Shorts overlap after review; refusing to publish.")
-            return repaired,cycle,last_issues,provider
-        current=repaired
-    raise RuntimeError("One or more Shorts failed AI final review after 3 cycles. Manifest publication is blocked. "
-                       +json.dumps(last_issues,ensure_ascii=False)[:3000])
-
+            for i, left in enumerate(repaired):
+                for right in repaired[i+1:]:
+                    if left['start_seconds'] < right['end_seconds'] and right['start_seconds'] < left['end_seconds']:
+                        raise RuntimeError('AI-approved Shorts overlap after review; refusing to publish.')
+            return repaired, cycle, last_issues, provider
+        current = repaired
+    raise RuntimeError('One or more Shorts failed three per-Short review cycles. Manifest publication is blocked. ' +
+                       json.dumps(last_issues, ensure_ascii=False)[:3000])
 
 def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider="openai"):
     path=Path(sbv_path)
