@@ -264,7 +264,7 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
                        +json.dumps(last_issues,ensure_ascii=False)[:3000])
 
 
-def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider=provider):
+def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider="openai"):
     path=Path(sbv_path)
     cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
