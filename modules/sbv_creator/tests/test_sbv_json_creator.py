@@ -24,7 +24,7 @@ class SBVTests(unittest.TestCase):
         cues=[{"start":i*10.0,"end":i*10.0+2,"text":str(i)} for i in range(80)]
         batches=make_batches(cues,100); self.assertEqual(sum(map(len,batches)),80); self.assertEqual([c for b in batches for c in b],cues)
     def test_openai_then_local_ai_are_configured_reviewers(self):
-        self.assertEqual(PROVIDERS, ("openai", "local"))
+        self.assertEqual(PROVIDERS, ("local", "openai"))
 
     def test_ten_minute_batches_reduce_request_count(self):
         cues=[{"start":i*10.0,"end":i*10.0+2,"text":str(i)} for i in range(540)]
