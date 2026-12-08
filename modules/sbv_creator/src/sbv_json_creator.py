@@ -264,7 +264,7 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
                        +json.dumps(last_issues,ensure_ascii=False)[:3000])
 
 
-def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider="openai"):
+def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider=provider):
     path=Path(sbv_path)
     cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
     batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
@@ -307,11 +307,11 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
             json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
         )
         raise RuntimeError(
-            "OpenAI review incomplete; manifest generation and publishing are blocked. "
+            "AI provider review incomplete; manifest generation and publishing are blocked. "
             + (" | ".join(failures[:8]) if failures else "Not all transcript batches were reviewed.")
         )
     if not candidates:
-        raise RuntimeError("No valid candidates after OpenAI reviewed every batch.")
+        raise RuntimeError("No valid candidates after selected AI provider reviewed every batch.")
     # Independent deterministic gate: do not trust model self-scoring alone.
     eligible=[]
     rejected=[]
@@ -339,14 +339,14 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     selected=_select(deduplicated,count)
     if not selected:
         report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-                "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+                "reviewed_batch_count":reviewed_batches,"providers":[provider],
                 "candidate_count":len(candidates),"eligible_candidate_count":len(deduplicated),
                 "selected_count":0,"deterministic_rejections":rejected,
                 "status":"no_candidates_passed_deterministic_quality_gate"}
         Path("sbv_review_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         raise RuntimeError("No candidates passed the independent transcript completeness and duplicate checks.")
     selected,review_cycles,review_issues,final_provider=_review_and_repair(
-        selected,cues,minimum,maximum,provider="openai"
+        selected,cues,minimum,maximum,provider=provider
     )
     final_rejections=[]
     for item in selected:
@@ -366,7 +366,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     manifest={"shorts":shorts}
     Path(output_path).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     report={"sbv_file":path.name,"cue_count":len(cues),"batch_count":len(batches),
-            "reviewed_batch_count":reviewed_batches,"providers":["openai"],
+            "reviewed_batch_count":reviewed_batches,"providers":[provider],
             "final_review_provider":final_provider,"final_review_cycles":review_cycles,
             "candidate_count":len(candidates),"eligible_candidate_count":len(deduplicated),
             "deterministic_rejections":rejected,"selected_count":len(shorts),
@@ -404,7 +404,7 @@ def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
             report["human_semantic_review_required"] = True
             report["fallback_used"] = False
             report_path.write_text(
-                json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             print(f"Manifest created using {provider}: {len(manifest['shorts'])} Shorts.", flush=True)
@@ -423,11 +423,11 @@ def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
     report["ai_failure"] = " | ".join(ai_failures)[:3000]
     report["mode"] = "deterministic_fallback_after_openai_and_local_ai_failure"
     Path(output_path).write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     Path("sbv_review_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(
