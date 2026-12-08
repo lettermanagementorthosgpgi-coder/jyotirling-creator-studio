@@ -62,14 +62,14 @@ jobs:
           done
           curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
           ollama pull qwen2.5:3b
-          echo "Local AI model ready: qwen2.5:1.5b"
+          echo "Local AI model ready: qwen2.5:3b"
 
       - name: Run SBV validation tests
         env:
           PYTHONPATH: modules/sbv_creator
         run: python -m unittest discover -s modules/sbv_creator/tests -v
 
-      - name: AI-first SBV research with automatic deterministic fallback
+      - name: OpenAI-first, Local AI second, deterministic Python last
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
