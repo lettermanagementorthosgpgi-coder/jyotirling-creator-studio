@@ -286,11 +286,19 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     for n,batch in enumerate(batches,1):
         print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with AI provider.",flush=True)
         try:
-            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum,simple=(provider == "local")))
-            payload=_json(raw)
-            items=payload.get("candidates",[])
-            if not isinstance(items,list):
-                raise ValueError("AI candidates must be a list.")
+            def validate_candidate_payload(payload):
+                items = payload["candidates"]
+                if not isinstance(items, list):
+                    raise ValueError("AI candidates must be a list.")
+                if any(not isinstance(item, dict) for item in items):
+                    raise ValueError("Every AI candidate must be a JSON object.")
+            payload,model,_used_provider=_generate_validated_json(
+                provider,
+                _prompt(batch,n,len(batches),minimum,maximum,simple=(provider == "local")),
+                "candidates",
+                validate_candidate_payload,
+            )
+            items=payload["candidates"]
             accepted=0
             for item in items:
                 if isinstance(item,dict):
