@@ -167,6 +167,15 @@ def _candidate(item,cues,provider,minimum,maximum):
     if not any(abs(c["end"]-end)<=0.25 for c in cues): return None
     title=str(item.get("title","")).strip(); desc=str(item.get("description","")).strip(); reason=str(item.get("reason","")).strip()
     if not title or not desc or not reason: return None
+    if provider == "local":
+        try: confidence=float(item.get("confidence",0))
+        except (TypeError,ValueError): return None
+        if item.get("complete_thought") is not True or not 0.75 <= confidence <= 1.0: return None
+        scores={"complete_thought":1.0,"confidence":confidence}
+        score=round(8.0+confidence*2.0,2)
+        return {"start_seconds":start,"end_seconds":end,"title":title[:100],
+                "description":desc[:1200],"quality_score":score,"scores":scores,
+                "reason":reason[:1000],"provider":provider}
     scores=item.get("scores", {})
     if not isinstance(scores,dict): return None
     limits={"hook":1.25,"audience_relevance":1.0,"discussion_potential":0.75,"accurate_knowledge":1.5,
@@ -273,7 +282,7 @@ Review cycle {cycle}/3. Items: {json.dumps(review_items,ensure_ascii=False,separ
 def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,provider="openai"):
     path=Path(sbv_path)
     cues=parse_sbv(path.read_text(encoding="utf-8-sig"))
-    batches=make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600")))
+    batches=(make_candidate_windows(cues,window_seconds=int(os.getenv("SBV_LOCAL_WINDOW_SECONDS","300")),step_seconds=int(os.getenv("SBV_LOCAL_STEP_SECONDS","150"))) if provider == "local" else make_batches(cues,int(os.getenv("SBV_BATCH_SECONDS","600"))))
     if provider == "openai" and not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is required for the OpenAI provider.")
 
@@ -283,7 +292,7 @@ def _create_manifest_ai(sbv_path,output_path,count=10,minimum=50,maximum=180,pro
     for n,batch in enumerate(batches,1):
         print(f"Reviewing complete transcript batch {n}/{len(batches)} ({len(batch)} cues) with AI provider.",flush=True)
         try:
-            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum))
+            raw,model,_usage=generate(provider,_prompt(batch,n,len(batches),minimum,maximum,simple=(provider == "local"))
             payload=_json(raw)
             items=payload.get("candidates",[])
             if not isinstance(items,list):
@@ -390,7 +399,7 @@ def create_manifest(sbv_path, output_path, count=10, minimum=50, maximum=180):
     cues = parse_sbv(path.read_text(encoding="utf-8-sig"))
     ai_failures = []
 
-    for provider in ("openai", "local"):
+    for provider in ("local", "openai"):
         try:
             print(f"Starting Shorts semantic research with provider: {provider}.", flush=True)
             manifest = _create_manifest_ai(
