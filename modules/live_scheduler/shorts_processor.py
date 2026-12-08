@@ -61,6 +61,35 @@ def upload_release_asset(path):
     print(f"DOWNLOAD READY: {path.name} ({path.stat().st_size / (1024*1024):.2f} MB)", flush=True)
 
 
+
+def release_completed_short_indexes():
+    """Return Short numbers whose uploaded package ZIP already exists in this Release."""
+    token = os.getenv("GITHUB_TOKEN")
+    repository = os.getenv("GITHUB_REPOSITORY")
+    tag = os.getenv("RELEASE_TAG")
+    if not token or not repository or not tag:
+        raise RuntimeError("GITHUB_TOKEN, GITHUB_REPOSITORY and RELEASE_TAG are required.")
+    owner, name = repository.split("/", 1)
+    request = Request(
+        f"https://api.github.com/repos/{owner}/{name}/releases/tags/{quote(tag, safe='')}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "Jyotirling-Shivmath-Shorts-Creator",
+        },
+    )
+    with urlopen(request, timeout=60) as response:
+        release = json.loads(response.read())
+    completed = set()
+    for asset in release.get("assets", []):
+        name = asset.get("name", "")
+        match = re.fullmatch(r"short_(\\d{2})_package\\.zip", name)
+        if match and asset.get("state") == "uploaded" and int(asset.get("size", 0)) > 0:
+            completed.add(int(match.group(1)))
+    return completed
+
+
 def make_zip(zip_path, files):
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
         for file in files:
@@ -492,6 +521,8 @@ def main():
     source_duration = get_video_duration(VIDEO)
     print(f"Source video duration: {source_duration:.3f} seconds", flush=True)
     clips = load_and_validate_manifest(source_duration, count, minimum, maximum)
+    completed_indexes = release_completed_short_indexes()
+    print(f"Release mapping: {len(completed_indexes)} package(s) already complete: {sorted(completed_indexes)}", flush=True)
     print(f"Manifest validated: {len(clips)} Shorts; no transcript or AI API required.", flush=True)
 
     if OUTPUT.exists():
@@ -508,6 +539,26 @@ def main():
     }
 
     for index, clip in enumerate(clips, 1):
+        manifest["shorts"].append({
+            "file": f"short_{index:02d}.mp4",
+            "subtitle_file": f"short_{index:02d}.srt",
+            "start_seconds": clip["start_seconds"],
+            "end_seconds": clip["end_seconds"],
+            "title": clip["title"],
+            "description": clip["description"],
+            "seo_file": f"short_{index:02d}_SEO.txt",
+            "hashtags": _seo_values(clip.get("hashtags"),
+                ["#शिवपुराण", "#शिवकथा", "#JyotirlingShivmath", "#ShivPuran", "#SanatanDharma"], "#"),
+            "tags": _seo_values(clip.get("tags"), [
+                "शिव पुराण", "शिवपुराण कथा", "शिव कथा", "भगवान शिव",
+                "ज्योतिर्लिंग शिवमठ", "बरौली लखनऊ", "Jyotirling Shivmath",
+                "Shiv Puran", "Shiv Purana", "Lord Shiva", "Sanatan Dharma",
+                "Hindu mythology", "Indian spirituality", "Hindi spiritual discourse"
+            ])
+        })
+        if index in completed_indexes:
+            print(f"SKIP Short {index}/{count}: existing uploaded package is preserved in Release.", flush=True)
+            continue
         start = clip["start_seconds"]
         end = clip["end_seconds"]
         duration = end - start
@@ -612,31 +663,13 @@ def main():
         individual_zip = OUTPUT / f"short_{index:02d}_package.zip"
         make_zip(individual_zip, [mp4_path, srt_path, short_meta_path, seo_path])
         upload_release_asset(individual_zip)
-        # Keep an individual review metadata file beside each package for the dashboard.
-        upload_release_asset(short_meta_path)
         print(
             f"COMPLETED Short {index}/{count} | {index} done | {count-index} remaining | "
             f"{round(index*100/count)}% | {mp4_path.name} | {size_bytes/(1024*1024):.2f} MB",
             flush=True
         )
 
-        manifest["shorts"].append({
-            "file": mp4_path.name,
-            "subtitle_file": srt_path.name,
-            "start_seconds": start,
-            "end_seconds": end,
-            "title": clip["title"],
-            "description": clip["description"],
-            "seo_file": f"short_{index:02d}_SEO.txt",
-            "hashtags": _seo_values(clip.get("hashtags"),
-                ["#शिवपुराण", "#शिवकथा", "#JyotirlingShivmath", "#ShivPuran", "#SanatanDharma"], "#"),
-            "tags": _seo_values(clip.get("tags"), [
-                "शिव पुराण", "शिवपुराण कथा", "शिव कथा", "भगवान शिव",
-                "ज्योतिर्लिंग शिवमठ", "बरौली लखनऊ", "Jyotirling Shivmath",
-                "Shiv Puran", "Shiv Purana", "Lord Shiva", "Sanatan Dharma",
-                "Hindu mythology", "Indian spirituality", "Hindi spiritual discourse"
-            ])
-        })
+
 
     if len(manifest["shorts"]) != count:
         raise RuntimeError("सभी Shorts validate नहीं हुए; ZIP creation रोक दी गई।")
@@ -644,9 +677,12 @@ def main():
     (OUTPUT / "metadata.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    make_zip(Path("youtube_shorts_package.zip"), [p for p in sorted(OUTPUT.iterdir()) if p.is_file() and not p.name.endswith("_package.zip")])
-    upload_release_asset(Path("youtube_shorts_package.zip"))
-    print(f"{count} Shorts सफलतापूर्वक तैयार। ZIP: youtube_shorts_package.zip", flush=True)
+    if not completed_indexes:
+        make_zip(Path("youtube_shorts_package.zip"), [p for p in sorted(OUTPUT.iterdir()) if p.is_file() and not p.name.endswith("_package.zip")])
+        upload_release_asset(Path("youtube_shorts_package.zip"))
+        print(f"{count} Shorts सफलतापूर्वक तैयार। ZIP: youtube_shorts_package.zip", flush=True)
+    else:
+        print("Existing per-Short packages were preserved; aggregate ZIP was not rebuilt from a partial retry workspace.", flush=True)
 
 
 if __name__ == "__main__":
