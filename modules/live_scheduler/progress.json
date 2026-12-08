@@ -257,6 +257,17 @@
           "Shiva victory"
         ]
       }
+    },
+    "req-20261208-131359-ctlbu": {
+      "request_id": "req-20261208-131359-ctlbu",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 17",
+      "title": "BhagvadGita | श्लोक 17 | कर्म, विकर्म और अकर्म का गहन ज्ञान | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-08T20:00:00+05:30",
+      "broadcast_id": "l81AZW36e-s",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261208-131359-ctlbu.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-08T13:18:19.990829+05:30"
     }
   }
 }
