@@ -89,6 +89,28 @@ def _generate_once(provider, prompt):
             raise RuntimeError("Cloudflare Workers AI returned no text")
         return result, model, {}
 
+    if provider == "local":
+        model = os.getenv("LOCAL_AI_MODEL") or "qwen2.5:1.5b"
+        data = _post(
+            os.getenv("LOCAL_AI_URL", "http://127.0.0.1:11434/api/chat"),
+            {"Content-Type": "application/json"},
+            {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": "You are a careful Hindi spiritual-discourse transcript analyst. Use only the supplied transcript. Never invent spoken words, scripture, quotations, or context. Return one valid JSON object only."},
+                    {"role": "user", "content": prompt},
+                ],
+                "format": "json",
+                "stream": False,
+                "options": {"temperature": 0.1, "num_ctx": 8192},
+            },
+            timeout=900,
+        )
+        result = (data.get("message") or {}).get("content", "")
+        if not result:
+            raise RuntimeError("Local Ollama model returned no text")
+        return result, model, data.get("prompt_eval_count", {})
+
     raise RuntimeError(f"Unknown AI provider: {provider}")
 
 
