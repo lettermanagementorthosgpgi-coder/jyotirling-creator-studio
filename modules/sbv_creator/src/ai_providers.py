@@ -102,7 +102,7 @@ def _generate_once(provider, prompt):
                 ],
                 "format": "json",
                 "stream": False,
-                "options": {"temperature": 0.1, "num_ctx": 8192},
+                "options": {"temperature": 0.1, "num_ctx": 16384},
             },
             timeout=900,
         )
