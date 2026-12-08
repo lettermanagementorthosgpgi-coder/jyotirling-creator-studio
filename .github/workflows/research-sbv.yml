@@ -55,7 +55,7 @@ jobs:
           path: ~/.ollama/models
           key: ollama-qwen2.5-3b-${{ runner.os }}-v1
 
-      - name: Start on-runner Local AI fallback (Ollama)
+      - name: Start primary Local Ollama model
         run: |
           set -euo pipefail
           curl -fsSL https://ollama.com/install.sh | sh
