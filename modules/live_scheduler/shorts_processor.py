@@ -84,7 +84,7 @@ def release_completed_short_indexes():
     completed = set()
     for asset in release.get("assets", []):
         name = asset.get("name", "")
-        match = re.fullmatch(r"short_(\\d{2})_package\\.zip", name)
+        match = re.fullmatch(r"short_(\d{2})_package\.zip", name)
         if match and asset.get("state") == "uploaded" and int(asset.get("size", 0)) > 0:
             completed.add(int(match.group(1)))
     return completed
