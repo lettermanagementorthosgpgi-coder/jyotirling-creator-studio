@@ -95,8 +95,8 @@ jobs:
           if data.get("ai_failure"):
               lines.extend(["", f"AI failure: {data['ai_failure']}"])
           with open(Path(__import__('os').environ['GITHUB_STEP_SUMMARY']), "a", encoding="utf-8") as f:
-              f.write("\\n".join(lines) + "\\n")
-          print("\\n".join(lines))
+          f.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
           PY
 
       - name: Validate the manifest contract
