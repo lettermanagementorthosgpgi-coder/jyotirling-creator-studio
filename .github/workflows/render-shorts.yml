@@ -22,6 +22,11 @@ on:
         required: true
         type: string
         default: "180"
+      retry_attempt:
+        description: "Internal automatic retry counter; leave at 0 for a new request"
+        required: false
+        type: string
+        default: "0"
 
 permissions:
   contents: write
@@ -35,6 +40,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Save automatic-retry request before processing
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SHORTS_COUNT: ${{ inputs.shorts_count }}
+          MINIMUM_SECONDS: ${{ inputs.minimum_seconds }}
+          MAXIMUM_SECONDS: ${{ inputs.maximum_seconds }}
+          RETRY_ATTEMPT: ${{ inputs.retry_attempt }}
+        run: |
+          mkdir -p retry-request
+          python - <<'PY'
+          import json, os
+          data = {
+              "release_tag": os.environ["RELEASE_TAG"],
+              "shorts_count": os.environ["SHORTS_COUNT"],
+              "minimum_seconds": os.environ["MINIMUM_SECONDS"],
+              "maximum_seconds": os.environ["MAXIMUM_SECONDS"],
+              "retry_attempt": int(os.environ.get("RETRY_ATTEMPT", "0")),
+          }
+          with open("retry-request/request.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False)
+          PY
+
+      - name: Preserve retry request for workflow_run recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: creator-studio-render-request-${{ github.run_id }}
+          path: retry-request/request.json
+          retention-days: 30
+
       - uses: actions/checkout@v4
 
       - name: Install FFmpeg and Hindi font stack
