@@ -33,7 +33,7 @@ class DeterministicFallbackTests(unittest.TestCase):
         lines = []
         for i in range(75):
             lines.extend([
-                f"0:00:{i:02d}.000,0:00:{i+1:02d}.000",
+                f"0:{i // 60:02d}:{i % 60:02d}.000,0:{(i + 1) // 60:02d}:{(i + 1) % 60:02d}.000",
                 "मनुष्य को अपने जीवन में सत्य और धर्म का पालन करना चाहिए।",
                 "",
             ])
