@@ -1,0 +1,28 @@
+name: SBV Shorts Engine Tests
+
+on:
+  push:
+    paths:
+      - "modules/sbv_creator/**"
+      - ".github/workflows/test-sbv-engine.yml"
+  pull_request:
+    paths:
+      - "modules/sbv_creator/**"
+      - ".github/workflows/test-sbv-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run SBV parser, quality gate, AI-first and fallback tests
+        env:
+          PYTHONPATH: modules/sbv_creator
+        run: python -m unittest discover -s modules/sbv_creator/tests -v
