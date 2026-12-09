@@ -48,7 +48,7 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
         number_hits = sum(1 for number in chapter_numbers if re.search(rf"(?<!\d){re.escape(number)}(?!\d)", normal))
         # Prefer pages matching the episode; use the section reference to disambiguate.
         score = topic_hits * 5 + section_hits + number_hits * 2
-        if score:
+        if topic_hits:
             scored.append((score, index))
 
     if not scored:
