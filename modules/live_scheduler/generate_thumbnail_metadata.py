@@ -156,6 +156,25 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
     document = fitz.open(str(path))
     try:
         chapter_number = _chapter_number(chapter_reference)
+        manual_start = os.environ.get("SHIV_PURAN_PDF_START_PAGE", "").strip()
+        manual_end = os.environ.get("SHIV_PURAN_PDF_END_PAGE", "").strip()
+        if bool(manual_start) != bool(manual_end):
+            raise ValueError("PDF के प्रारंभ और अंतिम दोनों पृष्ठ भरें, या दोनों खाली छोड़ें।")
+        if manual_start and manual_end:
+            start_page_number, end_page_number = int(manual_start), int(manual_end)
+            if start_page_number < 1 or end_page_number < start_page_number or end_page_number > len(document):
+                raise ValueError(f"PDF पृष्ठ सीमा अमान्य है। इस PDF में कुल {len(document)} पृष्ठ हैं।")
+            page_texts = []
+            print(f"उपयोगकर्ता द्वारा दी गई PDF सीमा पढ़ी जा रही है: पृष्ठ {start_page_number} से {end_page_number} (दोनों शामिल)।")
+            for page_number in range(start_page_number, end_page_number + 1):
+                page_text = _ocr_page(document, page_number - 1, dpi=180)
+                if page_text:
+                    page_texts.append((page_number - 1, page_text))
+            extracted = "\\n\\n".join(f"[PDF पृष्ठ {index + 1}]\\n{text}" for index, text in page_texts)
+            if len(extracted.strip()) < 300:
+                raise RuntimeError("दी गई PDF पृष्ठ सीमा से पर्याप्त पाठ नहीं निकला। पृष्ठ संख्या जाँचें।")
+            print(f"Manual PDF range complete: {start_page_number}-{end_page_number}; OCR अक्षर {len(extracted)}।")
+            return extracted[:max_chars]
         bookmark_page, bookmark_source = _find_chapter_from_bookmarks(document, chapter_number)
         if bookmark_page is not None:
             start_page = bookmark_page
