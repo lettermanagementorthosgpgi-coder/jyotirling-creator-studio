@@ -2,6 +2,72 @@ import json
 import os
 import sys
 from pathlib import Path
+import re
+import unicodedata
+from pypdf import PdfReader
+
+
+def _normalise_scripture_text(value):
+    value = unicodedata.normalize("NFKC", str(value or "")).lower()
+    devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
+    return re.sub(r"\\s+", " ", value.translate(devanagari_digits))
+
+
+def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars=20000):
+    """Extract only pages relevant to the requested episode and section from the checked-out book."""
+    path = Path(pdf_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"शिव पुराण की PDF repository checkout में नहीं मिली: {path}")
+    reader = PdfReader(str(path))
+    page_texts = []
+    for page_number, page in enumerate(reader.pages):
+        try:
+            content = (page.extract_text() or "").strip()
+        except Exception as exc:
+            raise RuntimeError(f"PDF के पृष्ठ {page_number + 1} से पाठ नहीं निकला: {exc}") from exc
+        page_texts.append(content)
+
+    if not any(page_texts):
+        raise RuntimeError("शिव पुराण PDF में selectable text नहीं मिला; यह scanned PDF हो सकती है। OCR के बिना आगे बढ़ना सुरक्षित नहीं है।")
+
+    topic_norm = _normalise_scripture_text(topic)
+    ref_norm = _normalise_scripture_text(chapter_reference)
+    topic_terms = [w for w in re.findall(r"[a-z0-9]+|[\\u0900-\\u097f]+", topic_norm) if len(w) >= 4]
+    # Known Hindi spelling for the episode supplied in Roman script.
+    if "hiranyaksha" in topic_norm:
+        topic_terms.extend(["हिरण्याक्ष", "हिरण्याक्ष"])
+    ref_terms = [w for w in re.findall(r"[a-z0-9]+|[\\u0900-\\u097f]+", ref_norm) if len(w) >= 2]
+    section_terms = [w for w in ref_terms if not w.isdigit()]
+    chapter_numbers = [w for w in ref_terms if w.isdigit()]
+
+    scored = []
+    for index, content in enumerate(page_texts):
+        normal = _normalise_scripture_text(content)
+        topic_hits = sum(1 for term in set(topic_terms) if term in normal)
+        section_hits = sum(1 for term in set(section_terms) if term in normal)
+        number_hits = sum(1 for number in chapter_numbers if re.search(rf"(?<!\\d){re.escape(number)}(?!\\d)", normal))
+        # Prefer pages matching the episode; use the section reference to disambiguate.
+        score = topic_hits * 5 + section_hits + number_hits * 2
+        if score:
+            scored.append((score, index))
+
+    if not scored:
+        raise RuntimeError(
+            "दिए गए प्रसंग/अध्याय का पाठ शिव पुराण PDF में खोज से नहीं मिला। "
+            "गलत अध्याय का अनुमान लगाकर ऑनलाइन सामान्य सामग्री इस्तेमाल नहीं की जाएगी।"
+        )
+
+    selected = set()
+    for _, index in sorted(scored, reverse=True)[:12]:
+        selected.update(i for i in (index - 1, index, index + 1) if 0 <= i < len(page_texts))
+    extracted = "\\n\\n".join(
+        f"[PDF पृष्ठ {i + 1}]\\n{page_texts[i]}" for i in sorted(selected) if page_texts[i]
+    )
+    if len(extracted) > max_chars:
+        extracted = extracted[:max_chars]
+    if len(extracted.strip()) < 500:
+        raise RuntimeError("PDF से प्रसंग के लिए पर्याप्त पाठ नहीं निकला; गलत या अधूरे स्रोत पर SEO नहीं बनाया जाएगा।")
+    return extracted
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -39,28 +105,22 @@ def main():
     else:
         if not source_text:
             raise ValueError("शिव पुराण के लिए पूरा पाठ या प्रसंग-संकेत दें।")
-        if live.is_shiv_puran_reference(source_text):
+        pdf_path = os.environ.get("SHIV_PURAN_PDF_PATH", "").strip()
+        if pdf_path:
             if not subject:
-                raise ValueError("प्रसंग की ऑनलाइन खोज के लिए नीचे संहिता/खंड/अध्याय का संदर्भ भरें।")
-            online_source = live.fetch_shiv_puran_reference(source_text, subject)
-            lesson["prasang_details"] = source_text
-            lesson["user_source_text"] = online_source["source_text"]
+                raise ValueError("शिव पुराण की पुस्तक से सही अध्याय चुनने के लिए संहिता/खंड/अध्याय का संदर्भ आवश्यक है।")
+            pdf_context = extract_shiv_puran_pdf_context(pdf_path, source_text, subject)
+            lesson["prasang_details"] = f"उपयोगकर्ता का प्रसंग: {source_text}\\nपुस्तक में दिया गया अध्याय-संदर्भ: {subject}"
+            lesson["user_source_text"] = pdf_context
             lesson["source_provenance"] = {
-                "source_type": "online_sanskrit_primary_text",
-                "source_title": online_source["source_title"],
-                "section_title": online_source["section_title"],
-                "chapter": online_source["chapter"],
-                "source_url": online_source["source_url"],
-                "translation_url": online_source.get("translation_url"),
-                "source_note": online_source["source_note"],
-                "sanskrit_verse_count": online_source.get("sanskrit_verse_count", 0),
+                "source_type": "repository_pdf",
+                "source_title": Path(pdf_path).name,
+                "section_title": subject,
+                "source_note": "प्रसंग से संबंधित पाठ निजी Scripture Storage repository की PDF से निकाला गया; ऑनलाइन स्रोत का fallback नहीं किया गया।",
             }
+            live.log(f"शिव पुराण PDF से प्रसंग-संबंधित पाठ निकाला गया: {len(pdf_context)} अक्षर।")
         else:
-            lesson["user_source_text"] = source_text
-            lesson["source_provenance"] = {
-                "source_type": "user_supplied",
-                "description": "Complete source text supplied by the user.",
-            }
+            raise RuntimeError("SHIV_PURAN_PDF_PATH उपलब्ध नहीं है; स्थानीय पुस्तक के बिना शिव पुराण SEO generation रोकी गई।")
     title, description, tags = live.generate_youtube_metadata(programme, lesson)
     options = lesson.get("title_options", [])
     index = lesson.get("recommended_title_index", 0)
