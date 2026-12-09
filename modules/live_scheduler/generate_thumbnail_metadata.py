@@ -10,7 +10,7 @@ from pypdf import PdfReader
 def _normalise_scripture_text(value):
     value = unicodedata.normalize("NFKC", str(value or "")).lower()
     devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
-    return re.sub(r"\\s+", " ", value.translate(devanagari_digits))
+    return re.sub(r"\s+", " ", value.translate(devanagari_digits))
 
 
 def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars=20000):
@@ -32,11 +32,11 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
 
     topic_norm = _normalise_scripture_text(topic)
     ref_norm = _normalise_scripture_text(chapter_reference)
-    topic_terms = [w for w in re.findall(r"[a-z0-9]+|[\\u0900-\\u097f]+", topic_norm) if len(w) >= 4]
+    topic_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", topic_norm) if len(w) >= 4]
     # Known Hindi spelling for the episode supplied in Roman script.
     if "hiranyaksha" in topic_norm:
-        topic_terms.extend(["हिरण्याक्ष", "हिरण्याक्ष"])
-    ref_terms = [w for w in re.findall(r"[a-z0-9]+|[\\u0900-\\u097f]+", ref_norm) if len(w) >= 2]
+        topic_terms.extend(["हिरण्याक्ष"])
+    ref_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", ref_norm) if len(w) >= 2]
     section_terms = [w for w in ref_terms if not w.isdigit()]
     chapter_numbers = [w for w in ref_terms if w.isdigit()]
 
