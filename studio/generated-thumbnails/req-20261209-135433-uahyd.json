@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261209-135433-uahyd",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | अंधक का जन्म और हिरण्याक्ष का वध: शिव की अद्भुत लीला | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | अंधक का जन्म और हिरण्याक्ष का वध: शिव की अद्भुत लीला | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | हिरण्याक्ष ने तीनों लोक जीतें, अंधक का राज‑सिंहासन | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | शिव ने अंधक को दिया हिरण्याक्ष का पुत्र, विष्णु ने किया वध | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक दोनों प्रमुख घटनाओं (अंधक का जन्म और हिरण्याक्ष का वध) को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जिज्ञासु होते हैं।",
+  "tiny_title": "अंधक का रहस्यमयी जन्म",
+  "tiny_title_options": [
+    "अंधक का रहस्यमयी जन्म",
+    "हिरण्याक्ष का विनाश",
+    "शिव की अद्भुत लीला"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प अंधक के जन्म की रहस्यमयी प्रकृति को उजागर करता है, जो दर्शकों की जिज्ञासा को सबसे अधिक बढ़ाता है।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 42",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | अंधक का जन्म और हिरण्याक्ष का वध: शिव की अद्भुत लीला | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | अंधक का जन्म और हिरण्याक्ष का वध: शिव की अद्भुत लीला | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | हिरण्याक्ष ने तीनों लोक जीतें, अंधक का राज‑सिंहासन | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | शिव ने अंधक को दिया हिरण्याक्ष का पुत्र, विष्णु ने किया वध | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक दोनों प्रमुख घटनाओं (अंधक का जन्म और हिरण्याक्ष का वध) को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जिज्ञासु होते हैं।",
+    "topic": "Hiranyaaksh ka vadh",
+    "source_text": "Hiranyaaksh ka vadh",
+    "date": "2026-12-10",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 42",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": "",
+    "shiv_pdf_start_page": "466",
+    "shiv_pdf_end_page": "467"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261209-135433-uahyd.png",
+  "created_at": "2026-12-09T08:27:02.528077+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261209-135433-uahyd.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "अंधक का रहस्यमयी जन्म",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 42",
+    "title_layout": {
+      "font_size": 52,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
