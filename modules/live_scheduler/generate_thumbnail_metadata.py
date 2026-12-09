@@ -170,7 +170,7 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
                 page_text = _ocr_page(document, page_number - 1, dpi=180)
                 if page_text:
                     page_texts.append((page_number - 1, page_text))
-            extracted = "\\n\\n".join(f"[PDF पृष्ठ {index + 1}]\\n{text}" for index, text in page_texts)
+            extracted = "\n\n".join(f"[PDF पृष्ठ {index + 1}]\n{text}" for index, text in page_texts)
             if len(extracted.strip()) < 300:
                 raise RuntimeError("दी गई PDF पृष्ठ सीमा से पर्याप्त पाठ नहीं निकला। पृष्ठ संख्या जाँचें।")
             print(f"Manual PDF range complete: {start_page_number}-{end_page_number}; OCR अक्षर {len(extracted)}।")
