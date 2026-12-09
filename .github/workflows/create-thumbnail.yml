@@ -73,8 +73,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out Creator Studio only
+      - name: Check out Creator Studio
         uses: actions/checkout@v4
+
+      - name: Read-only checkout of Scripture Storage
+        uses: actions/checkout@v4
+        with:
+          repository: lettermanagementorthosgpgi-coder/jyotirling-scripture-storage
+          token: ${{ secrets.SCRIPTURE_STORAGE_TOKEN1 }}
+          path: scripture-storage
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -108,6 +116,7 @@ jobs:
           STUDIO_SUBJECT: ${{ inputs.subject }}
           STUDIO_TOPIC: ${{ inputs.topic }}
           STUDIO_METADATA_PATH: studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
+          SHIV_PURAN_PDF_PATH: scripture-storage/468980196-शिव-पुराण-shiv-puran-complete-pdf.pdf
         run: python modules/live_scheduler/generate_thumbnail_metadata.py
 
       - name: Render using the copied AI Manager composer
