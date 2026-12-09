@@ -45,7 +45,7 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
         normal = _normalise_scripture_text(content)
         topic_hits = sum(1 for term in set(topic_terms) if term in normal)
         section_hits = sum(1 for term in set(section_terms) if term in normal)
-        number_hits = sum(1 for number in chapter_numbers if re.search(rf"(?<!\\d){re.escape(number)}(?!\\d)", normal))
+        number_hits = sum(1 for number in chapter_numbers if re.search(rf"(?<!\d){re.escape(number)}(?!\d)", normal))
         # Prefer pages matching the episode; use the section reference to disambiguate.
         score = topic_hits * 5 + section_hits + number_hits * 2
         if score:
@@ -60,8 +60,8 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
     selected = set()
     for _, index in sorted(scored, reverse=True)[:12]:
         selected.update(i for i in (index - 1, index, index + 1) if 0 <= i < len(page_texts))
-    extracted = "\\n\\n".join(
-        f"[PDF पृष्ठ {i + 1}]\\n{page_texts[i]}" for i in sorted(selected) if page_texts[i]
+    extracted = "\n\n".join(
+        f"[PDF पृष्ठ {i + 1}]\n{page_texts[i]}" for i in sorted(selected) if page_texts[i]
     )
     if len(extracted) > max_chars:
         extracted = extracted[:max_chars]
@@ -110,7 +110,7 @@ def main():
             if not subject:
                 raise ValueError("शिव पुराण की पुस्तक से सही अध्याय चुनने के लिए संहिता/खंड/अध्याय का संदर्भ आवश्यक है।")
             pdf_context = extract_shiv_puran_pdf_context(pdf_path, source_text, subject)
-            lesson["prasang_details"] = f"उपयोगकर्ता का प्रसंग: {source_text}\\nपुस्तक में दिया गया अध्याय-संदर्भ: {subject}"
+            lesson["prasang_details"] = f"उपयोगकर्ता का प्रसंग: {source_text}\nपुस्तक में दिया गया अध्याय-संदर्भ: {subject}"
             lesson["user_source_text"] = pdf_context
             lesson["source_provenance"] = {
                 "source_type": "repository_pdf",
