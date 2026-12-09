@@ -60,6 +60,8 @@ def main() -> None:
     chapter = os.getenv("STUDIO_GITA_CHAPTER", "").strip() or str(saved_request.get("chapter", "")).strip()
     verse_start = os.getenv("STUDIO_GITA_VERSE_START", "").strip() or str(saved_request.get("verse_start", "")).strip()
     verse_end = os.getenv("STUDIO_GITA_VERSE_END", "").strip() or str(saved_request.get("verse_end", "")).strip()
+    shiv_pdf_start_page = os.getenv("STUDIO_SHIV_PDF_START_PAGE", "").strip() or str(saved_request.get("shiv_pdf_start_page", "")).strip()
+    shiv_pdf_end_page = os.getenv("STUDIO_SHIV_PDF_END_PAGE", "").strip() or str(saved_request.get("shiv_pdf_end_page", "")).strip()
     reference_only_gita = programme == "bhagavad_gita" and bool(chapter and verse_start and verse_end)
     if not all((subject, date_text, time_text)) or (not topic and not reference_only_gita):
         raise ValueError("Original preview request details are missing; Gita reference-only mode needs chapter and verse numbers.")
@@ -117,6 +119,8 @@ def main() -> None:
             "chapter": os.getenv("STUDIO_GITA_CHAPTER", "").strip() or str(saved_request.get("chapter", "")).strip(),
             "verse_start": os.getenv("STUDIO_GITA_VERSE_START", "").strip() or str(saved_request.get("verse_start", "")).strip(),
             "verse_end": os.getenv("STUDIO_GITA_VERSE_END", "").strip() or str(saved_request.get("verse_end", "")).strip(),
+            "shiv_pdf_start_page": shiv_pdf_start_page,
+            "shiv_pdf_end_page": shiv_pdf_end_page,
         },
         "image_path": image_path.relative_to(REPO_ROOT).as_posix(),
         "created_at": datetime.now().astimezone().isoformat(),
