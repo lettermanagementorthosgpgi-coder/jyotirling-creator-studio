@@ -5,12 +5,43 @@ from pathlib import Path
 import re
 import unicodedata
 from pypdf import PdfReader
+import io
+import fitz
+from PIL import Image
+import pytesseract
 
 
 def _normalise_scripture_text(value):
     value = unicodedata.normalize("NFKC", str(value or "")).lower()
     devanagari_digits = str.maketrans("०१२३४५६७८९", "0123456789")
     return re.sub(r"\s+", " ", value.translate(devanagari_digits))
+
+
+def _needs_hindi_ocr(page_texts):
+    sample = " ".join(page_texts[: min(len(page_texts), 30)])
+    letters = [ch for ch in sample if ch.isalpha()]
+    devanagari = sum("\u0900" <= ch <= "\u097f" for ch in letters)
+    suspicious = sum("\u0180" <= ch <= "\u024f" or "\u1e00" <= ch <= "\u1eff" for ch in letters)
+    ratio = devanagari / max(1, len(letters))
+    print(f"Hindi text-layer quality: Devanagari ratio={ratio:.3f}; suspicious Latin-extended chars={suspicious}")
+    return ratio < 0.72 or suspicious > max(30, len(letters) * 0.025)
+
+
+def _ocr_hindi_pdf_pages(pdf_path):
+    """Recover Hindi page text from rendered pages when the embedded PDF text map is corrupt."""
+    print("Unreadable Hindi text layer detected; starting Hindi+English OCR for the Scripture PDF.")
+    document = fitz.open(str(pdf_path))
+    page_texts = []
+    for index, page in enumerate(document):
+        pix = page.get_pixmap(dpi=170, colorspace=fitz.csGRAY, alpha=False)
+        image = Image.open(io.BytesIO(pix.tobytes("png")))
+        text = pytesseract.image_to_string(image, lang="hin+eng", config="--psm 6")
+        page_texts.append(text.strip())
+        if (index + 1) % 50 == 0:
+            print(f"Hindi OCR progress: {index + 1}/{len(document)} pages")
+    document.close()
+    print(f"Hindi OCR completed: {len(page_texts)} pages; extracted characters: {sum(len(x) for x in page_texts)}")
+    return page_texts
 
 
 def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars=20000):
@@ -27,8 +58,10 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
             raise RuntimeError(f"PDF के पृष्ठ {page_number + 1} से पाठ नहीं निकला: {exc}") from exc
         page_texts.append(content)
 
+    if not any(page_texts) or _needs_hindi_ocr(page_texts):
+        page_texts = _ocr_hindi_pdf_pages(path)
     if not any(page_texts):
-        raise RuntimeError("शिव पुराण PDF में selectable text नहीं मिला; यह scanned PDF हो सकती है। OCR के बिना आगे बढ़ना सुरक्षित नहीं है।")
+        raise RuntimeError("शिव पुराण PDF से OCR के बाद भी पाठ नहीं निकला; सही अध्याय की पुष्टि नहीं हो सकी।")
 
     topic_norm = _normalise_scripture_text(topic)
     ref_norm = _normalise_scripture_text(chapter_reference)
