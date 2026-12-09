@@ -64,37 +64,61 @@ def _find_chapter_from_bookmarks(document, chapter_number):
 
 
 def _find_chapter_page_from_contents(document, chapter_number, max_contents_pages=60):
-    """OCR only the front-matter/contents pages and read the printed page number for the chapter."""
-    print(f"अनुक्रमणिका खोज: शुरुआती अधिकतम {min(len(document), max_contents_pages)} पृष्ठ देखे जा रहे हैं।")
-    previous_lines = []
-    for index in range(min(len(document), max_contents_pages)):
+    """OCR front matter only; tolerate TOC layouts where heading and page number occupy separate columns."""
+    page_lines, all_text = [], []
+    limit = min(len(document), max_contents_pages)
+    print(f"अनुक्रमणिका खोज: शुरुआती अधिकतम {limit} पृष्ठ देखे जा रहे हैं।")
+    for index in range(limit):
         page_text = _ocr_page(document, index, dpi=150)
         lines = [re.sub(r"\s+", " ", line).strip() for line in page_text.splitlines() if line.strip()]
+        page_lines.append((index, lines))
+        all_text.extend(lines)
+
+    joined = _normalise_scripture_text(" ".join(all_text))
+    has_rudra = any(term in joined for term in ("रुद्र", "rudra"))
+    has_khand5 = any(term in joined for term in ("खंड 5", "खण्ड 5", "खंड-5", "खण्ड-5", "khand 5", "khand-5"))
+    print(f"अनुक्रमणिका संकेत: Rudra={has_rudra}, Khand5={has_khand5}, OCR lines={len(all_text)}")
+
+    number = re.escape(str(int(chapter_number)))
+    explicit = re.compile(rf"(?:अध्याय|अध्?याय|adhyay|adhyaya|chapter)\s*[-.:]?\s*0*{number}(?!\d)", re.I)
+    topic_terms = ("हिरण्याक्ष", "हिरण्याक्श", "hiranyaksh", "hiranyaksha")
+    candidates = []
+    for page_index, lines in page_lines:
         for line_index, line in enumerate(lines):
             normal = _normalise_scripture_text(line)
-            chapter_match = re.search(
-                rf"(?:अध्याय|adhyay|chapter)\s*0*{re.escape(chapter_number)}(?!\d)",
-                normal,
-            )
-            # Some contents pages print only the chapter number in the chapter column.
-            if not chapter_match:
-                continue
-            context = " ".join(previous_lines[-12:] + lines[max(0, line_index - 2):line_index + 2])
-            context_norm = _normalise_scripture_text(context)
-            if not any(term in context_norm for term in ("रुद्र", "rudra", "खंड 5", "खण्ड 5", "khand 5")):
-                # A chapter number by itself is not enough: avoid a wrong Samhita/Khand.
-                continue
-            tail = normal[chapter_match.end():]
-            page_numbers = re.findall(r"(?<!\d)(\d{1,4})\s*$", tail)
-            if page_numbers:
-                printed_page = int(page_numbers[-1])
-                if printed_page > 0:
-                    print(f"अनुक्रमणिका में अध्याय {chapter_number} का मुद्रित पृष्ठ मिला: {printed_page} (PDF front page {index + 1})")
-                    return printed_page
-        previous_lines.extend(lines)
-        previous_lines = previous_lines[-20:]
-    return None
+            match = explicit.search(normal)
+            if match:
+                candidates.append((page_index, line_index, lines, "explicit chapter label"))
+            elif re.search(r"(?<!\d)0*" + number + r"(?!\d)", normal) and any(term in normal for term in topic_terms):
+                candidates.append((page_index, line_index, lines, "chapter number + topic"))
 
+    if has_rudra and has_khand5:
+        for page_index, line_index, lines, reason in candidates:
+            row_context = " ".join(lines[max(0, line_index - 2):min(len(lines), line_index + 3)])
+            numbers = re.findall(r"(?<!\d)(\d{1,4})(?!\d)", _normalise_scripture_text(row_context))
+            page_candidates = [int(value) for value in numbers if int(value) != int(chapter_number)]
+            if page_candidates:
+                printed_page = page_candidates[-1]
+                if printed_page > 0:
+                    print(f"अनुक्रमणिका में अध्याय {chapter_number} का संभावित मुद्रित पृष्ठ {printed_page} मिला (PDF front page {page_index + 1}; {reason})।")
+                    print("अनुक्रमणिका पंक्ति:", row_context[:500])
+                    return printed_page
+
+    evidence = []
+    for page_index, lines in page_lines:
+        for line_index, line in enumerate(lines):
+            normal = _normalise_scripture_text(line)
+            if re.search(r"(?<!\d)0*" + number + r"(?!\d)", normal):
+                evidence.append(f"PDF {page_index + 1}: " + " | ".join(lines[max(0, line_index-1):line_index+2]))
+    if evidence:
+        print("अध्याय संख्या से मिलती अनुक्रमणिका OCR पंक्तियाँ:")
+        for item in evidence[:20]:
+            print(item[:600])
+    raise RuntimeError(
+        f"शुरुआती {limit} पृष्ठों की अनुक्रमणिका में रुद्र संहिता, खंड 5, अध्याय {chapter_number} "
+        "का मुद्रित पृष्ठ विश्वसनीय रूप से नहीं मिला। पूरी पुस्तक OCR नहीं की गई; "
+        "लॉग में संभावित OCR पंक्तियाँ दी गई हैं।"
+    )
 
 def _locate_chapter_start(document, chapter_number, printed_page=None):
     """Probe a narrow page window around the index entry; never OCR the whole book."""
