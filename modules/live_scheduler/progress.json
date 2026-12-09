@@ -368,6 +368,17 @@
           "spiritual wisdom"
         ]
       }
+    },
+    "req-20261209-135433-uahyd": {
+      "request_id": "req-20261209-135433-uahyd",
+      "programme": "shivpuran",
+      "topic": "Hiranyaaksh ka vadh",
+      "title": "शिव पुराण | अंधक का जन्म और हिरण्याक्ष का वध: शिव की अद्भुत लीला | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-10T07:45:00+05:30",
+      "broadcast_id": "P7VtXwLLXdw",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261209-135433-uahyd.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-09T14:01:18.419552+05:30"
     }
   }
 }
