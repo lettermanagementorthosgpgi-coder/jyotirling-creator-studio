@@ -3,4 +3,5 @@ google-auth-oauthlib
 google-auth-httplib2
 google-genai
 Pillow
-tzdata\npypdf\n
+tzdata
+pypdf
