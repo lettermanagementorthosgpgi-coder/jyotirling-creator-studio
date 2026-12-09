@@ -33,9 +33,13 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
     topic_norm = _normalise_scripture_text(topic)
     ref_norm = _normalise_scripture_text(chapter_reference)
     topic_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", topic_norm) if len(w) >= 4]
-    # Known Hindi spelling for the episode supplied in Roman script.
-    if "hiranyaksha" in topic_norm:
+    # Accept common Roman spellings used in user prompts and map them to the canonical Hindi name.
+    hiranyaksha_spellings = ("hiranyaksha", "hiranyaksh", "hiranyaaksh", "hiranyaaksha", "hiranyākṣa")
+    if any(spelling in topic_norm for spelling in hiranyaksha_spellings) or "हिरण्याक्ष" in topic_norm:
         topic_terms.extend(["हिरण्याक्ष"])
+    # Keep a compact diagnostic so a failed match can be distinguished from an unreadable PDF.
+    print(f"Shiv Purana PDF pages scanned: {len(page_texts)}; extracted characters: {sum(len(x) for x in page_texts)}")
+    print(f"Episode search terms: {', '.join(sorted(set(topic_terms)))}")
     ref_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", ref_norm) if len(w) >= 2]
     section_terms = [w for w in ref_terms if not w.isdigit()]
     chapter_numbers = [w for w in ref_terms if w.isdigit()]
@@ -52,8 +56,12 @@ def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars
             scored.append((score, index))
 
     if not scored:
+        nonempty = [(i + 1, _normalise_scripture_text(t)[:220]) for i, t in enumerate(page_texts) if t.strip()]
+        sample = " | ".join(f"page {i}: {snippet}" for i, snippet in nonempty[:3])
+        print(f"PDF text samples for diagnosis: {sample or 'NO EXTRACTED TEXT'}")
         raise RuntimeError(
-            "दिए गए प्रसंग/अध्याय का पाठ शिव पुराण PDF में खोज से नहीं मिला। "
+            "दिए गए प्रसंग का नाम PDF के निकाले गए पाठ में नहीं मिला। "
+            "PDF में searchable text मौजूद है या OCR की आवश्यकता है, यह ऊपर के diagnostic से जाँचें। "
             "गलत अध्याय का अनुमान लगाकर ऑनलाइन सामान्य सामग्री इस्तेमाल नहीं की जाएगी।"
         )
 
