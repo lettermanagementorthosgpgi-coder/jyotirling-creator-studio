@@ -42,6 +42,14 @@ on:
         description: "Complete lesson text or a concise Shiva Purana episode reference; Gita may use chapter and verse numbers"
         required: false
         type: string
+      shiv_pdf_start_page:
+        description: "Optional first PDF page to read for Shiva Purana (1-based, inclusive)"
+        required: false
+        type: string
+      shiv_pdf_end_page:
+        description: "Optional last PDF page to read for Shiva Purana (1-based, inclusive)"
+        required: false
+        type: string
       date:
         description: "Schedule date in YYYY-MM-DD (Asia/Kolkata)"
         required: true
@@ -115,6 +123,8 @@ jobs:
           STUDIO_GITA_VERSE_END: ${{ inputs.gita_verse_end }}
           STUDIO_SUBJECT: ${{ inputs.subject }}
           STUDIO_TOPIC: ${{ inputs.topic }}
+          SHIV_PURAN_PDF_START_PAGE: ${{ inputs.shiv_pdf_start_page }}
+          SHIV_PURAN_PDF_END_PAGE: ${{ inputs.shiv_pdf_end_page }}
           STUDIO_METADATA_PATH: studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
           SHIV_PURAN_PDF_PATH: scripture-storage/468980196-शिव-पुराण-shiv-puran-complete-pdf.pdf
         run: python modules/live_scheduler/generate_thumbnail_metadata.py
@@ -127,6 +137,8 @@ jobs:
           STUDIO_TINY_TITLE: ${{ inputs.tiny_title }}
           STUDIO_SUBJECT: ${{ inputs.subject }}
           STUDIO_TOPIC: ${{ inputs.topic }}
+          STUDIO_SHIV_PDF_START_PAGE: ${{ inputs.shiv_pdf_start_page }}
+          STUDIO_SHIV_PDF_END_PAGE: ${{ inputs.shiv_pdf_end_page }}
           STUDIO_DATE: ${{ inputs.date }}
           STUDIO_TIME: ${{ inputs.time }}
           STUDIO_PRIVACY: ${{ inputs.privacy }}
