@@ -203,13 +203,15 @@ async function resumeExistingPreview(){
   $("gitaVerseStart").value=req.verse_start||"";
   $("gitaVerseEnd").value=req.verse_end||"";
   $("subject").value=subject;
+  $("shivPdfStartPage").value=req.shiv_pdf_start_page||"";
+  $("shivPdfEndPage").value=req.shiv_pdf_end_page||"";
   $("liveTitle").value=selected;
   $("tinyTitle").value=tiny;
   $("date").value=req.date||"";
   $("privacy").value=req.privacy||"public";
   $("requestId").value=id;
   refreshAutomaticTime();
-  activePreview={request_id:id,programme,live_title:selected,selectedTitle:selected,tiny_title:tiny,title_options:titleOptions,tiny_title_options:tinyOptions,tiny_recommended_index:Number(metadata.recommended_tiny_title_index)||0,manifest:metadata,subject,topic:req.topic||req.source_text||"",chapter_details:subject,chapter:req.chapter||"",verse_start:req.verse_start||"",verse_end:req.verse_end||"",khanda_name:req.khanda_name||originalData.khanda_name||"",section_index:req.section_index||originalData.section_index||"",date:req.date||"",time:req.time||"",playlist_id:req.playlist_id||""};
+  activePreview={request_id:id,programme,live_title:selected,selectedTitle:selected,tiny_title:tiny,title_options:titleOptions,tiny_title_options:tinyOptions,tiny_recommended_index:Number(metadata.recommended_tiny_title_index)||0,manifest:metadata,subject,topic:req.topic||req.source_text||"",chapter_details:subject,chapter:req.chapter||"",verse_start:req.verse_start||"",verse_end:req.verse_end||"",shiv_pdf_start_page:req.shiv_pdf_start_page||"",shiv_pdf_end_page:req.shiv_pdf_end_page||"",khanda_name:req.khanda_name||originalData.khanda_name||"",section_index:req.section_index||originalData.section_index||"",date:req.date||"",time:req.time||"",playlist_id:req.playlist_id||""};
   $("thumbPreview").src=await previewFile("studio/generated-thumbnails/"+id+".png");
   $("previewInfo").textContent="सबसे नया Preview पुनः खोला गया: "+id+" — नया AI/Thumbnail workflow नहीं चलाया गया।";
   $("titleOptions").innerHTML='<p class="hint">पहले से चुना गया SEO Title:</p><p><b>'+escapeHtml(selected)+'</b></p><p class="hint">पहले से लगा Tiny Title:</p><p><b>'+escapeHtml(tiny)+'</b></p>';
@@ -247,7 +249,7 @@ async function makeThumbnail(){
   $("titleOptions").innerHTML=options.map((title,i)=>'<label class="tick asset"><input type="radio" name="seoTitleChoice" value="'+i+'"><span><b>विकल्प '+(i+1)+'</b> '+(i===recommended?'<span class="tag">AI की पहली पसंद</span>':'')+'<br>'+escapeHtml(title)+'<br><small>'+title.length+' characters</small></span></label>').join("");
   $("titleRecommendation").textContent="AI की पहली पसंद: "+options[recommended]+" — "+(manifest.recommended_title_reason||"विषय की स्पष्टता और दर्शक की जिज्ञासा के आधार पर।");
   $("previewInfo").textContent="Request: "+x.request_id+" | "+x.programme+" | "+run.html_url;
-  activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,khanda_name:x.khanda_name,section_index:x.section_index,date:x.date,time:x.time,playlist_id:x.playlist_id};
+  activePreview={request_id:x.request_id,programme:x.programme,live_title:"",selectedTitle:"",tiny_title:"",title_options:options,tiny_title_options:tinyOptions,tiny_recommended_index:tinyRecommended,manifest,subject:x.subject,topic:x.topic,chapter_details:x.chapter_details,chapter:x.chapter,verse_start:x.verse_start,verse_end:x.verse_end,shiv_pdf_start_page:x.shiv_pdf_start_page,shiv_pdf_end_page:x.shiv_pdf_end_page,khanda_name:x.khanda_name,section_index:x.section_index,date:x.date,time:x.time,playlist_id:x.playlist_id};
   $("previewBox").classList.remove("hidden");
   $("titleOptions").querySelectorAll('input[name="seoTitleChoice"]').forEach(el=>el.addEventListener("change",()=>showTinyChoices(Number(el.value))));
   status("thumbStatus","SEO Title विकल्प तैयार। एक विकल्प चुनें।","ok");
