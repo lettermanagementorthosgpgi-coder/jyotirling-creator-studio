@@ -27,88 +27,144 @@ def _needs_hindi_ocr(page_texts):
     return ratio < 0.72 or suspicious > max(30, len(letters) * 0.025)
 
 
-def _ocr_hindi_pdf_pages(pdf_path):
-    """Recover Hindi page text from rendered pages when the embedded PDF text map is corrupt."""
-    print("Unreadable Hindi text layer detected; starting Hindi+English OCR for the Scripture PDF.")
-    document = fitz.open(str(pdf_path))
-    page_texts = []
-    for index, page in enumerate(document):
-        pix = page.get_pixmap(dpi=170, colorspace=fitz.csGRAY, alpha=False)
-        image = Image.open(io.BytesIO(pix.tobytes("png")))
-        text = pytesseract.image_to_string(image, lang="hin+eng", config="--psm 6")
-        page_texts.append(text.strip())
-        if (index + 1) % 50 == 0:
-            print(f"Hindi OCR progress: {index + 1}/{len(document)} pages")
-    document.close()
-    print(f"Hindi OCR completed: {len(page_texts)} pages; extracted characters: {sum(len(x) for x in page_texts)}")
-    return page_texts
+def _ocr_page(document, page_index, dpi=170):
+    page = document.load_page(page_index)
+    pix = page.get_pixmap(dpi=dpi, colorspace=fitz.csGRAY, alpha=False)
+    image = Image.open(io.BytesIO(pix.tobytes("png")))
+    return pytesseract.image_to_string(image, lang="hin+eng", config="--psm 6").strip()
+
+
+def _chapter_number(reference):
+    normal = _normalise_scripture_text(reference)
+    numbers = re.findall(r"\d+", normal)
+    if not numbers:
+        raise RuntimeError("अध्याय संख्या संदर्भ में स्पष्ट नहीं है; उदाहरण: रुद्र संहिता, खंड 5, अध्याय 42।")
+    return numbers[-1]
+
+
+def _find_chapter_from_bookmarks(document, chapter_number):
+    """Return the PDF page index only when the bookmark hierarchy identifies the requested chapter."""
+    toc = document.get_toc()
+    parents = []
+    for level, title, page_number in toc:
+        while parents and parents[-1][0] >= level:
+            parents.pop()
+        parents.append((level, _normalise_scripture_text(title)))
+        joined = " ".join(item[1] for item in parents)
+        title_norm = _normalise_scripture_text(title)
+        has_chapter = (
+            re.search(rf"(?:अध्याय|adhyay|chapter)\s*0*{re.escape(chapter_number)}(?!\d)", title_norm)
+            or re.search(rf"(?<!\d)0*{re.escape(chapter_number)}(?!\d)", title_norm)
+        )
+        has_khand = ("खंड 5" in joined or "खण्ड 5" in joined or "khand 5" in joined or "khand-5" in joined)
+        has_rudra = ("रुद्र संहिता" in joined or "rudra samhita" in joined or "rudra sanhita" in joined)
+        if has_chapter and (has_khand or has_rudra):
+            return max(0, int(page_number) - 1), f"PDF bookmark: {title}"
+    return None, ""
+
+
+def _find_chapter_page_from_contents(document, chapter_number, max_contents_pages=60):
+    """OCR only the front-matter/contents pages and read the printed page number for the chapter."""
+    print(f"अनुक्रमणिका खोज: शुरुआती अधिकतम {min(len(document), max_contents_pages)} पृष्ठ देखे जा रहे हैं।")
+    previous_lines = []
+    for index in range(min(len(document), max_contents_pages)):
+        page_text = _ocr_page(document, index, dpi=150)
+        lines = [re.sub(r"\s+", " ", line).strip() for line in page_text.splitlines() if line.strip()]
+        for line_index, line in enumerate(lines):
+            normal = _normalise_scripture_text(line)
+            chapter_match = re.search(
+                rf"(?:अध्याय|adhyay|chapter)\s*0*{re.escape(chapter_number)}(?!\d)",
+                normal,
+            )
+            # Some contents pages print only the chapter number in the chapter column.
+            if not chapter_match:
+                continue
+            context = " ".join(previous_lines[-12:] + lines[max(0, line_index - 2):line_index + 2])
+            context_norm = _normalise_scripture_text(context)
+            if not any(term in context_norm for term in ("रुद्र", "rudra", "खंड 5", "खण्ड 5", "khand 5")):
+                # A chapter number by itself is not enough: avoid a wrong Samhita/Khand.
+                continue
+            tail = normal[chapter_match.end():]
+            page_numbers = re.findall(r"(?<!\d)(\d{1,4})\s*$", tail)
+            if page_numbers:
+                printed_page = int(page_numbers[-1])
+                if printed_page > 0:
+                    print(f"अनुक्रमणिका में अध्याय {chapter_number} का मुद्रित पृष्ठ मिला: {printed_page} (PDF front page {index + 1})")
+                    return printed_page
+        previous_lines.extend(lines)
+        previous_lines = previous_lines[-20:]
+    return None
+
+
+def _locate_chapter_start(document, chapter_number, printed_page=None):
+    """Probe a narrow page window around the index entry; never OCR the whole book."""
+    if printed_page is None:
+        raise RuntimeError(
+            f"शुरुआती अनुक्रमणिका में अध्याय {chapter_number} का पृष्ठ नंबर नहीं मिला। "
+            "पूरी पुस्तक OCR करने के बजाय प्रक्रिया रोकी गई है।"
+        )
+    center = printed_page - 1
+    candidates = []
+    for distance in range(0, 16):
+        offsets = [0] if distance == 0 else [-distance, distance]
+        for offset in offsets:
+            candidate = center + offset
+            if 0 <= candidate < len(document) and candidate not in candidates:
+                candidates.append(candidate)
+    pattern = re.compile(rf"(?:अध्याय|adhyay|chapter)\s*0*{re.escape(chapter_number)}(?!\d)", re.I)
+    for page_index in candidates:
+        text = _ocr_page(document, page_index, dpi=180)
+        normal = _normalise_scripture_text(text)
+        if pattern.search(normal):
+            print(f"अध्याय {chapter_number} का वास्तविक PDF पृष्ठ मिला: {page_index + 1}")
+            return page_index, text
+    raise RuntimeError(
+        f"अनुक्रमणिका ने मुद्रित पृष्ठ {printed_page} बताया, लेकिन उसके आसपास के 31 PDF पृष्ठों में "
+        f"अध्याय {chapter_number} का शीर्षक सत्यापित नहीं हुआ। गलत अध्याय लेने के बजाय प्रक्रिया रोकी गई है।"
+    )
 
 
 def extract_shiv_puran_pdf_context(pdf_path, topic, chapter_reference, max_chars=20000):
-    """Extract only pages relevant to the requested episode and section from the checked-out book."""
+    """Find the exact Khand/Adhyay from bookmarks or the front-matter index, then OCR only that chapter."""
     path = Path(pdf_path)
     if not path.is_file():
         raise FileNotFoundError(f"शिव पुराण की PDF repository checkout में नहीं मिली: {path}")
-    reader = PdfReader(str(path))
-    page_texts = []
-    for page_number, page in enumerate(reader.pages):
-        try:
-            content = (page.extract_text() or "").strip()
-        except Exception as exc:
-            raise RuntimeError(f"PDF के पृष्ठ {page_number + 1} से पाठ नहीं निकला: {exc}") from exc
-        page_texts.append(content)
+    document = fitz.open(str(path))
+    try:
+        chapter_number = _chapter_number(chapter_reference)
+        bookmark_page, bookmark_source = _find_chapter_from_bookmarks(document, chapter_number)
+        if bookmark_page is not None:
+            start_page = bookmark_page
+            first_text = _ocr_page(document, start_page, dpi=180)
+            print(f"अध्याय {chapter_number} का स्थान bookmarks से मिला: PDF पृष्ठ {start_page + 1} ({bookmark_source})")
+        else:
+            printed_page = _find_chapter_page_from_contents(document, chapter_number)
+            start_page, first_text = _locate_chapter_start(document, chapter_number, printed_page)
 
-    if not any(page_texts) or _needs_hindi_ocr(page_texts):
-        page_texts = _ocr_hindi_pdf_pages(path)
-    if not any(page_texts):
-        raise RuntimeError("शिव पुराण PDF से OCR के बाद भी पाठ नहीं निकला; सही अध्याय की पुष्टि नहीं हो सकी।")
+        # OCR forward from the verified chapter heading only. Stop at the next chapter heading.
+        page_texts = [(start_page, first_text)]
+        next_chapter = re.compile(r"(?:अध्याय|adhyay|chapter)\s*0*(\d{1,3})(?!\d)", re.I)
+        for page_index in range(start_page + 1, min(len(document), start_page + 16)):
+            text = _ocr_page(document, page_index, dpi=180)
+            normal = _normalise_scripture_text(text)
+            chapter_markers = [int(value) for value in next_chapter.findall(normal)]
+            if any(value != int(chapter_number) for value in chapter_markers):
+                print(f"अगले अध्याय का संकेत PDF पृष्ठ {page_index + 1} पर मिला; वहीं OCR रोक दिया।")
+                break
+            page_texts.append((page_index, text))
+            if sum(len(item[1]) for item in page_texts) >= max_chars:
+                break
 
-    topic_norm = _normalise_scripture_text(topic)
-    ref_norm = _normalise_scripture_text(chapter_reference)
-    topic_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", topic_norm) if len(w) >= 4]
-    # Accept common Roman spellings used in user prompts and map them to the canonical Hindi name.
-    hiranyaksha_spellings = ("hiranyaksha", "hiranyaksh", "hiranyaaksh", "hiranyaaksha", "hiranyākṣa")
-    if any(spelling in topic_norm for spelling in hiranyaksha_spellings) or "हिरण्याक्ष" in topic_norm:
-        topic_terms.extend(["हिरण्याक्ष"])
-    # Keep a compact diagnostic so a failed match can be distinguished from an unreadable PDF.
-    print(f"Shiv Purana PDF pages scanned: {len(page_texts)}; extracted characters: {sum(len(x) for x in page_texts)}")
-    print(f"Episode search terms: {', '.join(sorted(set(topic_terms)))}")
-    ref_terms = [w for w in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", ref_norm) if len(w) >= 2]
-    section_terms = [w for w in ref_terms if not w.isdigit()]
-    chapter_numbers = [w for w in ref_terms if w.isdigit()]
-
-    scored = []
-    for index, content in enumerate(page_texts):
-        normal = _normalise_scripture_text(content)
-        topic_hits = sum(1 for term in set(topic_terms) if term in normal)
-        section_hits = sum(1 for term in set(section_terms) if term in normal)
-        number_hits = sum(1 for number in chapter_numbers if re.search(rf"(?<!\d){re.escape(number)}(?!\d)", normal))
-        # Prefer pages matching the episode; use the section reference to disambiguate.
-        score = topic_hits * 5 + section_hits + number_hits * 2
-        if topic_hits:
-            scored.append((score, index))
-
-    if not scored:
-        nonempty = [(i + 1, _normalise_scripture_text(t)[:220]) for i, t in enumerate(page_texts) if t.strip()]
-        sample = " | ".join(f"page {i}: {snippet}" for i, snippet in nonempty[:3])
-        print(f"PDF text samples for diagnosis: {sample or 'NO EXTRACTED TEXT'}")
-        raise RuntimeError(
-            "दिए गए प्रसंग का नाम PDF के निकाले गए पाठ में नहीं मिला। "
-            "PDF में searchable text मौजूद है या OCR की आवश्यकता है, यह ऊपर के diagnostic से जाँचें। "
-            "गलत अध्याय का अनुमान लगाकर ऑनलाइन सामान्य सामग्री इस्तेमाल नहीं की जाएगी।"
+        extracted = "\n\n".join(f"[PDF पृष्ठ {index + 1}]\n{text}" for index, text in page_texts if text)
+        if len(extracted.strip()) < 300:
+            raise RuntimeError("अध्याय का स्थान मिला, लेकिन उससे पर्याप्त पाठ नहीं निकला।")
+        print(
+            f"सत्यापित अध्याय {chapter_number}: PDF पृष्ठ {start_page + 1} से "
+            f"{page_texts[-1][0] + 1}; OCR अक्षर {len(extracted)}।"
         )
-
-    selected = set()
-    for _, index in sorted(scored, reverse=True)[:12]:
-        selected.update(i for i in (index - 1, index, index + 1) if 0 <= i < len(page_texts))
-    extracted = "\n\n".join(
-        f"[PDF पृष्ठ {i + 1}]\n{page_texts[i]}" for i in sorted(selected) if page_texts[i]
-    )
-    if len(extracted) > max_chars:
-        extracted = extracted[:max_chars]
-    if len(extracted.strip()) < 500:
-        raise RuntimeError("PDF से प्रसंग के लिए पर्याप्त पाठ नहीं निकला; गलत या अधूरे स्रोत पर SEO नहीं बनाया जाएगा।")
-    return extracted
+        return extracted[:max_chars]
+    finally:
+        document.close()
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
