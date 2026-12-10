@@ -308,8 +308,8 @@ async function scheduleLive(){
 }
 let selectedSbvFile=null, parsedLocalSbv=null;
 function parseLocalSbvText(raw){
- const lines=String(raw).replace(/^\\uFEFF/,"").replace(/\\r\\n/g,"\\n").replace(/\\r/g,"\\n").split("\\n");
- const re=/^\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[.,](\\d{1,3})\\s*,\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[.,](\\d{1,3})\\s*$/;
+ const lines=String(raw).replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+ const re=/^\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*$/;
  const seconds=(h,m,sec,ms)=>Number(h)*3600+Number(m)*60+Number(sec)+Number(String(ms).padEnd(3,"0").slice(0,3))/1000;
  const cues=[];let i=0;
  while(i<lines.length){
@@ -319,7 +319,7 @@ function parseLocalSbvText(raw){
   if(end<=start)throw new Error("लाइन "+(i+1)+" पर समाप्ति समय प्रारंभ समय से आगे होना चाहिए।");
   i++;const caption=[];
   while(i<lines.length&&lines[i].trim()){caption.push(lines[i]);i++;}
-  const text=caption.join("\\n").trim();if(text)cues.push({start,end,text});
+  const text=caption.join("\n").trim();if(text)cues.push({start,end,text});
  }
  if(!cues.length)throw new Error("इस SBV फ़ाइल में पढ़ने योग्य captions नहीं मिले।");
  for(let n=0;n<cues.length;n++){
@@ -338,7 +338,7 @@ function showLocalSbv(file){
   try{
    const cues=parseLocalSbvText(reader.result);
    selectedSbvFile=file;parsedLocalSbv=cues;
-   const first=cues.slice(0,5).map((c,n)=>"<p><b>"+(n+1)+". "+c.start.toFixed(3)+"s – "+c.end.toFixed(3)+"s</b><br>"+escapeHtml(c.text).replace(/\\n/g,"<br>")+"</p>").join("");
+   const first=cues.slice(0,5).map((c,n)=>"<p><b>"+(n+1)+". "+c.start.toFixed(3)+"s – "+c.end.toFixed(3)+"s</b><br>"+escapeHtml(c.text).replace(/\n/g,"<br>")+"</p>").join("");
    $("sbvPreview").innerHTML="<b>SBV सफलतापूर्वक पढ़ी गई</b><p>फ़ाइल: "+escapeHtml(file.name)+" | आकार: "+(file.size/1024).toFixed(1)+" KB | कुल captions: "+cues.length+"</p><p class='hint'>पहले 5 captions का preview:</p>"+first+(cues.length>5?"<p class='hint'>और "+(cues.length-5)+" captions सफलतापूर्वक पढ़े गए।</p>":"");
    $("sbvPreview").classList.remove("hidden");$("uploadAndResearchSbv").disabled=false;
    status("sbvReadStatus","SUCCESS — "+cues.length+" captions और timestamps पढ़ लिए गए। अब Release Tag भरकर Upload SBV and Start Research दबाएँ।","ok");
