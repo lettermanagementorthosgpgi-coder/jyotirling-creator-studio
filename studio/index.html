@@ -36,11 +36,12 @@
 <div id="approvalArea" class="hidden"><hr><label class="tick"><input id="approveThumb" type="checkbox"> मैंने ऊपर दिखाया गया Thumbnail और विषय जाँच लिया है। इसी Thumbnail के साथ YouTube Live Broadcast बनाने की अनुमति देता हूँ।</label><button id="scheduleLive" disabled>Approve and Update Mobile Scheduled Live</button><div id="liveStatus" class="status">Thumbnail approval की प्रतीक्षा।</div></div>
 </section>
 
-<section class="panel"><h2>3. Shorts — SBV research और rendering</h2>
-<p class="hint">पहले इसी Repository के GitHub Release में एक SBV फ़ाइल जोड़ें। उसी Release में बाद में source.mp4 भी रखें। पुराने Live Repository की Release यहां इस्तेमाल नहीं होगी।</p>
-<div class="grid"><div class="field"><label>Creator Studio Release Tag</label><input id="releaseTag" placeholder="उदा. pravachan-2026-12-03"></div><div class="field"><label>अधिकतम Shorts</label><select id="shortCount"><option>5</option><option>7</option><option selected>10</option></select></div><div class="field"><label>न्यूनतम अवधि (सेकंड)</label><input id="minSec" type="number" value="50" min="50" max="180"></div><div class="field"><label>अधिकतम अवधि (सेकंड)</label><input id="maxSec" type="number" value="180" min="50" max="180"></div></div>
-<button id="researchSbv">Research SBV and Create Manifest</button><button id="renderShorts" class="secondary">Render Shorts from Manifest</button><button id="openReleases" class="secondary">Open Creator Studio Releases</button>
-<div id="shortStatus" class="status">SBV research और rendering अलग-अलग steps हैं।</div><hr><h3>Individual Short Approval Queue</h3>
+<section class="panel"><h2>3. Shorts — अपने Computer से SBV पढ़ें</h2>
+<p class="hint">SBV फ़ाइल आपके computer से चुनी जाएगी। Dashboard पहले उसे पढ़कर captions और timestamps दिखाएगा। फिर उसी Creator Studio Release में SBV upload करके Research workflow चलाएगा। Friday Release या पुराने Live Repository की जरूरत नहीं है।</p>
+<div class="grid"><div class="field wide"><label>अपने Computer से SBV फ़ाइल चुनें</label><input id="localSbvFile" type="file" accept=".sbv,text/plain"><p class="hint">केवल .sbv फ़ाइल चुनें। फ़ाइल आपके browser में पढ़ी जाएगी; पढ़े बिना आगे का बटन सक्रिय नहीं होगा।</p></div><div class="field"><label>Creator Studio Release Tag</label><input id="releaseTag" placeholder="उदा. pravachan-2026-12-03"></div><div class="field"><label>अधिकतम Shorts</label><select id="shortCount"><option>5</option><option>7</option><option selected>10</option></select></div><div class="field"><label>न्यूनतम अवधि (सेकंड)</label><input id="minSec" type="number" value="50" min="50" max="180"></div><div class="field"><label>अधिकतम अवधि (सेकंड)</label><input id="maxSec" type="number" value="180" min="50" max="180"></div></div>
+<div id="sbvReadStatus" class="status">अभी कोई SBV फ़ाइल नहीं चुनी गई है।</div><div id="sbvPreview" class="asset hidden"></div>
+<button id="uploadAndResearchSbv" disabled>Upload SBV and Start Research</button><button id="researchSbv" class="secondary">Research SBV Already in Release</button><button id="renderShorts" class="secondary">Render Shorts from Manifest</button><button id="openReleases" class="secondary">Open Creator Studio Releases</button>
+<div id="shortStatus" class="status">SBV पढ़ने और Research के steps यहाँ दिखेंगे।</div><hr><h3>Individual Short Approval Queue</h3>
 <p class="hint">हर Short को अलग से approval देकर YouTube या Facebook queue में भेजें। कोई Short स्वतः queue में नहीं जाएगा।</p><button id="loadShorts" class="secondary">Load Release Shorts</button><div id="shortCards"></div>
 </section>
 
@@ -305,6 +306,71 @@ async function scheduleLive(){
   status("liveStatus","YouTube Live workflow सफल। Broadcast ID / अंतिम विवरण GitHub Actions logs में देखें。\n"+run.html_url,"ok");
  }catch(e){const msg=String(e?.message||e);if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){liveRunSubmitted=false;status("liveStatus",msg+"\nयह प्रयास असफल/रद्द होकर रुका। उसी Preview से सुरक्षित रूप से पुनः प्रयास किया जा सकता है।","err");}else{status("liveStatus",msg,"err");}$("scheduleLive").disabled=false;}
 }
+let selectedSbvFile=null, parsedLocalSbv=null;
+function parseLocalSbvText(raw){
+ const lines=String(raw).replace(/^\\uFEFF/,"").replace(/\\r\\n/g,"\\n").replace(/\\r/g,"\\n").split("\\n");
+ const re=/^\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[.,](\\d{1,3})\\s*,\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[.,](\\d{1,3})\\s*$/;
+ const seconds=(h,m,sec,ms)=>Number(h)*3600+Number(m)*60+Number(sec)+Number(String(ms).padEnd(3,"0").slice(0,3))/1000;
+ const cues=[];let i=0;
+ while(i<lines.length){
+  if(!lines[i].trim()){i++;continue;}
+  const m=lines[i].match(re);if(!m)throw new Error("लाइन "+(i+1)+" पर SBV timestamp गलत है: "+lines[i].slice(0,100));
+  const start=seconds(...m.slice(1,5)),end=seconds(...m.slice(5,9));
+  if(end<=start)throw new Error("लाइन "+(i+1)+" पर समाप्ति समय प्रारंभ समय से आगे होना चाहिए।");
+  i++;const caption=[];
+  while(i<lines.length&&lines[i].trim()){caption.push(lines[i]);i++;}
+  const text=caption.join("\\n").trim();if(text)cues.push({start,end,text});
+ }
+ if(!cues.length)throw new Error("इस SBV फ़ाइल में पढ़ने योग्य captions नहीं मिले।");
+ for(let n=0;n<cues.length;n++){
+  if(n&&cues[n].start<cues[n-1].start)throw new Error("Caption timestamps क्रम में नहीं हैं (cue "+(n+1)+")।");
+  if(n&&cues[n].start<cues[n-1].end){if(cues[n].start<=cues[n-1].start)throw new Error("दो captions का प्रारंभ समय समान/गलत है (cue "+(n+1)+")।");cues[n-1].end=cues[n].start;}
+ }
+ return cues;
+}
+function showLocalSbv(file){
+ selectedSbvFile=null;parsedLocalSbv=null;$("uploadAndResearchSbv").disabled=true;$("sbvPreview").classList.add("hidden");
+ if(!file){status("sbvReadStatus","अभी कोई SBV फ़ाइल नहीं चुनी गई है।");return;}
+ if(!file.name.toLowerCase().endsWith(".sbv")){status("sbvReadStatus","कृपया .sbv extension वाली फ़ाइल चुनें।","err");return;}
+ status("sbvReadStatus","फ़ाइल पढ़ी जा रही है: "+file.name+" …");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const cues=parseLocalSbvText(reader.result);
+   selectedSbvFile=file;parsedLocalSbv=cues;
+   const first=cues.slice(0,5).map((c,n)=>"<p><b>"+(n+1)+". "+c.start.toFixed(3)+"s – "+c.end.toFixed(3)+"s</b><br>"+escapeHtml(c.text).replace(/\\n/g,"<br>")+"</p>").join("");
+   $("sbvPreview").innerHTML="<b>SBV सफलतापूर्वक पढ़ी गई</b><p>फ़ाइल: "+escapeHtml(file.name)+" | आकार: "+(file.size/1024).toFixed(1)+" KB | कुल captions: "+cues.length+"</p><p class='hint'>पहले 5 captions का preview:</p>"+first+(cues.length>5?"<p class='hint'>और "+(cues.length-5)+" captions सफलतापूर्वक पढ़े गए।</p>":"");
+   $("sbvPreview").classList.remove("hidden");$("uploadAndResearchSbv").disabled=false;
+   status("sbvReadStatus","SUCCESS — "+cues.length+" captions और timestamps पढ़ लिए गए। अब Release Tag भरकर Upload SBV and Start Research दबाएँ।","ok");
+  }catch(e){status("sbvReadStatus","SBV पढ़ने में त्रुटि: "+e.message,"err");}
+ };
+ reader.onerror=()=>status("sbvReadStatus","Computer से SBV फ़ाइल पढ़ी नहीं जा सकी।","err");
+ reader.readAsText(file,"UTF-8");
+}
+async function uploadLocalSbvAndResearch(){
+ const button=$("uploadAndResearchSbv");
+ try{
+  if(!selectedSbvFile||!parsedLocalSbv?.length)throw new Error("पहले अपने computer से SBV चुनें और सफलतापूर्वक पढ़वाएँ।");
+  const tag=$("releaseTag").value.trim();if(!tag)throw new Error("पहले Creator Studio Release Tag भरें।");
+  button.disabled=true;status("sbvReadStatus","GitHub Release जाँचा जा रहा है…");
+  const rel=await getRelease(),sbvAssets=(rel.assets||[]).filter(a=>a.name.toLowerCase().endsWith(".sbv"));
+  if(sbvAssets.some(a=>a.name.toLowerCase()!==selectedSbvFile.name.toLowerCase()))
+   throw new Error("इस Release में दूसरी SBV फ़ाइल पहले से है ("+sbvAssets.map(a=>a.name).join(", ")+")। एक Release में केवल एक SBV रखें।");
+  for(const asset of sbvAssets){
+   const del=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/releases/assets/"+asset.id,{method:"DELETE",headers:authHeaders()});
+   if(!del.ok)throw new Error("पुरानी समान नाम वाली SBV बदल नहीं सकी (HTTP "+del.status+")।");
+  }
+  status("sbvReadStatus","आपकी computer वाली SBV GitHub Release में upload हो रही है…");
+  const uploadBase=String(rel.upload_url||"").split("{")[0];
+  if(!uploadBase)throw new Error("इस Release का upload URL नहीं मिला।");
+  const uploadUrl=uploadBase+"?name="+encodeURIComponent(selectedSbvFile.name);
+  const response=await fetch(uploadUrl,{method:"POST",headers:authHeaders({"Content-Type":"application/octet-stream","Accept":"application/vnd.github+json"}),body:selectedSbvFile});
+  if(!response.ok){const detail=await response.text();throw new Error("SBV upload असफल (HTTP "+response.status+"): "+detail.slice(0,300));}
+  const uploaded=await response.json();
+  status("sbvReadStatus","SBV upload सफल: "+uploaded.name+" | "+parsedLocalSbv.length+" captions पढ़े गए। अब Research शुरू हो रहा है…","ok");
+  await runAction("research-sbv.yml",{release_tag:tag,shorts_count:$("shortCount").value},"shortStatus","SBV research");
+ }catch(e){status("sbvReadStatus",e.message,"err");button.disabled=!(selectedSbvFile&&parsedLocalSbv?.length);}
+}
 async function runAction(file,inputs,id,label){
  try{const started=Date.now();status(id,label+" workflow भेजा जा रहा है…");await dispatch(file,inputs);const run=await waitRun(file,started,id,300000);status(id,label+" सफल।\n"+run.html_url,"ok");}
  catch(e){status(id,e.message,"err");}
@@ -411,6 +477,7 @@ async function approveShort(item,datetime,platform,button){
   q.value.queue.push(base);await writeQueue(path,q.value,q.sha);button.textContent="Approved — queued";status("shortStatus","Short "+item.num+" "+platform.toUpperCase()+" queue में जोड़ दिया गया।","ok");
  }catch(e){button.disabled=false;status("shortStatus",e.message,"err");}
 }
+$("localSbvFile").addEventListener("change",e=>showLocalSbv(e.target.files&&e.target.files[0]));$("uploadAndResearchSbv").onclick=uploadLocalSbvAndResearch;
 $("connect").onclick=connect; $("disconnect").onclick=clearToken; $("makeThumb").onclick=makeThumbnail; $("resumePreview").onclick=resumeExistingPreview; $("scheduleLive").onclick=scheduleLive; $("programme").addEventListener("change",refreshAutomaticTime); $("date").addEventListener("change",refreshAutomaticTime); refreshAutomaticTime();
 $("approveThumb").onchange=()=>{$("scheduleLive").disabled=!$("approveThumb").checked||!activePreview||liveRunSubmitted;};
 // Removed obsolete chapter/verse handler: those controls are not present in this dashboard.
