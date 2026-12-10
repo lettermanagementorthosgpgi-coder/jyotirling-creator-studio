@@ -442,6 +442,17 @@
           "Bhakti"
         ]
       }
+    },
+    "req-20261210-122504-fn7ba": {
+      "request_id": "req-20261210-122504-fn7ba",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran Page 468 - 470",
+      "title": "शिव पुराण | हिरण्यकशिपु का अमर वरदान और नृसिंह का अद्भुत वध | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-11T07:45:00+05:30",
+      "broadcast_id": "0COLfEIZBks",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261210-122504-fn7ba.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-10T12:35:31.787004+05:30"
     }
   }
 }
