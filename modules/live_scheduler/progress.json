@@ -405,6 +405,17 @@
           "Rudra Samhita"
         ]
       }
+    },
+    "req-20261210-121504-65ekr": {
+      "request_id": "req-20261210-121504-65ekr",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 19",
+      "title": "BhagvadGita | श्लोक 19 | कामसंकल्पवर्जित कर्मों का ज्ञान | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-10T20:00:00+05:30",
+      "broadcast_id": "CszFIvdHDZU",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261210-121504-65ekr.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-10T12:20:45.342739+05:30"
     }
   }
 }
