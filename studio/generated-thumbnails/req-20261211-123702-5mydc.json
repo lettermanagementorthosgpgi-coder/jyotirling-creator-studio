@@ -10,7 +10,7 @@
   ],
   "recommended_title_index": 0,
   "recommended_title_reason": "पहला शीर्षक सबसे संक्षिप्त और जिज्ञासापूर्ण है, जिससे दर्शक तुरंत श्लोक के मुख्य विचार को समझेंगे।",
-  "tiny_title": "आसक्ति रहित कर्म",
+  "tiny_title": "सभी आश्रयों से मुक्त",
   "tiny_title_options": [
     "आसक्ति रहित कर्म",
     "कर्म में निःसंगता",
@@ -18,7 +18,7 @@
   ],
   "recommended_tiny_title_index": 0,
   "recommended_tiny_title_reason": "पहला विकल्प श्लोक के मुख्य संदेश को सबसे स्पष्ट और आकर्षक रूप में प्रस्तुत करता है।",
-  "selected_title": "",
+  "selected_title": "BhagvadGita | श्लोक 20 | सभी आश्रयों से मुक्त कर्मयोगी का रहस्य | Mahant Rajesh Kumar Tiwari",
   "subject": "अध्याय 4 | श्लोक 20",
   "request": {
     "live_title": "",
@@ -44,13 +44,13 @@
     "shiv_pdf_end_page": ""
   },
   "image_path": "studio/generated-thumbnails/req-20261211-123702-5mydc.png",
-  "created_at": "2026-12-11T07:09:28.341668+00:00",
+  "created_at": "2026-12-11T07:11:06.181754+00:00",
   "composition": {
     "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261211-123702-5mydc.png",
     "master_template": "master_thumbnail_gita_blank_master.jpg",
     "dimensions": "1280x720",
     "programme_label": "श्रीमद्भगवद्गीता",
-    "thumbnail_headline": "आसक्ति रहित कर्म",
+    "thumbnail_headline": "सभी आश्रयों से मुक्त",
     "chapter_text": "अध्याय 4 | श्लोक 20",
     "title_layout": {
       "font_size": 54,
