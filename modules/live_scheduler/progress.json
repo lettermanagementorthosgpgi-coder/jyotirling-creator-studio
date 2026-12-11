@@ -551,6 +551,17 @@
           "Barauli Lucknow Shivmath"
         ]
       }
+    },
+    "req-20261211-123702-5mydc": {
+      "request_id": "req-20261211-123702-5mydc",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 20",
+      "title": "BhagvadGita | श्लोक 20 | सभी आश्रयों से मुक्त कर्मयोगी का रहस्य | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-11T20:00:00+05:30",
+      "broadcast_id": "9H4HPXawiEk",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261211-123702-5mydc.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-11T12:43:18.949083+05:30"
     }
   }
 }
