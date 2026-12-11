@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261211-101433-m668t",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | अंधक की अंधता: ब्रह्मा से वरदान और स्वर्ग पर विजय | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | अंधक की अंधता: ब्रह्मा से वरदान और स्वर्ग पर विजय | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक को ब्रह्मा का अद्भुत वरदान: स्वर्ग पर आक्रमण की कथा | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक की शक्ति: ब्रह्मा से वरदान, इंद्र को बंधक बनाना | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला विकल्प अंधक की अंधता, ब्रह्मा का वरदान और स्वर्ग पर विजय को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जिज्ञासु होते हैं।",
+  "tiny_title": "अंधक का वरदान",
+  "tiny_title_options": [
+    "अंधक का वरदान",
+    "स्वर्ग पर दैत्य आक्रमण",
+    "ब्रह्मा की अद्भुत शर्त"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "सबसे छोटा, स्पष्ट और मुख्य घटना – ब्रह्मा से प्राप्त वरदान – को उजागर करता है।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 44",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | अंधक की अंधता: ब्रह्मा से वरदान और स्वर्ग पर विजय | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | अंधक की अंधता: ब्रह्मा से वरदान और स्वर्ग पर विजय | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक को ब्रह्मा का अद्भुत वरदान: स्वर्ग पर आक्रमण की कथा | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक की शक्ति: ब्रह्मा से वरदान, इंद्र को बंधक बनाना | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला विकल्प अंधक की अंधता, ब्रह्मा का वरदान और स्वर्ग पर विजय को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जिज्ञासु होते हैं।",
+    "topic": "Andhak ki andhata namak adhyay jo page sankhya neeche 471-473 tak dee gayi hai",
+    "source_text": "Andhak ki andhata namak adhyay jo page sankhya neeche 471-473 tak dee gayi hai",
+    "date": "2026-12-12",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 44",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": "",
+    "shiv_pdf_start_page": "471",
+    "shiv_pdf_end_page": "473"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261211-101433-m668t.png",
+  "created_at": "2026-12-11T04:46:00.718473+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261211-101433-m668t.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "अंधक का वरदान",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 44",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
