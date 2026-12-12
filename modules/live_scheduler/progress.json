@@ -588,6 +588,17 @@
           "Mahant Rajesh Kumar Tiwari"
         ]
       }
+    },
+    "req-20261212-140624-8i8vk": {
+      "request_id": "req-20261212-140624-8i8vk",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 21",
+      "title": "BhagvadGita | श्लोक 21 | आशारहित कर्म से पाप नहीं | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-12T20:00:00+05:30",
+      "broadcast_id": "tXMf3xguu4E",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261212-140624-8i8vk.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-12T14:12:24.974779+05:30"
     }
   }
 }
