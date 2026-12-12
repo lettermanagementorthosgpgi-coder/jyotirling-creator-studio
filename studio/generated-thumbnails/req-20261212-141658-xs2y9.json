@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261212-141658-xs2y9",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | अंधक के साथ महाकाव्य युद्ध और शिव की क्षमा | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | अंधक के साथ महाकाव्य युद्ध और शिव की क्षमा | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक की दैत्य सेना पर शिव की त्रिशूल की जीत | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक को क्षमा कर शिव ने बनाया नया गण | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक युद्ध की तीव्रता और शिव की क्षमा दोनों को उजागर करता है, जिससे दर्शक जिज्ञासु होते हैं।",
+  "tiny_title": "शिव की क्षमा",
+  "tiny_title_options": [
+    "अंधक का युद्ध",
+    "शिव की क्षमा",
+    "शुक्राचार्य की मुक्ति"
+  ],
+  "recommended_tiny_title_index": 1,
+  "recommended_tiny_title_reason": "‘शिव की क्षमा’ दर्शकों को यह जानने की उत्सुकता देता है कि महादेव ने दैत्य को कैसे क्षमा किया।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 45",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | अंधक के साथ महाकाव्य युद्ध और शिव की क्षमा | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | अंधक के साथ महाकाव्य युद्ध और शिव की क्षमा | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक की दैत्य सेना पर शिव की त्रिशूल की जीत | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक को क्षमा कर शिव ने बनाया नया गण | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक युद्ध की तीव्रता और शिव की क्षमा दोनों को उजागर करता है, जिससे दर्शक जिज्ञासु होते हैं।",
+    "topic": "sHIV KI SENA SE ANDHAK KA YUDDH",
+    "source_text": "sHIV KI SENA SE ANDHAK KA YUDDH",
+    "date": "2026-12-20",
+    "time": "10:30",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 45",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": "",
+    "shiv_pdf_start_page": "474",
+    "shiv_pdf_end_page": "480"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261212-141658-xs2y9.png",
+  "created_at": "2026-12-12T08:48:06.857189+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261212-141658-xs2y9.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "शिव की क्षमा",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 45",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
