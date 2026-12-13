@@ -662,6 +662,17 @@
           "Spiritual lessons"
         ]
       }
+    },
+    "req-20261213-123737-h5hcz": {
+      "request_id": "req-20261213-123737-h5hcz",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 22",
+      "title": "BhagvadGita | श्लोक 22 | संतुष्ट मन और कर्म में बंधन न होना | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-13T20:00:00+05:30",
+      "broadcast_id": "N6uMeGlSygA",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261213-123737-h5hcz.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-13T12:44:41.523934+05:30"
     }
   }
 }
