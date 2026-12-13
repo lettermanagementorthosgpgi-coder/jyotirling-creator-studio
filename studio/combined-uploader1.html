@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jyotirling Shivmath - Combined Upload Control</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,Arial,sans-serif;max-width:1050px;margin:22px auto;padding:0 14px;background:#f7f6f1;color:#222}
+h1{font-size:25px}
+.panel,.short{background:white;border:1px solid #ddd;border-radius:10px;padding:15px;margin:13px 0}
+.note{background:#fff4d6;border:1px solid #ead9a5;padding:13px;border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;margin:7px 0}
+input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%}
+input[type=password],input[type=datetime-local],select{width:100%;margin-top:5px}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+button{background:#174d3d;color:white;border:0;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#555}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{font-size:13px;color:#666}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.short{display:grid;grid-template-columns:35px 1fr 1fr 1fr;gap:12px;align-items:start}
+.short input[type=checkbox]{margin-top:12px}
+.status{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f0;padding:12px;border-radius:8px;margin-top:10px}
+.error{background:#fff0ee;color:#8b2118}
+.ok{background:#eaf6ed;color:#185b2a}
+.platform{border:1px solid #ddd;border-radius:9px;padding:12px}
+.platform h3{margin:0 0 8px}
+.coming{opacity:.5}
+@media(max-width:720px){
+ .grid{grid-template-columns:1fr}
+ .short{grid-template-columns:28px 1fr}
+ .short .yt,.short .fb{grid-column:2}
+}
+</style>
+</head>
+<body>
+
+<h1>Jyotirling Shivmath — Combined Upload Control</h1>
+
+<div class="note">
+<b>एक ही स्थान से YouTube और Facebook को निर्देश भेजें।</b><br>
+यह पेज वीडियो नहीं बनाता। GitHub Release से Short ZIP चुनकर
+दोनों platforms की अपनी-अपनी Queue में entries भेजता है।
+दोनों के पुराने uploaders और schedulers स्वतंत्र रहेंगे।
+</div>
+
+<section class="panel">
+<h3>1. Platform चुनें</h3>
+<div class="grid">
+ <div class="platform">
+  <label><input type="checkbox" id="useYT" checked> <b>YouTube</b></label>
+  <div class="muted">YouTube की अपनी Upload Queue</div>
+ </div>
+ <div class="platform">
+  <label><input type="checkbox" id="useFB" checked> <b>Facebook</b></label>
+  <div class="muted">Facebook की अपनी Reels Queue</div>
+ </div>
+</div>
+<div class="grid" style="margin-top:10px">
+ <div class="platform coming">
+  <label><input type="checkbox" disabled> Rumble — Coming Soon</label>
+ </div>
+ <div class="platform coming">
+  <label><input type="checkbox" disabled> Other Platforms — Coming Soon</label>
+ </div>
+</div>
+</section>
+
+<section class="panel">
+<h3>2. GitHub Connections</h3>
+<div class="grid">
+ <div>
+  <label for="ytToken">YouTube GitHub Token</label>
+  <input id="ytToken" type="password" autocomplete="off" placeholder="YouTube repository token">
+  <label><input type="checkbox" id="rememberYT"> इस browser में YouTube Token याद रखें</label>
+  <span class="muted">YouTube Queue में लिखने और Source Releases पढ़ने की अनुमति।</span>
+ </div>
+ <div>
+  <label for="fbToken">Facebook GitHub Token</label>
+  <input id="fbToken" type="password" autocomplete="off" placeholder="Facebook repository token">
+  <label><input type="checkbox" id="rememberFB"> इस browser में Facebook Token याद रखें</label>
+  <span class="muted">Facebook Queue में लिखने और आवश्यकता पर Source Releases पढ़ने की अनुमति।</span>
+ </div>
+</div>
+<p class="muted">
+Source repository:
+<b>lettermanagementorthosgpgi-coder/jyotirlingshivmathlive</b><br>
+YouTube Queue:
+<b>lettermanagementorthosgpgi-coder/jyotirlingshivmathlive</b><br>
+Facebook Queue:
+<b>lettermanagementorthosgpgi-coder/jyotirling-shorts-review-dashboard</b>
+</p>
+<p class="muted">
+“इस browser में याद रखें” चुनने पर Token इसी browser के localStorage में सहेजा जाएगा।
+साझा/सार्वजनिक कंप्यूटर पर यह विकल्प न चुनें। Facebook Page Access Token यहाँ नहीं डालना है।
+</p>
+</section>
+
+<section class="panel">
+<h3>3. Release और Short Packages</h3>
+<div class="grid">
+ <label>Release Tag
+  <select id="release">
+   <option value="">पहले Load Releases दबाएँ</option>
+  </select>
+ </label>
+ <div class="toolbar" style="align-self:end">
+  <button id="loadReleases">Load Releases</button>
+  <button id="loadAssets" disabled>Load Short Packages</button>
+ </div>
+</div>
+<div class="toolbar">
+ <span id="assetCount" class="muted">अभी कोई Release लोड नहीं हुई।</span>
+ <button id="selectAll" class="secondary" disabled>सभी चुनें</button>
+ <button id="clearAll" class="secondary" disabled>चयन हटाएँ</button>
+</div>
+<div id="shorts">
+ <p class="muted">पहले Release लोड करें।</p>
+</div>
+</section>
+
+<section class="panel">
+<h3>4. Queue में भेजने की अनुमति</h3>
+<label>
+ <input type="checkbox" id="confirm">
+ मैंने Platform, Release, Short और प्रकाशन समय जाँच लिए हैं।
+चुने हुए Shorts को संबंधित Queue में भेजने की अनुमति देता/देती हूँ।
+</label>
+<button id="send">SEND TO SELECTED PLATFORMS</button>
+<div id="status" class="status" role="status" aria-live="polite">तैयार।</div>
+<div id="ytResult" class="status">YouTube: अभी कोई कार्रवाई नहीं।</div>
+<div id="fbResult" class="status">Facebook: अभी कोई कार्रवाई नहीं।</div>
+</section>
+
+<script>
+"use strict";
+
+const API="https://api.github.com";
+const BRANCH="main";
+
+const SOURCE_OWNER="lettermanagementorthosgpgi-coder";
+const SOURCE_REPO="jyotirlingshivmathlive";
+
+const YT_OWNER="lettermanagementorthosgpgi-coder";
+const YT_REPO="jyotirlingshivmathlive";
+const YT_QUEUE="upload_queue/queue.json";
+
+const FB_OWNER="lettermanagementorthosgpgi-coder";
+const FB_REPO="jyotirling-shorts-review-dashboard";
+const FB_QUEUE="facebook_queue/queue.json";
+
+const $=id=>document.getElementById(id);
+
+let assets=[];
+let releaseInfo=null;
+let busy=false;
+
+const TOKEN_KEYS={
+ yt:"jyotirling_combined_youtube_github_token_v1",
+ fb:"jyotirling_combined_facebook_github_token_v1"
+};
+
+function loadRememberedTokens(){
+ try{
+  const yt=localStorage.getItem(TOKEN_KEYS.yt)||"";
+  const fb=localStorage.getItem(TOKEN_KEYS.fb)||"";
+  if(yt){$("ytToken").value=yt;$("rememberYT").checked=true;}
+  if(fb){$("fbToken").value=fb;$("rememberFB").checked=true;}
+ }catch(e){
+  setStatus("इस browser में Token याद रखने की सुविधा उपलब्ध नहीं है।","error");
+ }
+}
+
+function syncRememberedToken(platform){
+ const input=$(platform==="yt"?"ytToken":"fbToken");
+ const checkbox=$(platform==="yt"?"rememberYT":"rememberFB");
+ try{
+  if(checkbox.checked&&input.value.trim())localStorage.setItem(TOKEN_KEYS[platform],input.value.trim());
+  else localStorage.removeItem(TOKEN_KEYS[platform]);
+ }catch(e){
+  setStatus("Token browser में सहेजा नहीं जा सका: "+e.message,"error");
+ }
+}
+
+function setStatus(message,type=""){
+ $("status").textContent=message;
+ $("status").className="status"+(type?" "+type:"");
+}
+
+function setResult(id,message,type=""){
+ $(id).textContent=message;
+ $(id).className="status"+(type?" "+type:"");
+}
+
+function token(platform){
+ return platform==="yt"?$("ytToken").value.trim():$("fbToken").value.trim();
+}
+
+function selected(platform){
+ return platform==="yt"?$("useYT").checked:$("useFB").checked;
+}
+
+function authHeaders(value,extra={}){
+ if(!value)throw Error("संबंधित GitHub Token खाली है।");
+ return {
+  Authorization:"Bearer "+value,
+  Accept:"application/vnd.github+json",
+  "X-GitHub-Api-Version":"2022-11-28",
+  ...extra
+ };
+}
+
+async function github(value,path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:authHeaders(value,options.headers||{})
+ });
+ const raw=await response.text();
+ if(!response.ok){
+  let detail=raw;
+  try{detail=JSON.parse(raw).message||raw;}catch{}
+  throw Error("GitHub API "+response.status+": "+detail.slice(0,500));
+ }
+ if(!raw)return null;
+ return JSON.parse(raw);
+}
+
+function sourcePath(path){
+ return `/repos/${SOURCE_OWNER}/${SOURCE_REPO}${path}`;
+}
+
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function shortNumber(name){
+ const m=String(name).match(/^short_(\d+)_package\.zip$/i);
+ return m?Number(m[1]):999999;
+}
+
+function humanSize(bytes){
+ return (Number(bytes||0)/1024/1024).toFixed(2)+" MB";
+}
+
+function encodeBase64Utf8(value){
+ const bytes=new TextEncoder().encode(value);
+ let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000){
+  binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ }
+ return btoa(binary);
+}
+
+function decodeBase64Utf8(value){
+ const binary=atob(String(value).replace(/\s/g,""));
+ const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ return new TextDecoder("utf-8").decode(bytes);
+}
+
+function refreshControls(){
+ $("loadAssets").disabled=busy||!$("release").value;
+ $("selectAll").disabled=busy||!assets.length;
+ $("clearAll").disabled=busy||!assets.length;
+ $("send").disabled=busy;
+ $("loadReleases").disabled=busy;
+}
+
+function setBusy(value){
+ busy=value;
+ refreshControls();
+}
+
+function getSourceToken(){
+ if(selected("yt")&&token("yt"))return token("yt");
+ if(selected("fb")&&token("fb"))return token("fb");
+ throw Error("चुने हुए Platform का GitHub Token भरें।");
+}
+
+function validatePlatforms(){
+ if(!$("useYT").checked&&!$("useFB").checked)
+  throw Error("कम-से-कम YouTube या Facebook चुनें।");
+ if(selected("yt")&&!token("yt"))
+  throw Error("YouTube GitHub Token भरें।");
+ if(selected("fb")&&!token("fb"))
+  throw Error("Facebook GitHub Token भरें।");
+}
+
+$("loadReleases").onclick=async()=>{
+ if(busy)return;
+ setBusy(true);
+ assets=[];
+ releaseInfo=null;
+ $("shorts").innerHTML="";
+ $("assetCount").textContent="Releases लोड हो रही हैं…";
+ try{
+  validatePlatforms();
+  const data=await github(
+   getSourceToken(),
+   sourcePath("/releases?per_page=100")
+  );
+  if(!Array.isArray(data))throw Error("GitHub Releases की सूची सही नहीं मिली।");
+  $("release").innerHTML=
+   '<option value="">Release चुनें</option>'+
+   data.map(r=>`<option value="${escapeHtml(r.tag_name)}">${escapeHtml(r.tag_name)}${r.name&&r.name!==r.tag_name?" — "+escapeHtml(r.name):""}</option>`).join("");
+  $("assetCount").textContent=data.length+" Releases उपलब्ध हैं।";
+  setStatus(data.length+" Releases मिल गईं। अब Release चुनें।","ok");
+ }catch(e){
+  setStatus(e.message,"error");
+ }finally{
+  setBusy(false);
+ }
+};
+
+$("release").onchange=()=>{
+ assets=[];
+ releaseInfo=null;
+ $("shorts").innerHTML="";
+ $("assetCount").textContent="अब Load Short Packages दबाएँ।";
+ refreshControls();
+};
+
+$("loadAssets").onclick=async()=>{
+ if(busy)return;
+ const tag=$("release").value;
+ if(!tag)return setStatus("पहले Release चुनें।","error");
+ setBusy(true);
+ try{
+  releaseInfo=await github(
+   getSourceToken(),
+   sourcePath("/releases/tags/"+encodeURIComponent(tag))
+  );
+  if(!releaseInfo||!Array.isArray(releaseInfo.assets))
+   throw Error("Release assets नहीं मिलीं।");
+
+  assets=releaseInfo.assets
+   .filter(a=>/^short_\d+_package\.zip$/i.test(a.name))
+   .map(a=>({id:Number(a.id),name:a.name,size:Number(a.size||0)}))
+   .sort((a,b)=>shortNumber(a.name)-shortNumber(b.name));
+
+  if(!assets.length)throw Error("इस Release में individual Short ZIP packages नहीं मिलीं।");
+
+  renderAssets();
+  $("assetCount").textContent=assets.length+" Short packages मिलीं।";
+  setStatus("Short packages लोड हो गईं। अब Short चुनें और समय निर्धारित करें।","ok");
+ }catch(e){
+  assets=[];
+  releaseInfo=null;
+  $("shorts").innerHTML="";
+  setStatus(e.message,"error");
+ }finally{
+  setBusy(false);
+ }
+};
+
+function renderAssets(){
+ $("shorts").innerHTML=assets.map((a,i)=>`
+ <div class="short">
+  <div><input type="checkbox" class="pick" data-index="${i}"></div>
+  <div>
+   <b>Short ${String(shortNumber(a.name)).padStart(2,"0")}</b>
+   <div class="muted">${escapeHtml(a.name)}<br>${humanSize(a.size)}</div>
+  </div>
+  <div class="yt">
+   <b>YouTube</b>
+   <label>Publish तारीख और समय
+    <input type="datetime-local" class="ytWhen" data-index="${i}">
+   </label>
+  </div>
+  <div class="fb">
+   <b>Facebook</b>
+   <label>प्रकाशन का तरीका
+    <select class="fbMode" data-index="${i}">
+     <option value="scheduled">निर्धारित समय</option>
+     <option value="now">अगली Scheduler run में प्रकाशित करें</option>
+    </select>
+   </label>
+   <label class="fbSameLabel" data-index="${i}">
+    <input type="checkbox" class="fbSame" data-index="${i}">
+    YouTube जैसा ही समय रखें
+   </label>
+   <label class="fbWhenLabel" data-index="${i}">तारीख और समय
+    <input type="datetime-local" class="fbWhen" data-index="${i}">
+   </label>
+  </div>
+ </div>
+ `).join("");
+
+ function updateFbTimeControls(i){
+  const mode=document.querySelector(`.fbMode[data-index="${i}"]`);
+  const same=document.querySelector(`.fbSame[data-index="${i}"]`);
+  const sameLabel=document.querySelector(`.fbSameLabel[data-index="${i}"]`);
+  const label=document.querySelector(`.fbWhenLabel[data-index="${i}"]`);
+  const field=document.querySelector(`.fbWhen[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  const immediate=mode.value==="now";
+  sameLabel.style.display=selected("yt")?"block":"none";
+  same.disabled=immediate||!selected("yt");
+  if(same.checked&&selected("yt")&&!immediate){
+   if(ytField.value)field.value=ytField.value;
+   field.disabled=true;
+  }else{
+   field.disabled=immediate;
+  }
+  label.style.opacity=(immediate||same.checked&&selected("yt"))?".55":"1";
+ }
+
+ document.querySelectorAll(".fbMode").forEach(el=>{
+  const i=el.dataset.index;
+  el.onchange=()=>updateFbTimeControls(i);
+  const same=document.querySelector(`.fbSame[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  same.onchange=()=>updateFbTimeControls(i);
+  ytField.oninput=()=>{
+   if(same.checked&&selected("yt")){
+    document.querySelector(`.fbWhen[data-index="${i}"]`).value=ytField.value;
+   }
+  };
+  updateFbTimeControls(i);
+ });
+ applyPlatformVisibility();
+}
+
+function applyPlatformVisibility(){
+ document.querySelectorAll(".yt").forEach(el=>{
+  el.style.display=selected("yt")?"block":"none";
+ });
+ document.querySelectorAll(".fb").forEach(el=>{
+  el.style.display=selected("fb")?"block":"none";
+ });
+ document.querySelectorAll(".fbSame").forEach(el=>{
+  const i=el.dataset.index;
+  const label=document.querySelector(`.fbSameLabel[data-index="${i}"]`);
+  const mode=document.querySelector(`.fbMode[data-index="${i}"]`);
+  const field=document.querySelector(`.fbWhen[data-index="${i}"]`);
+  const ytField=document.querySelector(`.ytWhen[data-index="${i}"]`);
+  if(label)label.style.display=selected("yt")?"block":"none";
+  if(el.checked&&selected("yt")&&mode&&mode.value==="scheduled"){
+   if(ytField&&ytField.value)field.value=ytField.value;
+   field.disabled=true;
+  }else if(field&&mode){
+   field.disabled=mode.value==="now";
+  }
+ });
+}
+
+$("useYT").onchange=applyPlatformVisibility;
+$("useFB").onchange=applyPlatformVisibility;
+$("rememberYT").onchange=()=>syncRememberedToken("yt");
+$("rememberFB").onchange=()=>syncRememberedToken("fb");
+$("ytToken").addEventListener("input",()=>syncRememberedToken("yt"));
+$("fbToken").addEventListener("input",()=>syncRememberedToken("fb"));
+
+$("selectAll").onclick=()=>{
+ document.querySelectorAll(".pick").forEach(x=>x.checked=true);
+};
+
+$("clearAll").onclick=()=>{
+ document.querySelectorAll(".pick").forEach(x=>x.checked=false);
+};
+
+async function readQueue(value,owner,repo,path){
+ const apiPath=`/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`;
+ const file=await github(value,apiPath);
+ if(!file||!file.content)throw Error(path+" GitHub पर मौजूद नहीं है या खाली है।");
+ let parsed;
+ try{parsed=JSON.parse(decodeBase64Utf8(file.content));}
+ catch(e){throw Error(path+" पढ़ने में समस्या: "+e.message);}
+ if(!parsed||!Array.isArray(parsed.queue))
+  throw Error(path+" का format { queue: [...] } होना चाहिए। Queue सुरक्षित रखने के लिए update रोक दिया गया।");
+ return {sha:file.sha,queue:parsed.queue};
+}
+
+function duplicateActive(queue,entry,platform){
+ return queue.some(q=>{
+  const same=String(q.release_tag)===String(entry.release_tag)&&
+    String(q.asset_id)===String(entry.asset_id);
+  if(!same)return false;
+  const status=String(q.status||"").toLowerCase();
+  if(platform==="yt")return true;
+  return ["pending","uploading","scheduled","published","processing"].includes(status);
+ });
+}
+
+async function appendQueue(value,owner,repo,path,entries,platform){
+ const apiPath=`/repos/${owner}/${repo}/contents/${path}`;
+ for(let attempt=1;attempt<=4;attempt++){
+  const current=await readQueue(value,owner,repo,path);
+  const additions=entries.filter(e=>!duplicateActive(current.queue,e,platform));
+  if(!additions.length){
+   return {added:0,skipped:entries.length,total:current.queue.length};
+  }
+  const payload={
+   message:"Add Shorts from Combined Upload Control",
+   content:encodeBase64Utf8(JSON.stringify(
+    {queue:[...current.queue,...additions]},null,2
+   )),
+   branch:BRANCH,
+   sha:current.sha
+  };
+  try{
+   await github(value,apiPath,{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   });
+   return {
+    added:additions.length,
+    skipped:entries.length-additions.length,
+    total:current.queue.length+additions.length
+   };
+  }catch(e){
+   if(!e.message.includes("GitHub API 409")||attempt===4)throw e;
+  }
+ }
+ throw Error("Queue update पूरा नहीं हो सका।");
+}
+
+function getSelectedItems(){
+ const boxes=[...document.querySelectorAll(".pick:checked")];
+ if(!boxes.length)throw Error("कम-से-कम एक Short चुनें।");
+ const tag=$("release").value;
+ if(!tag||!releaseInfo)throw Error("पहले Release और Short Packages लोड करें।");
+ return boxes.map(box=>{
+  const i=Number(box.dataset.index);
+  return {item:assets[i],index:i};
+ });
+}
+
+function getDateValue(selector,index,label){
+ const field=document.querySelector(`${selector}[data-index="${index}"]`);
+ if(!field||!field.value)throw Error(label+" का समय चुनें।");
+ const date=new Date(field.value);
+ if(Number.isNaN(date.getTime()))throw Error(label+" का समय सही नहीं है।");
+ if(date.getTime()<Date.now()+15*60*1000)
+  throw Error(label+" का समय कम-से-कम 15 मिनट भविष्य में रखें।");
+ return date.toISOString();
+}
+
+$("send").onclick=async()=>{
+ if(busy)return;
+ setBusy(true);
+ setResult("ytResult","YouTube: प्रतीक्षा में।");
+ setResult("fbResult","Facebook: प्रतीक्षा में।");
+ try{
+  validatePlatforms();
+  if(!$("confirm").checked)throw Error("पहले पुष्टि वाला checkbox चुनें।");
+  const chosen=getSelectedItems();
+  const tag=$("release").value;
+  const createdAt=new Date().toISOString();
+
+  let ytEntries=[];
+  let fbEntries=[];
+
+  if(selected("yt")){
+   ytEntries=chosen.map(({item,index})=>({
+    id:"combined-"+Date.now()+"-"+item.id,
+    release_tag:tag,
+    asset_id:item.id,
+    asset_name:item.name,
+    scheduled_at:getDateValue(".ytWhen",index,"YouTube"),
+    status:"pending"
+   }));
+  }
+
+  if(selected("fb")){
+   fbEntries=chosen.map(({item,index})=>{
+    const mode=document.querySelector(`.fbMode[data-index="${index}"]`).value;
+    const same=document.querySelector(`.fbSame[data-index="${index}"]`);
+    const scheduled=mode==="now"?null:(same&&same.checked&&selected("yt")
+     ?getDateValue(".ytWhen",index,"YouTube")
+     :getDateValue(".fbWhen",index,"Facebook"));
+    return {
+     source_key:[tag,item.id,mode,scheduled||"now"].join(":"),
+     release_tag:tag,
+     asset_id:item.id,
+     asset_name:item.name,
+     title:"",
+     description:"",
+     publish_mode:mode,
+     scheduled_at:scheduled,
+     approved:true,
+     status:"pending",
+     created_at:createdAt
+    };
+   });
+  }
+
+  setStatus("चुने हुए Platforms की Queues में अलग-अलग संदेश भेजे जा रहे हैं…");
+
+  // दोनों destinations स्वतंत्र हैं।
+  // एक की failure दूसरे platform को रोकती नहीं है।
+  if(selected("yt")){
+   try{
+    const result=await appendQueue(
+     token("yt"),YT_OWNER,YT_REPO,YT_QUEUE,ytEntries,"yt"
+    );
+    setResult("ytResult",
+     `YouTube: ${result.added} नई entries जोड़ी गईं। ${result.skipped} पहले से मौजूद/छोड़ी गईं। कुल Queue: ${result.total}.`,
+     "ok"
+    );
+   }catch(e){
+    setResult("ytResult","YouTube Queue Error: "+e.message,"error");
+   }
+  }else{
+   setResult("ytResult","YouTube: इस बार नहीं चुना गया।");
+  }
+
+  if(selected("fb")){
+   try{
+    const result=await appendQueue(
+     token("fb"),FB_OWNER,FB_REPO,FB_QUEUE,fbEntries,"fb"
+    );
+    setResult("fbResult",
+     `Facebook: ${result.added} नई entries जोड़ी गईं। ${result.skipped} पहले से मौजूद/छोड़ी गईं। कुल Queue: ${result.total}.`,
+     "ok"
+    );
+   }catch(e){
+    setResult("fbResult","Facebook Queue Error: "+e.message,"error");
+   }
+  }else{
+   setResult("fbResult","Facebook: इस बार नहीं चुना गया।");
+  }
+
+  const ytOk=!selected("yt")||!$("ytResult").classList.contains("error");
+  const fbOk=!selected("fb")||!$("fbResult").classList.contains("error");
+  if(ytOk&&fbOk)setStatus("निर्देश भेजने की प्रक्रिया पूरी हुई। ऊपर दोनों Queue के अलग-अलग परिणाम देखें।","ok");
+  else setStatus("एक Platform में समस्या आई है। दूसरे Platform का परिणाम अलग से देखें।","error");
+
+ }catch(e){
+  setStatus(e.message,"error");
+ }finally{
+  setBusy(false);
+ }
+};
+
+loadRememberedTokens();
+applyPlatformVisibility();
+refreshControls();
+</script>
+</body>
+</html>
