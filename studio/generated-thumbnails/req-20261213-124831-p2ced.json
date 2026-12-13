@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261213-124831-p2ced",
+  "programme": "shiv_puran",
+  "live_title": "",
+  "generated_title": "शिव पुराण | अंधक के साथ महादेव का महाकाव्य युद्ध | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | अंधक के साथ महादेव का महाकाव्य युद्ध | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक को त्रिशूल से ध्वस्त करने की कथा | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | अंधक की दया और शिव की क्षमा | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक ‘महाकाव्य युद्ध’ शब्द से दर्शकों की जिज्ञासा बढ़ाता है और कथा के मुख्य संघर्ष को स्पष्ट रूप से दर्शाता है।",
+  "tiny_title": "अंधक का पतन",
+  "tiny_title_options": [
+    "अंधक का पतन",
+    "त्रिशूल की शक्ति",
+    "शिव की दया"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "‘अंधक का पतन’ सीधे कथा के नाटकीय परिणाम को दर्शाता है, जिससे दर्शक तुरंत आकर्षित होते हैं।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 46",
+  "request": {
+    "live_title": "",
+    "generated_title": "शिव पुराण | अंधक के साथ महादेव का महाकाव्य युद्ध | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | अंधक के साथ महादेव का महाकाव्य युद्ध | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक को त्रिशूल से ध्वस्त करने की कथा | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | अंधक की दया और शिव की क्षमा | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक ‘महाकाव्य युद्ध’ शब्द से दर्शकों की जिज्ञासा बढ़ाता है और कथा के मुख्य संघर्ष को स्पष्ट रूप से दर्शाता है।",
+    "topic": "pages 476-477 shiv puran",
+    "source_text": "pages 476-477 shiv puran",
+    "date": "2026-12-14",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 46",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": "",
+    "shiv_pdf_start_page": "476",
+    "shiv_pdf_end_page": "477"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261213-124831-p2ced.png",
+  "created_at": "2026-12-13T07:20:32.579065+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261213-124831-p2ced.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "अंधक का पतन",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 46",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
