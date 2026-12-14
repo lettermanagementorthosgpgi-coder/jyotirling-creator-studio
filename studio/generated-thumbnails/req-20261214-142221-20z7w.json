@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261214-142221-20z7w",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 23 | यज्ञ‑कर्म से सम्पूर्ण कर्म लीन | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 23 | यज्ञ‑कर्म से सम्पूर्ण कर्म लीन | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 23 | आसक्ति‑मुक्त ज्ञानी का यज्ञ‑कर्म | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 23 | ज्ञान‑स्थ चित्त की यज्ञ‑कर्म लीनता | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक श्लोक‑संख्या, मुख्य प्रश्न और लाभ को स्पष्ट रूप से दर्शाता है, जिससे क्लिक‑थ्रू दर बढ़ेगी।",
+  "tiny_title": "यज्ञ‑कर्म से कर्म लीन",
+  "tiny_title_options": [
+    "यज्ञ‑कर्म से कर्म लीन",
+    "आसक्ति‑मुक्त ज्ञानी",
+    "ज्ञान‑स्थ चित्त की शक्ति"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प श्लोक के मुख्य संदेश को संक्षिप्त एवं जिज्ञासापूर्ण रूप में प्रस्तुत करता है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 23",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 23 | यज्ञ‑कर्म से सम्पूर्ण कर्म लीन | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 23 | यज्ञ‑कर्म से सम्पूर्ण कर्म लीन | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 23 | आसक्ति‑मुक्त ज्ञानी का यज्ञ‑कर्म | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 23 | ज्ञान‑स्थ चित्त की यज्ञ‑कर्म लीनता | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक श्लोक‑संख्या, मुख्य प्रश्न और लाभ को स्पष्ट रूप से दर्शाता है, जिससे क्लिक‑थ्रू दर बढ़ेगी।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-14",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 23",
+    "chapter": "4",
+    "verse_start": "23",
+    "verse_end": "23",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261214-142221-20z7w.png",
+  "created_at": "2026-12-14T08:53:24.405332+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261214-142221-20z7w.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "यज्ञ‑कर्म से कर्म लीन",
+    "chapter_text": "अध्याय 4 | श्लोक 23",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
