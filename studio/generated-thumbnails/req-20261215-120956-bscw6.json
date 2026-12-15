@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261215-120956-bscw6",
+  "programme": "shiv_puran",
+  "live_title": "शिव पुराण | शिवजी ने शुक्राचार्य को क्यों निगला? | Mahant Rajesh Kumar Tiwari",
+  "generated_title": "शिव पुराण | शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "शिव पुराण | शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | शिव ने शुक्लाचार्य को निगलने के बाद क्या हुआ? | Mahant Rajesh Kumar Tiwari",
+    "शिव पुराण | नंदी ने शुक्लाचार्य को लाया, शिव ने उसे निगला! | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक प्रमुख प्रश्न (शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका) को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जानना चाहते हैं कि यह कैसे हुआ।",
+  "tiny_title": "नंदी ने लाया, शिव ने खाया",
+  "tiny_title_options": [
+    "शिव ने शुक्लाचार्य को निगला",
+    "नंदी ने लाया, शिव ने खाया",
+    "दैत्य सेना पर शिव की जीत"
+  ],
+  "recommended_tiny_title_index": 1,
+  "recommended_tiny_title_reason": "दूसरा विकल्प संक्षिप्त, आकर्षक और दो प्रमुख पात्र (नंदी और शिव) को उजागर करता है, जिससे जिज्ञासा बढ़ती है।",
+  "selected_title": "",
+  "subject": "Rudra Sanhita | Khand 5 | Adhyay 47",
+  "request": {
+    "live_title": "शिव पुराण | शिवजी ने शुक्राचार्य को क्यों निगला? | Mahant Rajesh Kumar Tiwari",
+    "generated_title": "शिव पुराण | शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "शिव पुराण | शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | शिव ने शुक्लाचार्य को निगलने के बाद क्या हुआ? | Mahant Rajesh Kumar Tiwari",
+      "शिव पुराण | नंदी ने शुक्लाचार्य को लाया, शिव ने उसे निगला! | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक प्रमुख प्रश्न (शिव ने शुक्लाचार्य को निगल कर दैत्य सेना को रोका) को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत जानना चाहते हैं कि यह कैसे हुआ।",
+    "topic": "Page No. 478-479 Shiv Puran",
+    "source_text": "Page No. 478-479 Shiv Puran",
+    "date": "2026-12-15",
+    "time": "07:45",
+    "privacy": "public",
+    "playlist_id": "PLict8BfjAgKmCz4y6OUKNXEUeqvaDDss3",
+    "chapter_details": "Rudra Sanhita | Khand 5 | Adhyay 47",
+    "chapter": "",
+    "verse_start": "",
+    "verse_end": "",
+    "shiv_pdf_start_page": "478",
+    "shiv_pdf_end_page": "479"
+  },
+  "image_path": "studio/generated-thumbnails/req-20261215-120956-bscw6.png",
+  "created_at": "2026-12-15T06:41:12.779403+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261215-120956-bscw6.png",
+    "master_template": "master_thumbnail_shiv_puran_reference.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "शिव महापुराण",
+    "thumbnail_headline": "नंदी ने लाया, शिव ने खाया",
+    "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 47",
+    "title_layout": {
+      "font_size": 50,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 36,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
