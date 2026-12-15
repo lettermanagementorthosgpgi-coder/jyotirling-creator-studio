@@ -809,6 +809,17 @@
           "हिन्दू पौराणिक कथा"
         ]
       }
+    },
+    "req-20261215-123042-oqh7x": {
+      "request_id": "req-20261215-123042-oqh7x",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 24",
+      "title": "BhagvadGita | श्लोक 24 | ब्रह्मरूप यज्ञ का रहस्य | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-15T20:00:00+05:30",
+      "broadcast_id": "XTnTg450L4o",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261215-123042-oqh7x.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-15T12:51:59.293665+05:30"
     }
   }
 }
