@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261216-134901-qy82t",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 25 | देव-यज्ञ व ब्रह्म-यज्ञ का अर्थ | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 25 | देव-यज्ञ व ब्रह्म-यज्ञ का अर्थ | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 25 | में यज्ञ के दो रूप: देव-यज्ञ व ब्रह्म-यज्ञ | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 25 | योगियों के दो यज्ञ - देव-यज्ञ व ब्रह्म-यज्ञ | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक स्पष्ट रूप से श्लोक संख्या और मुख्य विचार (देव‑यज्ञ व ब्रह्म‑यज्ञ) को दर्शाता है, जिससे दर्शक तुरंत विषय समझते हैं।",
+  "tiny_title": "देव-यज्ञ बनाम ब्रह्म-यज्ञ",
+  "tiny_title_options": [
+    "देव-यज्ञ बनाम ब्रह्म-यज्ञ",
+    "योगी का दोहरा यज्ञ",
+    "श्लोक 25 का रहस्य"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प दो यज्ञों के प्रत्यक्ष तुलना को दर्शाता है, जिससे जिज्ञासा उत्पन्न होती है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 25",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 25 | देव-यज्ञ व ब्रह्म-यज्ञ का अर्थ | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 25 | देव-यज्ञ व ब्रह्म-यज्ञ का अर्थ | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 25 | में यज्ञ के दो रूप: देव-यज्ञ व ब्रह्म-यज्ञ | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 25 | योगियों के दो यज्ञ - देव-यज्ञ व ब्रह्म-यज्ञ | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक स्पष्ट रूप से श्लोक संख्या और मुख्य विचार (देव‑यज्ञ व ब्रह्म‑यज्ञ) को दर्शाता है, जिससे दर्शक तुरंत विषय समझते हैं।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-16",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 25",
+    "chapter": "4",
+    "verse_start": "25",
+    "verse_end": "25",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261216-134901-qy82t.png",
+  "created_at": "2026-12-16T08:21:21.973725+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261216-134901-qy82t.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "देव-यज्ञ बनाम ब्रह्म-यज्ञ",
+    "chapter_text": "अध्याय 4 | श्लोक 25",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
