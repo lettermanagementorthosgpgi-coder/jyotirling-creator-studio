@@ -163,11 +163,7 @@ $("send").onclick=async()=>{if(busy)return;setBusy(true);["ytResult","fbResult",
 try{const y=localStorage.getItem(TOKEN_KEYS.yt)||"",m=localStorage.getItem(TOKEN_KEYS.meta)||"";if(y){$("ytToken").value=y;$("rememberYT").checked=true;}if(m){$("metaToken").value=m;$("rememberMeta").checked=true;}}catch(e){}
 $("youtubeTime").value=localDate(new Date(Date.now()+60*60000));$("facebookTime").value=$("youtubeTime").value;$("instagramTime").value=$("youtubeTime").value;$("linkedinTime").value=$("youtubeTime").value;$("threadsTime").value=$("youtubeTime").value;syncTimeRows();refresh();
 
-$("groupShareStatus").textContent="Group shortcut इसी browser में सुरक्षित हो गया।"});
-$("groupCopyCaption").addEventListener("click",async()=>{const value=$("groupShareCaption").value.trim();if(!value){$("groupShareStatus").textContent="पहले Group Caption लिखें।";return}try{await navigator.clipboard.writeText(value);$("groupShareStatus").textContent="Caption कॉपी हो गया।"}catch{$("groupShareStatus").textContent="Clipboard अनुमति नहीं मिली; Caption manually copy करें।"}});
-$("groupCopyReelUrl").addEventListener("click",async()=>{const value=$("groupReelUrl").value.trim();if(!validPublicFacebookUrl(value)){$("groupShareStatus").textContent="पहले सही public Facebook Reel URL दर्ज करें।";return}try{await navigator.clipboard.writeText(value);$("groupShareStatus").textContent="Reel URL कॉपी हो गया।"}catch{$("groupShareStatus").textContent="Clipboard अनुमति नहीं मिली; Reel URL manually copy करें।"}});
-$("groupOpenShare").addEventListener("click",()=>{const raw=$("groupReelUrl").value.trim();if(!validPublicFacebookUrl(raw)){$("groupShareStatus").textContent="पहले सही public Facebook Reel URL दर्ज करें।";return}window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(raw),"_blank","noopener,noreferrer,width=760,height=680");$("groupShareStatus").textContent="Facebook Share Composer खुल रहा है। वहाँ Share to a group चुनें, Group चुनें और अंतिम Share स्वयं करें। यदि Group विकल्प न दिखे तो Group खोलकर Reel URL और Caption manually paste करें।"});
-renderSavedGroups();
+
 
 </script>
 </body>
