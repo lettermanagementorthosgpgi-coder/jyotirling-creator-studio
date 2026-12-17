@@ -25,6 +25,8 @@ button.secondary{background:#263950;color:#e5edf8;border:1px solid #40546d}butto
 .statusbox{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:#0b1727;border-radius:11px;padding:13px;margin-top:10px;font-size:13px}.good{border-color:#28684f;color:#9ae4bf}.bad{border-color:#7c3c43;color:#ffb0b0}
 .primary{width:100%;padding:15px;font-size:15px;letter-spacing:.4px;margin-top:12px}.small{font-size:11px}.divider{height:1px;background:var(--line);margin:14px 0}
 @media(max-width:760px){main{padding:18px 12px 40px}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.platform-row{grid-template-columns:1fr 42px;gap:8px}.platform-name{grid-column:1}.time-options{grid-column:1}.clock{grid-column:2;grid-row:1}.own-time{grid-column:1}.platform-row .status{margin-left:5px}.top h1{font-size:21px}}
+
+.group-shortcuts{display:grid;gap:8px}.group-shortcut{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0f1b2b}.group-shortcut strong{flex:1;min-width:150px}.group-shortcut button{padding:8px 11px}
 </style>
 </head>
 <body>
@@ -95,6 +97,29 @@ button.secondary{background:#263950;color:#e5edf8;border:1px solid #40546d}butto
  <div id="shorts" class="short-list"><div class="muted">पहले Release लोड करें।</div></div>
 </section>
 
+
+<section class="panel" id="groupsSharePanel">
+ <h2><span class="step">03</span> Facebook Groups में Reel साझा करें</h2>
+ <div class="note">पहले Facebook Page Reel प्रकाशित होने दें। फिर उसका public Reel URL यहाँ डालें। चुने हुए Groups में साझा करने के लिए Group खोलें और Facebook पर स्वयं अंतिम Share करें। Meta Groups API से इस Dashboard द्वारा सीधे auto-posting उपलब्ध नहीं है।</div>
+ <div class="grid">
+  <div class="field"><label for="groupReelUrl">Published Facebook Reel URL</label><input id="groupReelUrl" type="url" placeholder="https://www.facebook.com/reel/..."></div>
+  <div class="field"><label for="groupShareCaption">Groups के लिए Caption / संदेश</label><input id="groupShareCaption" type="text" placeholder="अपना संदेश लिखें…"></div>
+ </div>
+ <div class="actions" style="margin-top:10px">
+  <button type="button" class="secondary" id="groupCopyCaption">Caption Copy करें</button>
+  <button type="button" class="secondary" id="groupCopyReelUrl">Reel URL Copy करें</button>
+  <button type="button" id="groupOpenShare">Facebook Share Composer खोलें</button>
+ </div>
+ <div class="divider"></div>
+ <h3 style="font-size:14px;margin:0 0 8px">अपने चुने हुए Facebook Groups सहेजें</h3>
+ <div class="grid">
+  <div class="field"><label for="savedGroupName">Group का नाम</label><input id="savedGroupName" placeholder="जैसे: शिवभक्त समूह"></div>
+  <div class="field"><label for="savedGroupUrl">Group URL</label><input id="savedGroupUrl" type="url" placeholder="https://www.facebook.com/groups/..."></div>
+ </div>
+ <div class="actions" style="margin-top:10px"><button type="button" id="saveGroupShortcut">Group जोड़ें</button></div>
+ <div id="savedGroupList" class="group-shortcuts muted" aria-live="polite" style="margin-top:12px">अभी कोई Group shortcut नहीं जोड़ा गया।</div>
+ <div id="groupShareStatus" class="statusbox" role="status" aria-live="polite">Group sharing के लिए Reel URL और अपने Groups दर्ज करें।</div>
+</section>
 <section class="panel">
  <h2><span class="step">04</span> Review और Send</h2>
  <label class="muted"><input id="confirm" type="checkbox"> मैंने चुने हुए Platforms, Shorts और समय जाँच लिए हैं। संबंधित Queues में भेजने की अनुमति देता/देती हूँ।</label>
@@ -158,6 +183,19 @@ $("rememberYT").onchange=()=>saveToken("yt");$("rememberMeta").onchange=()=>save
 $("send").onclick=async()=>{if(busy)return;setBusy(true);["ytResult","fbResult","igResult","liResult"].forEach((id,i)=>setResult(id,["YouTube","Facebook","Instagram","LinkedIn"][i]+": प्रक्रिया शुरू नहीं हुई।",""));try{const platforms=activePlatforms();if(!platforms.length)throw Error("कम-से-कम एक Connected Platform चुनें।");if(platforms.includes("youtube")&&!token("yt"))throw Error("YouTube GitHub Token भरें।");if(platforms.some(p=>["facebook","instagram","linkedin"].includes(p))&&!token("meta"))throw Error("Facebook + Instagram + LinkedIn GitHub Token भरें।");if(!$("confirm").checked)throw Error("पहले अनुमति वाला checkbox चुनें।");const chosen=selectedShorts(),tag=$("release").value;if(!tag||!releaseInfo)throw Error("पहले Release और Short Packages लोड करें।");const when={};platforms.forEach(p=>when[p]=platformTime(p));const created=new Date().toISOString();const groups={youtube:[],facebook:[],instagram:[],linkedin:[]};chosen.forEach(({item})=>{if(platforms.includes("youtube"))groups.youtube.push({id:"universal-"+Date.now()+"-"+item.id+"-"+Math.random().toString(36).slice(2,7),release_tag:tag,asset_id:item.id,asset_name:item.name,scheduled_at:when.youtube,status:"pending"});["facebook","instagram","linkedin"].forEach(p=>{if(!platforms.includes(p))return;const iso=when[p];const entry={source_key:[tag,item.id,"scheduled",iso].join(":"),release_tag:tag,asset_id:item.id,asset_name:item.name,title:"",description:"",publish_mode:"scheduled",scheduled_at:iso,approved:true,status:"pending",created_at:created};if(p==="instagram")entry.hashtags=[];groups[p].push(entry);});});setStatus("Selected platforms की queues में entries भेजी जा रही हैं…");const jobs=[["youtube","ytResult","YouTube",token("yt"),YT_OWNER,YT_REPO,YT_QUEUE],["facebook","fbResult","Facebook",token("meta"),META_OWNER,META_REPO,FB_QUEUE],["instagram","igResult","Instagram",token("meta"),META_OWNER,META_REPO,IG_QUEUE],["linkedin","liResult","LinkedIn",token("meta"),META_OWNER,META_REPO,LI_QUEUE]];for(const [p,id,label,t,o,r,path] of jobs){if(!platforms.includes(p)){setResult(id,label+": इस बार नहीं चुना गया।","");continue;}try{const res=await appendQueue(t,o,r,path,groups[p],p);setResult(id,label+": "+res.added+" नई entries जोड़ी गईं; "+res.skipped+" duplicate/पहले से मौजूद entries छोड़ी गईं; Queue total "+res.total+".","good");}catch(e){setResult(id,label+" Queue Error: "+e.message,"bad");}}const failures=["ytResult","fbResult","igResult","liResult"].some(id=>$(id).classList.contains("bad"));setStatus(failures?"कुछ Platforms में त्रुटि आई। ऊपर हर Platform का परिणाम अलग देखें।":"Queue submission पूरी हुई। ऊपर हर Platform का अलग परिणाम देखें।",failures?"bad":"good");}catch(e){setStatus(e.message,"bad");}finally{setBusy(false);}};
 try{const y=localStorage.getItem(TOKEN_KEYS.yt)||"",m=localStorage.getItem(TOKEN_KEYS.meta)||"";if(y){$("ytToken").value=y;$("rememberYT").checked=true;}if(m){$("metaToken").value=m;$("rememberMeta").checked=true;}}catch(e){}
 $("youtubeTime").value=localDate(new Date(Date.now()+60*60000));$("facebookTime").value=$("youtubeTime").value;$("instagramTime").value=$("youtubeTime").value;$("linkedinTime").value=$("youtubeTime").value;syncTimeRows();refresh();
+
+/* Facebook Groups sharing helper — isolated from publishing queues */
+const GROUPS_KEY="jyotirling_fb_group_shortcuts_v1";
+function validGroupFacebookUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"&&["facebook.com","www.facebook.com","m.facebook.com"].includes(u.hostname.toLowerCase())&&u.pathname.startsWith("/groups/")}catch{return false}}
+function validPublicFacebookUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"&&["facebook.com","www.facebook.com","m.facebook.com","fb.watch"].includes(u.hostname.toLowerCase())}catch{return false}}
+function savedGroups(){try{const v=JSON.parse(localStorage.getItem(GROUPS_KEY)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
+function renderSavedGroups(){const host=$("savedGroupList");host.innerHTML="";const list=savedGroups();if(!list.length){host.textContent="अभी कोई Group shortcut नहीं जोड़ा गया।";host.className="muted";return}host.className="group-shortcuts";list.forEach((g,i)=>{const row=document.createElement("div");row.className="group-shortcut";const name=document.createElement("strong");name.textContent=g.name;const open=document.createElement("button");open.type="button";open.className="secondary";open.textContent="Group खोलें";open.addEventListener("click",()=>window.open(g.url,"_blank","noopener,noreferrer"));const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="हटाएँ";remove.addEventListener("click",()=>{localStorage.setItem(GROUPS_KEY,JSON.stringify(savedGroups().filter((_,n)=>n!==i)));renderSavedGroups()});row.append(name,open,remove);host.append(row)})}
+$("saveGroupShortcut").addEventListener("click",()=>{const name=$("savedGroupName").value.trim(),url=$("savedGroupUrl").value.trim();if(!name||!validGroupFacebookUrl(url)){$("groupShareStatus").textContent="Group का नाम और सही https://www.facebook.com/groups/... URL दर्ज करें।";return}const list=savedGroups();if(list.some(g=>g.url===url)){$("groupShareStatus").textContent="यह Group पहले से सहेजा गया है।";return}list.push({name,url});localStorage.setItem(GROUPS_KEY,JSON.stringify(list));$("savedGroupName").value="";$("savedGroupUrl").value="";renderSavedGroups();$("groupShareStatus").textContent="Group shortcut इसी browser में सुरक्षित हो गया।"});
+$("groupCopyCaption").addEventListener("click",async()=>{const value=$("groupShareCaption").value.trim();if(!value){$("groupShareStatus").textContent="पहले Group Caption लिखें।";return}try{await navigator.clipboard.writeText(value);$("groupShareStatus").textContent="Caption कॉपी हो गया।"}catch{$("groupShareStatus").textContent="Clipboard अनुमति नहीं मिली; Caption manually copy करें।"}});
+$("groupCopyReelUrl").addEventListener("click",async()=>{const value=$("groupReelUrl").value.trim();if(!validPublicFacebookUrl(value)){$("groupShareStatus").textContent="पहले सही public Facebook Reel URL दर्ज करें।";return}try{await navigator.clipboard.writeText(value);$("groupShareStatus").textContent="Reel URL कॉपी हो गया।"}catch{$("groupShareStatus").textContent="Clipboard अनुमति नहीं मिली; Reel URL manually copy करें।"}});
+$("groupOpenShare").addEventListener("click",()=>{const raw=$("groupReelUrl").value.trim();if(!validPublicFacebookUrl(raw)){$("groupShareStatus").textContent="पहले सही public Facebook Reel URL दर्ज करें।";return}window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(raw),"_blank","noopener,noreferrer,width=760,height=680");$("groupShareStatus").textContent="Facebook Share Composer खुल रहा है। वहाँ Share to a group चुनें, Group चुनें और अंतिम Share स्वयं करें। यदि Group विकल्प न दिखे तो Group खोलकर Reel URL और Caption manually paste करें।"});
+renderSavedGroups();
+
 </script>
 </body>
 </html>
