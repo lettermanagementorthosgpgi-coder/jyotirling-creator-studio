@@ -25,8 +25,6 @@ button.secondary{background:#263950;color:#e5edf8;border:1px solid #40546d}butto
 .statusbox{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:#0b1727;border-radius:11px;padding:13px;margin-top:10px;font-size:13px}.good{border-color:#28684f;color:#9ae4bf}.bad{border-color:#7c3c43;color:#ffb0b0}
 .primary{width:100%;padding:15px;font-size:15px;letter-spacing:.4px;margin-top:12px}.small{font-size:11px}.divider{height:1px;background:var(--line);margin:14px 0}
 @media(max-width:760px){main{padding:18px 12px 40px}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.platform-row{grid-template-columns:1fr 42px;gap:8px}.platform-name{grid-column:1}.time-options{grid-column:1}.clock{grid-column:2;grid-row:1}.own-time{grid-column:1}.platform-row .status{margin-left:5px}.top h1{font-size:21px}}
-
-
 </style>
 </head>
 <body>
@@ -36,7 +34,7 @@ button.secondary{background:#263950;color:#e5edf8;border:1px solid #40546d}butto
  <div class="chip">● सुरक्षित Queue Mode</div>
 </header>
 
-<div class="note"><b>ध्यान दें:</b> यह Dashboard चुने हुए Shorts को संबंधित GitHub Queues में भेजता है। YouTube, Facebook, Instagram, LinkedIn और Threads की अलग-अलग publishing Queues बरकरार रहेंगी। अन्य Platforms अभी सक्रिय Queue में नहीं भेजे जाएँगे।</div>
+<div class="note"><b>ध्यान दें:</b> यह Dashboard चुने हुए Shorts को संबंधित GitHub Queues में भेजता है। YouTube, Facebook, Instagram और LinkedIn की अलग-अलग publishing Queues बरकरार रहेंगी। अन्य Platforms अभी सक्रिय Queue में नहीं भेजे जाएँगे।</div>
 
 <section class="panel">
  <h2><span class="step">01</span> GitHub Connections</h2>
@@ -97,7 +95,6 @@ button.secondary{background:#263950;color:#e5edf8;border:1px solid #40546d}butto
  <div id="shorts" class="short-list"><div class="muted">पहले Release लोड करें।</div></div>
 </section>
 
-
 <section class="panel">
  <h2><span class="step">04</span> Review और Send</h2>
  <label class="muted"><input id="confirm" type="checkbox"> मैंने चुने हुए Platforms, Shorts और समय जाँच लिए हैं। संबंधित Queues में भेजने की अनुमति देता/देती हूँ।</label>
@@ -136,7 +133,7 @@ function setBusy(v){busy=v;refresh();}
 function activePlatforms(){return [...document.querySelectorAll(".platform-row[data-platform]")].filter(r=>r.querySelector(".platform-check")&&r.querySelector(".platform-check").checked).map(r=>r.dataset.platform);}
 function localDate(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,16);}
 function parseTime(id,label){const v=$(id).value;if(!v)throw Error(label+" का समय चुनें।");const d=new Date(v);if(Number.isNaN(d.getTime()))throw Error(label+" का समय सही नहीं है।");if(d.getTime()<Date.now()+15*60000)throw Error(label+" का समय कम-से-कम 15 मिनट भविष्य में रखें।");return d.toISOString();}
-function platformTime(p){if(p==="youtube")return parseTime("youtubeTime","YouTube");const mode=document.querySelector('input[name="'+p+'Mode"]:checked').value;return mode==="same"?parseTime("youtubeTime","YouTube"):parseTime(p+"Time",({facebook:"Facebook",instagram:"Instagram",linkedin:"LinkedIn",threads:"Threads"})[p]||p);}
+function platformTime(p){if(p==="youtube")return parseTime("youtubeTime","YouTube");const mode=document.querySelector('input[name="'+p+'Mode"]:checked').value;return mode==="same"?parseTime("youtubeTime","YouTube"):parseTime(p+"Time",p==="facebook"?"Facebook":p==="instagram"?"Instagram":p==="linkedin"?"LinkedIn":"Threads");}
 function modeFor(p){return p==="youtube"?"scheduled":document.querySelector('input[name="'+p+'Mode"]:checked').value==="same"?"scheduled":"scheduled";}
 function syncTimeRows(){["facebook","instagram","linkedin","threads"].forEach(p=>{const own=document.querySelector('input[name="'+p+'Mode"][value="own"]').checked;$(p+"Own").style.display=own?"block":"none";$(p+"Summary").textContent=own?"अपना अलग समय चुना गया":"YouTube के समय पर";});}
 function setClockOpen(p,open){const own=document.querySelector('input[name="'+p+'Mode"][value="own"]');if(own)own.checked=true;syncTimeRows();const field=$(p+"Time");if(open){field.focus();try{field.showPicker();}catch(e){}}}
@@ -154,7 +151,7 @@ $("selectAll").onclick=()=>document.querySelectorAll(".pick").forEach(x=>x.check
 $("clearAll").onclick=()=>document.querySelectorAll(".pick").forEach(x=>x.checked=false);
 $("allActive").onchange=()=>{document.querySelectorAll(".platform-check").forEach(x=>x.checked=$("allActive").checked);};
 document.querySelectorAll(".platform-check").forEach(x=>x.onchange=()=>{$("allActive").checked=activePlatforms().length===5;refresh();});
-$("youtubeTime").oninput=()=>{["facebook","instagram","linkedin","threads"].forEach(p=>{const same=document.querySelector('input[name="'+p+'Mode"][value="same"]').checked;if(same)$(p+"Summary").textContent=$("youtubeTime").value?"YouTube: "+$("youtubeTime").value:"YouTube के समय पर";});};
+$("youtubeTime").oninput=()=>{["facebook","instagram","linkedin"].forEach(p=>{const same=document.querySelector('input[name="'+p+'Mode"][value="same"]').checked;if(same)$(p+"Summary").textContent=$("youtubeTime").value?"YouTube: "+$("youtubeTime").value:"YouTube के समय पर";});};
 document.querySelectorAll('input[name="facebookMode"],input[name="instagramMode"],input[name="linkedinMode"],input[name="threadsMode"]').forEach(x=>x.onchange=syncTimeRows);
 document.querySelectorAll(".clock").forEach(b=>{b.onclick=()=>{const row=b.closest(".platform-row");const p=row.dataset.platform;if(p==="youtube"){ $("youtubeTime").focus();try{$("youtubeTime").showPicker();}catch(e){} }else setClockOpen(p,true);};});
 $("ytToken").oninput=()=>saveToken("yt");$("metaToken").oninput=()=>saveToken("meta");
@@ -162,9 +159,6 @@ $("rememberYT").onchange=()=>saveToken("yt");$("rememberMeta").onchange=()=>save
 $("send").onclick=async()=>{if(busy)return;setBusy(true);["ytResult","fbResult","igResult","liResult","thResult"].forEach((id,i)=>setResult(id,["YouTube","Facebook","Instagram","LinkedIn","Threads"][i]+": प्रक्रिया शुरू नहीं हुई।",""));try{const platforms=activePlatforms();if(!platforms.length)throw Error("कम-से-कम एक Connected Platform चुनें।");if(platforms.includes("youtube")&&!token("yt"))throw Error("YouTube GitHub Token भरें।");if(platforms.some(p=>["facebook","instagram","linkedin","threads"].includes(p))&&!token("meta"))throw Error("Facebook + Instagram + LinkedIn + Threads GitHub Token भरें।");if(!$("confirm").checked)throw Error("पहले अनुमति वाला checkbox चुनें।");const chosen=selectedShorts(),tag=$("release").value;if(!tag||!releaseInfo)throw Error("पहले Release और Short Packages लोड करें।");const when={};platforms.forEach(p=>when[p]=platformTime(p));const created=new Date().toISOString();const groups={youtube:[],facebook:[],instagram:[],linkedin:[],threads:[]};chosen.forEach(({item})=>{if(platforms.includes("youtube"))groups.youtube.push({id:"universal-"+Date.now()+"-"+item.id+"-"+Math.random().toString(36).slice(2,7),release_tag:tag,asset_id:item.id,asset_name:item.name,scheduled_at:when.youtube,status:"pending"});["facebook","instagram","linkedin","threads"].forEach(p=>{if(!platforms.includes(p))return;const iso=when[p];const entry={source_key:[tag,item.id,"scheduled",iso].join(":"),release_tag:tag,asset_id:item.id,asset_name:item.name,title:"",description:"",publish_mode:"scheduled",scheduled_at:iso,approved:true,status:"pending",created_at:created};if(p==="instagram")entry.hashtags=[];groups[p].push(entry);});});setStatus("Selected platforms की queues में entries भेजी जा रही हैं…");const jobs=[["youtube","ytResult","YouTube",token("yt"),YT_OWNER,YT_REPO,YT_QUEUE],["facebook","fbResult","Facebook",token("meta"),META_OWNER,META_REPO,FB_QUEUE],["instagram","igResult","Instagram",token("meta"),META_OWNER,META_REPO,IG_QUEUE],["linkedin","liResult","LinkedIn",token("meta"),META_OWNER,META_REPO,LI_QUEUE],["threads","thResult","Threads",token("meta"),META_OWNER,META_REPO,TH_QUEUE]];for(const [p,id,label,t,o,r,path] of jobs){if(!platforms.includes(p)){setResult(id,label+": इस बार नहीं चुना गया।","");continue;}try{const res=await appendQueue(t,o,r,path,groups[p],p);setResult(id,label+": "+res.added+" नई entries जोड़ी गईं; "+res.skipped+" duplicate/पहले से मौजूद entries छोड़ी गईं; Queue total "+res.total+".","good");}catch(e){setResult(id,label+" Queue Error: "+e.message,"bad");}}const failures=["ytResult","fbResult","igResult","liResult","thResult"].some(id=>$(id).classList.contains("bad"));setStatus(failures?"कुछ Platforms में त्रुटि आई। ऊपर हर Platform का परिणाम अलग देखें।":"Queue submission पूरी हुई। ऊपर हर Platform का अलग परिणाम देखें।",failures?"bad":"good");}catch(e){setStatus(e.message,"bad");}finally{setBusy(false);}};
 try{const y=localStorage.getItem(TOKEN_KEYS.yt)||"",m=localStorage.getItem(TOKEN_KEYS.meta)||"";if(y){$("ytToken").value=y;$("rememberYT").checked=true;}if(m){$("metaToken").value=m;$("rememberMeta").checked=true;}}catch(e){}
 $("youtubeTime").value=localDate(new Date(Date.now()+60*60000));$("facebookTime").value=$("youtubeTime").value;$("instagramTime").value=$("youtubeTime").value;$("linkedinTime").value=$("youtubeTime").value;$("threadsTime").value=$("youtubeTime").value;syncTimeRows();refresh();
-
-
-
 </script>
 </body>
 </html>
