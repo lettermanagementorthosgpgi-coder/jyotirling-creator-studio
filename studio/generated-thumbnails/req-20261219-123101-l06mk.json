@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261219-123101-l06mk",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 28 | द्रव्य‑यज्ञ, तपो‑यज्ञ और योग‑यज्ञ का महत्व | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 28 | द्रव्य‑यज्ञ, तपो‑यज्ञ और योग‑यज्ञ का महत्व | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 28 | स्वाध्याय‑ज्ञानयज्ञ और कठोर व्रत की शक्ति | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 28 | भक्तों के विभिन्न यज्ञों की श्रेणियाँ और फल | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला विकल्प श्लोक के मुख्य तीन यज्ञों को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत विषय समझते हैं।",
+  "tiny_title": "द्रव्य‑यज्ञ क्या है?",
+  "tiny_title_options": [
+    "द्रव्य‑यज्ञ क्या है?",
+    "तपो‑यज्ञ की महिमा",
+    "योग‑यज्ञ का रहस्य"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सबसे सीधा प्रश्न पूछता है, जिससे जिज्ञासा बढ़ती है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 28",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 28 | द्रव्य‑यज्ञ, तपो‑यज्ञ और योग‑यज्ञ का महत्व | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 28 | द्रव्य‑यज्ञ, तपो‑यज्ञ और योग‑यज्ञ का महत्व | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 28 | स्वाध्याय‑ज्ञानयज्ञ और कठोर व्रत की शक्ति | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 28 | भक्तों के विभिन्न यज्ञों की श्रेणियाँ और फल | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला विकल्प श्लोक के मुख्य तीन यज्ञों को स्पष्ट रूप से दर्शाता है, जिससे दर्शक तुरंत विषय समझते हैं।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-19",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 28",
+    "chapter": "4",
+    "verse_start": "28",
+    "verse_end": "28",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261219-123101-l06mk.png",
+  "created_at": "2026-12-19T07:03:15.185499+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261219-123101-l06mk.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "द्रव्य‑यज्ञ क्या है?",
+    "chapter_text": "अध्याय 4 | श्लोक 28",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
