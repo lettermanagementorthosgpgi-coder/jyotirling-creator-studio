@@ -1102,6 +1102,17 @@
           "Devotional stories"
         ]
       }
+    },
+    "req-20261219-123101-l06mk": {
+      "request_id": "req-20261219-123101-l06mk",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 28",
+      "title": "BhagvadGita | श्लोक 28 | द्रव्य‑यज्ञ, तपो‑यज्ञ और योग‑यज्ञ का महत्व | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-19T20:00:00+05:30",
+      "broadcast_id": "jB8gvGTPH7A",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261219-123101-l06mk.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-19T12:40:24.518846+05:30"
     }
   }
 }
