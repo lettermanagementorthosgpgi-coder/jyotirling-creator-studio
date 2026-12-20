@@ -1176,6 +1176,17 @@
           "Banasura Katha"
         ]
       }
+    },
+    "req-20261220-211642-5i0rg": {
+      "request_id": "req-20261220-211642-5i0rg",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | बाणासुर की चाल और दुर्गा की शक्ति: अनिरुद्ध की मुक्ति | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-21T07:45:00+05:30",
+      "broadcast_id": "_Quhqcehgcg",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261220-211642-5i0rg.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-20T21:23:45.082015+05:30"
     }
   }
 }
