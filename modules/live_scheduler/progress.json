@@ -1250,6 +1250,17 @@
           "yajna and sin"
         ]
       }
+    },
+    "req-20261221-123931-klqa5": {
+      "request_id": "req-20261221-123931-klqa5",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | श्रीकृष्ण ने जृम्भणास्त्र से शिव को कैसे चकित किया | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-22T07:45:00+05:30",
+      "broadcast_id": "qHUFN6avB0A",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261221-123931-klqa5.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-21T13:02:21.221693+05:30"
     }
   }
 }
