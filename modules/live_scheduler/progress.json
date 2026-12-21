@@ -1213,6 +1213,17 @@
           "Kali worship"
         ]
       }
+    },
+    "req-20261221-122416-v3k5c": {
+      "request_id": "req-20261221-122416-v3k5c",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 30",
+      "title": "BhagvadGita | श्लोक 30 | कैसे यज्ञ से पाप नष्ट होते हैं? | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-21T20:00:00+05:30",
+      "broadcast_id": "LAVDjhzgBWg",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261221-122416-v3k5c.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-21T12:35:50.716712+05:30"
     }
   }
 }
