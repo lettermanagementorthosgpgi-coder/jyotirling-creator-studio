@@ -1287,6 +1287,17 @@
           "Divine conflict"
         ]
       }
+    },
+    "req-20261222-170406-g0ses": {
+      "request_id": "req-20261222-170406-g0ses",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 31",
+      "title": "BhagvadGita | श्लोक 31 | यज्ञशिष्ट अमृत से प्राप्त होता सनातन ब्रह्म | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-22T20:00:00+05:30",
+      "broadcast_id": "_iXHr6qwWNk",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261222-170406-g0ses.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-22T17:09:56.909600+05:30"
     }
   }
 }
