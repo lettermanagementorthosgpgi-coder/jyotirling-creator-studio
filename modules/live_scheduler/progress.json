@@ -1324,6 +1324,17 @@
           "Gita explanation"
         ]
       }
+    },
+    "req-20261222-211221-hv1ky": {
+      "request_id": "req-20261222-211221-hv1ky",
+      "programme": "shivpuran",
+      "topic": "Lesson 54",
+      "title": "शिव पुराण | श्रीकृष्ण ने जृम्भणास्त्र से बाणासुर को हराया | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-23T07:45:00+05:30",
+      "broadcast_id": "o2pPX3gyg0w",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261222-211221-hv1ky.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-22T21:27:55.944242+05:30"
     }
   }
 }
