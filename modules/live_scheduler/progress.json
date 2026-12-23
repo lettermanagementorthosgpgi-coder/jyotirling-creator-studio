@@ -1361,6 +1361,17 @@
           "Mythological weapons"
         ]
       }
+    },
+    "req-20261223-112348-f8tnv": {
+      "request_id": "req-20261223-112348-f8tnv",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 32",
+      "title": "BhagvadGita | श्लोक 32 | विविध यज्ञों का ज्ञान और मोक्ष का मार्ग | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-23T20:00:00+05:30",
+      "broadcast_id": "ZXvIBUjShKg",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261223-112348-f8tnv.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-23T11:28:15.646833+05:30"
     }
   }
 }
