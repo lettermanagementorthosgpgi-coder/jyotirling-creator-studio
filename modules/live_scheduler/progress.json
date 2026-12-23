@@ -1398,6 +1398,17 @@
           "Moksha path"
         ]
       }
+    },
+    "req-20261223-114127-b500f": {
+      "request_id": "req-20261223-114127-b500f",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | बाणासुर व शंकर के बीच युद्ध, शांति और विवाह का अद्भुत अंत | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-24T07:45:00+05:30",
+      "broadcast_id": "nCYrVchSxv4",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261223-114127-b500f.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-23T11:47:28.387266+05:30"
     }
   }
 }
