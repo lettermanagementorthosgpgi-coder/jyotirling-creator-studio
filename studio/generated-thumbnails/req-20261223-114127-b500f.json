@@ -10,7 +10,7 @@
   ],
   "recommended_title_index": 0,
   "recommended_title_reason": "पहला शीर्षक मुख्य संघर्ष (भुजाओं का विध्वंस) और समाधान (कृष्ण‑शिव की मित्रता) दोनों को स्पष्ट रूप से दर्शाता है, जिससे दर्शक की जिज्ञासा अधिक होगी।",
-  "tiny_title": "बाणासुर की भुजाओं का अंत",
+  "tiny_title": "शिव ने बाणासुर को क्यों बचाया?",
   "tiny_title_options": [
     "बाणासुर की भुजाओं का अंत",
     "कृष्ण‑शिव की अनपेक्षित मित्रता",
@@ -18,7 +18,7 @@
   ],
   "recommended_tiny_title_index": 0,
   "recommended_tiny_title_reason": "पहला विकल्प सीधे कथा के सबसे चौंकाने वाले भाग – बाणासुर की भुजाओं का विनाश – को उजागर करता है, जो क्लिक‑थ्रू दर बढ़ाने में प्रभावी है।",
-  "selected_title": "",
+  "selected_title": "शिव पुराण | बाणासुर व शंकर के बीच युद्ध, शांति और विवाह का अद्भुत अंत | Mahant Rajesh Kumar Tiwari",
   "subject": "Rudra Sanhita | Khand 5 | Adhyay 55",
   "request": {
     "live_title": "",
@@ -44,16 +44,16 @@
     "shiv_pdf_end_page": "494"
   },
   "image_path": "studio/generated-thumbnails/req-20261223-114127-b500f.png",
-  "created_at": "2026-12-23T06:13:44.539886+00:00",
+  "created_at": "2026-12-23T06:15:41.219293+00:00",
   "composition": {
     "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261223-114127-b500f.png",
     "master_template": "master_thumbnail_shiv_puran_reference.jpg",
     "dimensions": "1280x720",
     "programme_label": "शिव महापुराण",
-    "thumbnail_headline": "बाणासुर की भुजाओं का अंत",
+    "thumbnail_headline": "शिव ने बाणासुर को क्यों बचाया?",
     "chapter_text": "Rudra Sanhita | Khand 5 | Adhyay 55",
     "title_layout": {
-      "font_size": 46,
+      "font_size": 40,
       "lines": 1
     },
     "lesson_layout": {
