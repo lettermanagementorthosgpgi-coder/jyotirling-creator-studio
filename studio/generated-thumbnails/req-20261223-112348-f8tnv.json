@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261223-112348-f8tnv",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 32 | विविध यज्ञों का ज्ञान और मोक्ष का मार्ग | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 32 | विविध यज्ञों का ज्ञान और मोक्ष का मार्ग | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 32 | ब्रह्मा के मुख में यज्ञों का विस्तार और मोक्ष | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 32 | यज्ञों को कर्म से समझें, मुक्त हों | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक श्लोक के मुख्य संदेश – यज्ञों का ज्ञान और मोक्ष – को स्पष्ट रूप से दर्शाता है और अधिकतम आकर्षक है।",
+  "tiny_title": "यज्ञों का रहस्य",
+  "tiny_title_options": [
+    "यज्ञों का रहस्य",
+    "मोक्ष का मार्ग",
+    "कर्म‑ज्ञान"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "सबसे छोटा, जिज्ञासाजनक और श्लोक के मुख्य विचार को सीधे दर्शाता है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 32",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 32 | विविध यज्ञों का ज्ञान और मोक्ष का मार्ग | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 32 | विविध यज्ञों का ज्ञान और मोक्ष का मार्ग | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 32 | ब्रह्मा के मुख में यज्ञों का विस्तार और मोक्ष | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 32 | यज्ञों को कर्म से समझें, मुक्त हों | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक श्लोक के मुख्य संदेश – यज्ञों का ज्ञान और मोक्ष – को स्पष्ट रूप से दर्शाता है और अधिकतम आकर्षक है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-23",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 32",
+    "chapter": "4",
+    "verse_start": "32",
+    "verse_end": "32",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261223-112348-f8tnv.png",
+  "created_at": "2026-12-23T05:56:07.614856+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261223-112348-f8tnv.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "यज्ञों का रहस्य",
+    "chapter_text": "अध्याय 4 | श्लोक 32",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
