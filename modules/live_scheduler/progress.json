@@ -1435,6 +1435,17 @@
           "ज्योतिर्लिंग शिवमठ"
         ]
       }
+    },
+    "req-20261224-101346-c3n6o": {
+      "request_id": "req-20261224-101346-c3n6o",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 33",
+      "title": "BhagvadGita | श्लोक 33 | ज्ञानयज्ञ श्रेष्ठ, कर्म समाप्ति | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-24T20:00:00+05:30",
+      "broadcast_id": "mjicbiMQbZc",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261224-101346-c3n6o.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-24T10:19:15.981366+05:30"
     }
   }
 }
