@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261225-135015-r8pyf",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 34 | गुरु के पास प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 34 | गुरु के पास प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 34 | सादर प्रणाम‑प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 34 | गुरु के चरणों में प्रश्न‑सेवा का महत्त्व | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला विकल्प मुख्य विषय को संक्षिप्त व आकर्षक रूप में प्रस्तुत करता है और श्लोक‑सीमा स्पष्ट करता है।",
+  "tiny_title": "गुरु के पास ज्ञान का मार्ग",
+  "tiny_title_options": [
+    "गुरु के पास ज्ञान का मार्ग",
+    "प्रणाम‑प्रश्न‑सेवा का महत्व",
+    "ज्ञान के लिये गुरु की सेवा"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सीधे श्लोक के मुख्य संदेश को दर्शाता है और जिज्ञासा उत्पन्न करता है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 34",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 34 | गुरु के पास प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 34 | गुरु के पास प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 34 | सादर प्रणाम‑प्रश्न‑सेवा से ज्ञान | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 34 | गुरु के चरणों में प्रश्न‑सेवा का महत्त्व | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला विकल्प मुख्य विषय को संक्षिप्त व आकर्षक रूप में प्रस्तुत करता है और श्लोक‑सीमा स्पष्ट करता है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-25",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 34",
+    "chapter": "4",
+    "verse_start": "34",
+    "verse_end": "34",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261225-135015-r8pyf.png",
+  "created_at": "2026-12-25T08:23:50.977778+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261225-135015-r8pyf.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "गुरु के पास ज्ञान का मार्ग",
+    "chapter_text": "अध्याय 4 | श्लोक 34",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
