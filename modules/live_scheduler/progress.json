@@ -1619,6 +1619,17 @@
           "Spiritual wisdom"
         ]
       }
+    },
+    "req-20261226-121222-eq20c": {
+      "request_id": "req-20261226-121222-eq20c",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | बाघ रूपी असुर दुंदुभिनिर्हाद को शिव ने कैसे पराजित किया? | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-27T10:30:00+05:30",
+      "broadcast_id": "oy30nxxLY4k",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261226-121222-eq20c.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-26T12:41:22.283700+05:30"
     }
   }
 }
