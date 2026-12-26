@@ -1582,6 +1582,17 @@
           "Divine boon"
         ]
       }
+    },
+    "req-20261226-111720-d72lr": {
+      "request_id": "req-20261226-111720-d72lr",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 35",
+      "title": "BhagvadGita | श्लोक 35 | मोह से मुक्ति का रहस्य | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-26T20:00:00+05:30",
+      "broadcast_id": "bIJL3H1I6V4",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261226-111720-d72lr.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-26T11:22:41.293184+05:30"
     }
   }
 }
