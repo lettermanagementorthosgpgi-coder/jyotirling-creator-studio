@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261227-085410-6fyxm",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 36 | ज्ञान नौका से पापों का नाश | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 36 | ज्ञान नौका से पापों का नाश | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 36 | पापी भी ज्ञान नौका से पार | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 36 | ज्ञान प्लव से पापों का संहार | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक श्लोक के मुख्य संदेश को स्पष्ट व संक्षिप्त रूप में प्रस्तुत करता है, जिससे दर्शक तुरंत समझ पाएँगे कि ज्ञान की नौका पापों को कैसे नष्ट करती है।",
+  "tiny_title": "ज्ञान नौका से पाप पार",
+  "tiny_title_options": [
+    "ज्ञान नौका से पाप पार",
+    "सबसे पापी भी मुक्त",
+    "श्लोक 36 का रहस्य"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "पहला विकल्प सीधे श्लोक के मुख्य आश्वासन को दर्शाता है और जिज्ञासा उत्पन्न करता है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 36",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 36 | ज्ञान नौका से पापों का नाश | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 36 | ज्ञान नौका से पापों का नाश | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 36 | पापी भी ज्ञान नौका से पार | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 36 | ज्ञान प्लव से पापों का संहार | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक श्लोक के मुख्य संदेश को स्पष्ट व संक्षिप्त रूप में प्रस्तुत करता है, जिससे दर्शक तुरंत समझ पाएँगे कि ज्ञान की नौका पापों को कैसे नष्ट करती है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-27",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 36",
+    "chapter": "4",
+    "verse_start": "36",
+    "verse_end": "36",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261227-085410-6fyxm.png",
+  "created_at": "2026-12-27T03:26:40.687982+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261227-085410-6fyxm.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "ज्ञान नौका से पाप पार",
+    "chapter_text": "अध्याय 4 | श्लोक 36",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
