@@ -1,6 +1,9 @@
 name: Creator Studio — Cleanup Expired Thumbnail Previews
 
 on:
+  push:
+    paths:
+      - ".github/workflows/cleanup-thumbnail-previews.yml"
   schedule:
     - cron: "13 * * * *"
   workflow_dispatch:
