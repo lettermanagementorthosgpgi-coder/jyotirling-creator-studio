@@ -1,0 +1,87 @@
+name: Creator Studio — Cleanup Expired Thumbnail Previews
+
+on:
+  schedule:
+    - cron: "13 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Creator Studio — Generate Thumbnail Preview"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-studio-thumbnail-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Remove preview files older than 48 hours
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          import re
+          import subprocess
+
+          folder = Path("studio/generated-thumbnails")
+          now = datetime.now(ZoneInfo("Asia/Kolkata"))
+          cutoff = now - timedelta(hours=48)
+          pattern = re.compile(r"^req-(\\d{8})-(\\d{6})-([A-Za-z0-9_-]+)\\.(png|json|metadata\\.json)$")
+          expired = []
+
+          if folder.exists():
+              for path in folder.iterdir():
+                  match = pattern.match(path.name)
+                  if not match or not path.is_file():
+                      continue
+                  stamp = datetime.strptime(match.group(1) + match.group(2), "%Y%m%d%H%M%S").replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+                  if stamp < cutoff:
+                      expired.append(path)
+
+          if expired:
+              for path in expired:
+                  print(f"Removing expired preview file: {path}")
+                  path.unlink()
+              subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+              subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+              subprocess.run(["git", "add", "-A", "studio/generated-thumbnails"], check=True)
+              subprocess.run(["git", "commit", "-m", "Clean up thumbnail previews older than 48 hours"], check=True)
+          else:
+              print("No thumbnail preview files older than 48 hours.")
+
+          PY
+
+      - name: Push cleanup commit safely
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet && git diff --quiet; then
+            echo "No cleanup changes to push."
+            exit 0
+          fi
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            sleep $((attempt * 2))
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Could not push cleanup commit after five attempts."
+            exit 1
+          fi
