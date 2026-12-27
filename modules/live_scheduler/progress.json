@@ -1656,6 +1656,17 @@
           "Ancient scriptures"
         ]
       }
+    },
+    "req-20261227-085410-6fyxm": {
+      "request_id": "req-20261227-085410-6fyxm",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 36",
+      "title": "BhagvadGita | श्लोक 36 | ज्ञान नौका से पापों का नाश | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-27T20:00:00+05:30",
+      "broadcast_id": "qrYXKhFLkzw",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261227-085410-6fyxm.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-27T09:48:21.042748+05:30"
     }
   }
 }
