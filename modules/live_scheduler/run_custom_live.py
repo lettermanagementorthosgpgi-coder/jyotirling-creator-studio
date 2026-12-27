@@ -31,6 +31,108 @@ def req(name: str) -> str:
 def optional(name: str) -> str:
     return os.getenv(name, "").strip()
 
+
+def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi_description: str) -> dict:
+    """Update only English/Bengali localizations already present on this scheduled video."""
+    video_response = youtube.videos().list(
+        part="snippet,localizations",
+        id=video_id,
+    ).execute()
+    items = video_response.get("items", [])
+    if not items:
+        raise RuntimeError(f"YouTube video {video_id} was not found for localization update.")
+
+    video = items[0]
+    snippet = video.get("snippet", {})
+    localizations = dict(video.get("localizations") or {})
+    selected = {}
+    for language_key in localizations:
+        base_language = str(language_key).lower().split("-", 1)[0]
+        if base_language in ("en", "bn"):
+            selected[language_key] = base_language
+
+    if not selected:
+        print(
+            "LOCALIZATIONS_SKIPPED: English/Bengali are not present in the video's "
+            "saved YouTube Studio language entries; Hindi metadata remains unchanged.",
+            flush=True,
+        )
+        return {"default_language": snippet.get("defaultLanguage"), "updated": []}
+
+    if live.genai is None:
+        raise RuntimeError("google-genai package is unavailable; cannot translate selected localizations.")
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not gemini_key:
+        raise RuntimeError("GEMINI_API_KEY is missing; selected language entries were not changed.")
+
+    language_names = sorted(set(selected.values()))
+    prompt = (
+        "You are a professional translator and YouTube metadata editor. "
+        "Translate the Hindi YouTube title and complete description below into the requested languages. "
+        'Return ONLY valid JSON with this exact shape: {"en":{"title":"...","description":"..."},'
+        '"bn":{"title":"...","description":"..."}}. Include only requested language keys. '
+        "English must be natural international English. Bengali must be natural standard Bengali script. "
+        "Preserve all facts, names, chapter/verse references, devotional meaning, URLs and channel identity. "
+        "Do not invent content, omit paragraphs, or leave Hindi sentences untranslated. "
+        "Keep hashtags as hashtags; preserve URLs exactly. Titles must be at most 100 characters. "
+        "Descriptions must be at most 5000 characters.\n\n"
+        "Requested language keys: " + ", ".join(language_names) + "\n\n"
+        "Hindi title:\n" + hindi_title + "\n\n"
+        "Hindi description:\n" + hindi_description
+    )
+    client = live.genai.Client(api_key=gemini_key)
+    response = client.models.generate_content(model=live.GEMINI_MODEL, contents=[prompt])
+    raw_text = str(getattr(response, "text", "") or "").strip()
+    raw_text = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", raw_text, flags=re.IGNORECASE)
+    try:
+        translated = json.loads(raw_text)
+    except json.JSONDecodeError as error:
+        raise RuntimeError("Gemini localization response was not valid JSON.") from error
+
+    updated_languages = []
+    for language_key, base_language in selected.items():
+        result = translated.get(base_language)
+        if not isinstance(result, dict):
+            raise RuntimeError(f"Gemini did not return the selected {language_key} localization.")
+        translated_title = str(result.get("title", "")).strip()
+        translated_description = str(result.get("description", "")).strip()
+        if not translated_title or len(translated_title) > 100:
+            raise RuntimeError(f"Invalid {language_key} localized title (must be 1-100 characters).")
+        if not translated_description or len(translated_description) > 5000:
+            raise RuntimeError(f"Invalid {language_key} localized description (must be 1-5000 characters).")
+        locale_entry = dict(localizations.get(language_key) or {})
+        locale_entry.update({"title": translated_title, "description": translated_description})
+        localizations[language_key] = locale_entry
+        updated_languages.append(language_key)
+
+    # Preserve Hindi's primary title/description and all existing video snippet fields.
+    updated_snippet = {
+        "title": str(snippet.get("title") or hindi_title)[:100],
+        "description": str(snippet.get("description") or hindi_description)[:5000],
+        "categoryId": str(snippet.get("categoryId") or "22"),
+        "tags": list(snippet.get("tags") or []),
+        "defaultLanguage": "hi",
+    }
+    if snippet.get("defaultAudioLanguage"):
+        updated_snippet["defaultAudioLanguage"] = snippet["defaultAudioLanguage"]
+
+    youtube.videos().update(
+        part="snippet,localizations",
+        body={
+            "id": video_id,
+            "snippet": updated_snippet,
+            "localizations": localizations,
+        },
+    ).execute()
+
+    print(
+        "LOCALIZATIONS_UPDATED: " + ", ".join(updated_languages)
+        + "; Hindi remains the default language.",
+        flush=True,
+    )
+    return {"default_language": "hi", "updated": updated_languages}
+
+
 def save_request_status(request_id: str, status: str, message: str, attempt: int = 0) -> None:
     """Publish truthful per-request progress for the Creator Studio dashboard."""
     import base64
@@ -526,6 +628,12 @@ def main() -> None:
     live.upload_thumbnail(youtube, broadcast_id, str(thumbnail_path))
     live.verify_and_fix_tags(youtube, broadcast_id, tags)
 
+    # Only saved Studio language entries are updated. A rerun after adding a language
+    # in Studio will detect that entry and fill its localized title and description.
+    localization_result = apply_selected_localizations(
+        youtube, broadcast_id, title, description
+    )
+
     slot = {
         "key": programme,
         "privacyStatus": privacy,
@@ -540,6 +648,7 @@ def main() -> None:
         "title": title,
         "description": description,
         "tags": tags,
+        "localizations": localization_result,
     }
     progress["creator_studio_requests"] = records
     live.save_progress(progress, None)
