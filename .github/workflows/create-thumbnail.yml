@@ -158,4 +158,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "studio/generated-thumbnails/${REQUEST_ID}.png" "studio/generated-thumbnails/${REQUEST_ID}.json" "studio/generated-thumbnails/${REQUEST_ID}.metadata.json"
           git commit -m "Create approved-master thumbnail preview"
-          git push origin HEAD:main
+
+          # Other Creator Studio workflows may update main while this preview renders.
+          # Rebase this request's isolated files on the latest main before pushing.
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            echo "Saving preview to main: push attempt ${attempt}/5"
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            sleep $((attempt * 2))
+          done
+          if [ "${pushed}" != "true" ]; then
+            echo "::error::Preview files were rendered but could not be saved after five push attempts."
+            exit 1
+          fi
