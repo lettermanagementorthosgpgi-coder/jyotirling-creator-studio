@@ -159,7 +159,7 @@ jobs:
             studio/generated-thumbnails/${{ inputs.request_id }}.json
             studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 2
 
       - name: Save preview and manifest to this repository
         env:
