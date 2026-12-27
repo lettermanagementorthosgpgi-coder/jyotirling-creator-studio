@@ -52,12 +52,28 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
             selected[language_key] = base_language
 
     if not selected:
+        # Always mark Hindi as the default, even when no extra language was selected.
+        # Updating only the snippet part leaves every existing localization untouched.
+        default_snippet = {
+            "title": str(snippet.get("title") or hindi_title)[:100],
+            "description": str(snippet.get("description") or hindi_description)[:5000],
+            "categoryId": str(snippet.get("categoryId") or "22"),
+            "tags": list(snippet.get("tags") or []),
+            "defaultLanguage": "hi",
+        }
+        if snippet.get("defaultAudioLanguage"):
+            default_snippet["defaultAudioLanguage"] = snippet["defaultAudioLanguage"]
+        youtube.videos().update(
+            part="snippet",
+            body={"id": video_id, "snippet": default_snippet},
+        ).execute()
         print(
             "LOCALIZATIONS_SKIPPED: English/Bengali are not present in the video's "
-            "saved YouTube Studio language entries; Hindi metadata remains unchanged.",
+            "saved YouTube Studio language entries. Hindi set as default; no extra "
+            "language was added.",
             flush=True,
         )
-        return {"default_language": snippet.get("defaultLanguage"), "updated": []}
+        return {"default_language": "hi", "updated": []}
 
     if live.genai is None:
         raise RuntimeError("google-genai package is unavailable; cannot translate selected localizations.")
