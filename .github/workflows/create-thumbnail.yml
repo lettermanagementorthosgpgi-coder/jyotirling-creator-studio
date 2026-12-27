@@ -1,10 +1,5 @@
 name: Creator Studio — Generate Thumbnail Preview
 
-# Serialize preview runs so their commits cannot race each other.
-concurrency:
-  group: creator-studio-thumbnail-preview
-  cancel-in-progress: false
-
 on:
   workflow_dispatch:
     inputs:
@@ -78,7 +73,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: creator-thumbnail-${{ inputs.request_id }}
+  group: creator-studio-thumbnail-preview
   cancel-in-progress: false
 
 jobs:
