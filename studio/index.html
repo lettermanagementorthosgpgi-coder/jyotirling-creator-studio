@@ -128,6 +128,13 @@ async function waitRun(file,after,statusId,timeout=240000,singleCheck=false){
       "\n\nRun #"+run.run_number+" | "+run.html_url;
     }
    }catch(e){detail="Workflow चल रहा है। सभी चरणों की जानकारी लेने में अस्थायी समस्या है।\n"+run.html_url;}
+   if(file==="schedule-custom-live.yml"&&activePreview?.request_id){
+    try{
+     const liveState=await readLiveRequestStatus(activePreview.request_id);
+     detail+="\\n\\nCreator Studio: "+(liveState.message||liveState.status||"स्थिति अपडेट हो रही है।");
+     if(liveState.attempt)detail+=" ("+liveState.attempt+"/3 प्रयास)";
+    }catch(_){}
+   }
    if(detail!==lastMessage){status(statusId,detail);lastMessage=detail;}
    if(singleCheck)return run;
    if(run.status==="completed"){if(run.conclusion!=="success")throw new Error("Workflow failed ("+run.conclusion+"). Logs: "+run.html_url);return run;}
