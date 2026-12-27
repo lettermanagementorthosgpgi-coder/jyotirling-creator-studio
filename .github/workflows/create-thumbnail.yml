@@ -1,5 +1,10 @@
 name: Creator Studio — Generate Thumbnail Preview
 
+# Serialize preview runs so their commits cannot race each other.
+concurrency:
+  group: creator-studio-thumbnail-preview
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
     inputs:
@@ -148,6 +153,18 @@ jobs:
           STUDIO_GITA_VERSE_END: ${{ inputs.gita_verse_end }}
           STUDIO_METADATA_PATH: studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
         run: python modules/thumbnail_manager/render_manual_thumbnail.py
+
+      - name: Keep a recovery copy of the rendered preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbnail-preview-${{ inputs.request_id }}
+          path: |
+            studio/generated-thumbnails/${{ inputs.request_id }}.png
+            studio/generated-thumbnails/${{ inputs.request_id }}.json
+            studio/generated-thumbnails/${{ inputs.request_id }}.metadata.json
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Save preview and manifest to this repository
         env:
