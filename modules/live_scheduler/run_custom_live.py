@@ -33,7 +33,7 @@ def optional(name: str) -> str:
 
 
 def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi_description: str) -> dict:
-    """Update only English/Bengali localizations already present on this scheduled video."""
+    """Always publish Hindi as default and create English and Bengali localizations."""
     video_response = youtube.videos().list(
         part="snippet,localizations",
         id=video_id,
@@ -44,57 +44,29 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
 
     video = items[0]
     snippet = video.get("snippet", {})
+    # Preserve every existing localization, while ensuring English and Bengali
+    # are always present without requiring a manual Studio "Add language" step.
     localizations = dict(video.get("localizations") or {})
-    selected = {}
-    for language_key in localizations:
-        base_language = str(language_key).lower().split("-", 1)[0]
-        if base_language in ("en", "bn"):
-            selected[language_key] = base_language
-
-    if not selected:
-        # Always mark Hindi as the default, even when no extra language was selected.
-        # Updating only the snippet part leaves every existing localization untouched.
-        default_snippet = {
-            "title": str(snippet.get("title") or hindi_title)[:100],
-            "description": str(snippet.get("description") or hindi_description)[:5000],
-            "categoryId": str(snippet.get("categoryId") or "22"),
-            "tags": list(snippet.get("tags") or []),
-            "defaultLanguage": "hi",
-        }
-        if snippet.get("defaultAudioLanguage"):
-            default_snippet["defaultAudioLanguage"] = snippet["defaultAudioLanguage"]
-        youtube.videos().update(
-            part="snippet",
-            body={"id": video_id, "snippet": default_snippet},
-        ).execute()
-        print(
-            "LOCALIZATIONS_SKIPPED: English/Bengali are not present in the video's "
-            "saved YouTube Studio language entries. Hindi set as default; no extra "
-            "language was added.",
-            flush=True,
-        )
-        return {"default_language": "hi", "updated": []}
 
     if live.genai is None:
-        raise RuntimeError("google-genai package is unavailable; cannot translate selected localizations.")
+        raise RuntimeError("google-genai package is unavailable; cannot create English/Bengali localizations.")
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not gemini_key:
-        raise RuntimeError("GEMINI_API_KEY is missing; selected language entries were not changed.")
+        raise RuntimeError("GEMINI_API_KEY is missing; English/Bengali localizations were not created.")
 
-    language_names = sorted(set(selected.values()))
     prompt = (
         "You are a professional translator and YouTube metadata editor. "
-        "Translate the Hindi YouTube title and complete description below into the requested languages. "
+        "Translate the Hindi YouTube title and complete description below into BOTH "
+        "international English and standard Bengali written in Bengali script. "
         'Return ONLY valid JSON with this exact shape: {"en":{"title":"...","description":"..."},'
-        '"bn":{"title":"...","description":"..."}}. Include only requested language keys. '
-        "English must be natural international English. Bengali must be natural standard Bengali script. "
+        '"bn":{"title":"...","description":"..."}}. '
         "Preserve all facts, names, chapter/verse references, devotional meaning, URLs and channel identity. "
         "Do not invent content, omit paragraphs, or leave Hindi sentences untranslated. "
         "Keep hashtags as hashtags; preserve URLs exactly. Titles must be at most 100 characters. "
-        "Descriptions must be at most 5000 characters.\n\n"
-        "Requested language keys: " + ", ".join(language_names) + "\n\n"
+        "Descriptions must be at most 5000 characters. The source may contain an English section; "
+        "produce one complete, natural translation in each target language without duplicating sections.\n\n"
         "Hindi title:\n" + hindi_title + "\n\n"
-        "Hindi description:\n" + hindi_description
+        "Complete source description (Hindi is primary):\n" + hindi_description
     )
     client = live.genai.Client(api_key=gemini_key)
     response = client.models.generate_content(model=live.GEMINI_MODEL, contents=[prompt])
@@ -105,11 +77,10 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
     except json.JSONDecodeError as error:
         raise RuntimeError("Gemini localization response was not valid JSON.") from error
 
-    updated_languages = []
-    for language_key, base_language in selected.items():
-        result = translated.get(base_language)
+    for language_key in ("en", "bn"):
+        result = translated.get(language_key)
         if not isinstance(result, dict):
-            raise RuntimeError(f"Gemini did not return the selected {language_key} localization.")
+            raise RuntimeError(f"Gemini did not return the required {language_key} localization.")
         translated_title = str(result.get("title", "")).strip()
         translated_description = str(result.get("description", "")).strip()
         if not translated_title or len(translated_title) > 100:
@@ -119,9 +90,8 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
         locale_entry = dict(localizations.get(language_key) or {})
         locale_entry.update({"title": translated_title, "description": translated_description})
         localizations[language_key] = locale_entry
-        updated_languages.append(language_key)
 
-    # Preserve Hindi's primary title/description and all existing video snippet fields.
+    # Preserve the Hindi primary title/description and all existing video snippet fields.
     updated_snippet = {
         "title": str(snippet.get("title") or hindi_title)[:100],
         "description": str(snippet.get("description") or hindi_description)[:5000],
@@ -142,12 +112,10 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
     ).execute()
 
     print(
-        "LOCALIZATIONS_UPDATED: " + ", ".join(updated_languages)
-        + "; Hindi remains the default language.",
+        "LOCALIZATIONS_UPDATED: en, bn; Hindi remains the default language.",
         flush=True,
     )
-    return {"default_language": "hi", "updated": updated_languages}
-
+    return {"default_language": "hi", "updated": ["en", "bn"]}
 
 def save_request_status(request_id: str, status: str, message: str, attempt: int = 0) -> None:
     """Publish truthful per-request progress for the Creator Studio dashboard."""
@@ -644,8 +612,8 @@ def main() -> None:
     live.upload_thumbnail(youtube, broadcast_id, str(thumbnail_path))
     live.verify_and_fix_tags(youtube, broadcast_id, tags)
 
-    # Only saved Studio language entries are updated. A rerun after adding a language
-    # in Studio will detect that entry and fill its localized title and description.
+    # English and Bengali localizations are always created automatically; no
+    # manual YouTube Studio "Add language" step is required.
     localization_result = apply_selected_localizations(
         youtube, broadcast_id, title, description
     )
