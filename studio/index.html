@@ -161,7 +161,7 @@ async function previewFile(path){
 async function readLiveRequestStatus(requestId){
  const path="studio/generated-thumbnails/"+requestId+".status.json";
  const response=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);
- const raw=atob((response.content||"").replace(/\\s/g,""));
+ const raw=atob((response.content||"").replace(/\s/g,""));
  const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
  return JSON.parse(new TextDecoder().decode(bytes));
 }
@@ -192,7 +192,7 @@ async function resumeExistingPreview(){
   const decodeFile=async response=>{
    let encoded=response.content;
    if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
-   const raw=atob(encoded.replace(/\\s/g,""));
+   const raw=atob(encoded.replace(/\s/g,""));
    const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
    return JSON.parse(new TextDecoder().decode(bytes));
   };
@@ -234,9 +234,10 @@ async function resumeExistingPreview(){
     const liveState=await readLiveRequestStatus(id);
     if(liveState.status==="description_failed"){
      $("scheduleLive").textContent="Retry Description (3 attempts)";
-     status("liveStatus","✓ Thumbnail तैयार है।\\n✓ SEO Title तैयार है।\\n✓ Tiny Title तैयार है।\\n✕ Description अभी तैयार नहीं हो पाया।\\n\\nतीन प्रयास पूरे हो गए हैं। Thumbnail और Titles सुरक्षित हैं। Thumbnail approval दें और नीचे Retry Description दबाएँ; केवल Description फिर से बनाने के लिए 3 प्रयास होंगे।","err");
+     status("liveStatus","✓ Thumbnail तैयार है।\n✓ SEO Title तैयार है।\n✓ Tiny Title तैयार है।\n✕ Description अभी तैयार नहीं हो पाया।\n\nतीन प्रयास पूरे हो गए हैं। Thumbnail और Titles सुरक्षित हैं। Thumbnail approval दें और नीचे Retry Description दबाएँ; केवल Description फिर से बनाने के लिए 3 प्रयास होंगे।","err");
     }else if(liveState.status==="completed"){
      $("scheduleLive").textContent="Already completed";
+     liveRunSubmitted=true;
      $("scheduleLive").disabled=true;
      status("liveStatus",liveState.message||"YouTube Live update पूरा हो चुका है।","ok");
     }else{
@@ -256,7 +257,7 @@ async function makeThumbnail(){
   const run=await waitRun("create-thumbnail.yml",started,"thumbStatus");
   const manifestPath="studio/generated-thumbnails/"+x.request_id+".metadata.json";
   const manifestResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+manifestPath);
-  const raw=atob(manifestResponse.content.replace(/\\s/g,""));
+  const raw=atob(manifestResponse.content.replace(/\s/g,""));
   const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
   const manifest=JSON.parse(new TextDecoder().decode(bytes));
   const options=manifest.title_options||[], tinyOptions=manifest.tiny_title_options||[];
@@ -328,7 +329,8 @@ async function scheduleLive(){
   liveRunSubmitted=true;
   const run=await waitRun("schedule-custom-live.yml",started,"liveStatus",1500000);
   const finalState=await readLiveRequestStatus(x.request_id);
-  status("liveStatus","✓ Thumbnail तैयार और upload हो गया।\\n✓ SEO Title और Tiny Title सुरक्षित रहे।\\n✓ Hindi/English Description तैयार और YouTube Broadcast में अपडेट हुआ।\\n✓ Live update प्रक्रिया पूरी।\\n"+run.html_url,"ok");
+  if(finalState.status!=="completed")throw new Error("YouTube update की अंतिम स्थिति अभी पुष्टि नहीं हुई; GitHub Actions में जाँचें।");
+  status("liveStatus","✓ Thumbnail तैयार और upload हो गया।\n✓ SEO Title और Tiny Title सुरक्षित रहे।\n✓ Hindi/English Description तैयार और YouTube Broadcast में अपडेट हुआ।\n✓ Live update प्रक्रिया पूरी।\n"+run.html_url,"ok");
   $("scheduleLive").textContent="Completed";
   $("scheduleLive").disabled=true;
  }catch(e){
@@ -338,10 +340,10 @@ async function scheduleLive(){
   liveRunSubmitted=false;
   if(requestState?.status==="description_failed"){
    $("scheduleLive").textContent="Retry Description (3 attempts)";
-   status("liveStatus","✓ Thumbnail तैयार है।\\n✓ SEO Title तैयार है।\\n✓ Tiny Title तैयार है।\\n✕ Description तीन प्रयासों के बाद भी तैयार नहीं हो पाया।\\n\\nआप इसी Preview से दोबारा प्रयास शुरू कर सकते हैं। नीचे Retry Description दबाएँ। पहले से तैयार Thumbnail और Titles दोबारा नहीं बनेंगे।\\n\\n"+(requestState.message||""),"err");
-  }else if(/^Workflow failed \\((?:failure|cancelled)\\)\\./.test(msg)){
+   status("liveStatus","✓ Thumbnail तैयार है।\n✓ SEO Title तैयार है।\n✓ Tiny Title तैयार है।\n✕ Description तीन प्रयासों के बाद भी तैयार नहीं हो पाया।\n\nआप इसी Preview से दोबारा प्रयास शुरू कर सकते हैं। नीचे Retry Description दबाएँ। पहले से तैयार Thumbnail और Titles दोबारा नहीं बनेंगे।\n\n"+(requestState.message||""),"err");
+  }else if(/^Workflow failed \((?:failure|cancelled)\)\./.test(msg)){
    $("scheduleLive").textContent="Retry same approved Preview";
-   status("liveStatus","Workflow असफल/रद्द हुआ। Thumbnail, SEO Title और Tiny Title सुरक्षित हैं; Description/Broadcast के चरण की स्थिति GitHub Actions logs में देखें। इसी approved Preview से पुनः प्रयास कर सकते हैं।\\n"+msg,"err");
+   status("liveStatus","Workflow असफल/रद्द हुआ। Thumbnail, SEO Title और Tiny Title सुरक्षित हैं; Description/Broadcast के चरण की स्थिति GitHub Actions logs में देखें। इसी approved Preview से पुनः प्रयास कर सकते हैं।\n"+msg,"err");
   }else{
    $("scheduleLive").textContent="Retry same approved Preview";
    status("liveStatus",msg,"err");
