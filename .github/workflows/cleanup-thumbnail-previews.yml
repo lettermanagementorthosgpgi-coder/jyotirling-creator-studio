@@ -34,12 +34,11 @@ jobs:
           from pathlib import Path
           from zoneinfo import ZoneInfo
           import re
-          import subprocess
 
           folder = Path("studio/generated-thumbnails")
           now = datetime.now(ZoneInfo("Asia/Kolkata"))
           cutoff = now - timedelta(hours=48)
-          pattern = re.compile(r"^req-(\\d{8})-(\\d{6})-([A-Za-z0-9_-]+)\\.(png|json|metadata\\.json)$")
+          pattern = re.compile(r"^req-(\d{8})-(\d{6})-([A-Za-z0-9_-]+)\.(png|json|metadata\.json)$")
           expired = []
 
           if folder.exists():
@@ -51,26 +50,24 @@ jobs:
                   if stamp < cutoff:
                       expired.append(path)
 
-          if expired:
-              for path in expired:
-                  print(f"Removing expired preview file: {path}")
-                  path.unlink()
-              subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
-              subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-              subprocess.run(["git", "add", "-A", "studio/generated-thumbnails"], check=True)
-              subprocess.run(["git", "commit", "-m", "Clean up thumbnail previews older than 48 hours"], check=True)
-          else:
-              print("No thumbnail preview files older than 48 hours.")
+          for path in expired:
+              print(f"Removing expired preview file: {path}")
+              path.unlink()
 
+          print(f"Removed {len(expired)} expired preview file(s).")
           PY
 
-      - name: Push cleanup commit safely
+      - name: Commit and push cleanup safely
         run: |
           set -euo pipefail
-          if git diff --cached --quiet && git diff --quiet; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A studio/generated-thumbnails
+          if git diff --cached --quiet; then
             echo "No cleanup changes to push."
             exit 0
           fi
+          git commit -m "Clean up thumbnail previews older than 48 hours"
           pushed=false
           for attempt in 1 2 3 4 5; do
             git fetch origin main
