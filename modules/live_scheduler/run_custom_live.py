@@ -260,7 +260,11 @@ def main() -> None:
             "भूतकाल के दोषों और अज्ञान से ऊपर उठने की प्रेरणा देता है।\n\n"
             "इस श्लोक को अपने जीवन से जोड़कर समझिए: गलती को स्वीकार करना, विवेकपूर्ण निर्णय लेना, "
             "सत्कर्म अपनाना और ज्ञान के मार्ग पर आगे बढ़ना ही वास्तविक परिवर्तन की शुरुआत है। "
-            "श्लोक 4.36 हमें आशा, उत्तरदायित्व और आत्म-सुधार का संदेश देता है।"
+            "श्लोक 4.36 हमें आशा, उत्तरदायित्व और आत्म-सुधार का संदेश देता है। "
+            "यह शिक्षा बताती है कि अतीत की पहचान व्यक्ति की अंतिम पहचान नहीं है। "
+            "ज्ञान के साथ विनम्रता, अभ्यास और सही कर्म भी आवश्यक हैं। "
+            "जब समझ व्यवहार में उतरती है, तभी जीवन में वास्तविक और स्थायी परिवर्तन दिखाई देता है। "
+            "इसीलिए इस श्लोक का अध्ययन आत्मचिंतन और सदाचार की प्रेरणा देता है।"
         )
         english_description = (
             "English Description:\n"
@@ -278,7 +282,12 @@ def main() -> None:
             "beyond the burden of past errors. The verse encourages honest self-reflection, acceptance of "
             "responsibility, thoughtful decisions and a renewed commitment to righteous action. Its central "
             "message is that no one should surrender to despair: with sincere understanding and a change in "
-            "conduct, a new direction is possible. This explanation focuses only on Bhagavad Gita 4.36."
+            "conduct, a new direction is possible. This explanation focuses only on Bhagavad Gita 4.36. "
+            "The verse therefore joins hope with personal responsibility. It does not say that actions have no "
+            "consequences; rather, it highlights the capacity of genuine wisdom to transform understanding "
+            "and future choices. Studying this teaching can encourage humility, steady practice, ethical conduct "
+            "and a sincere effort to live by what one has understood. Knowledge becomes meaningful when it "
+            "is reflected in everyday decisions, relationships and actions."
         )
         description = (
             hindi_description + "\n\n" + english_description
