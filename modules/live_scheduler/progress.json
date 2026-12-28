@@ -1730,6 +1730,17 @@
           "Maya powers"
         ]
       }
+    },
+    "req-20261228-101458-i444x": {
+      "request_id": "req-20261228-101458-i444x",
+      "programme": "shivpuran",
+      "topic": "shiv puran",
+      "title": "शिव पुराण | श्वेतलोहित काल में श्वेत लोहित कुमार का उद्भव | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-29T07:45:00+05:30",
+      "broadcast_id": "Ec6uZHoHLMY",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261228-101458-i444x.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-28T10:22:12.468075+05:30"
     }
   }
 }
