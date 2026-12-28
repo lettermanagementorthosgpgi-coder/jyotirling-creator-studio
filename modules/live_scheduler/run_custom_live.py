@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -69,7 +70,28 @@ def apply_selected_localizations(youtube, video_id: str, hindi_title: str, hindi
         "Complete source description (Hindi is primary):\n" + hindi_description
     )
     client = live.genai.Client(api_key=gemini_key)
-    response = client.models.generate_content(model=live.GEMINI_MODEL, contents=[prompt])
+    response = None
+    for localization_attempt in range(1, 4):
+        try:
+            response = client.models.generate_content(model=live.GEMINI_MODEL, contents=[prompt])
+            break
+        except Exception as error:
+            status_code = (
+                getattr(error, "code", None)
+                or getattr(error, "status_code", None)
+                or getattr(getattr(error, "response", None), "status_code", None)
+            )
+            transient = status_code in (429, 500, 502, 503, 504)
+            print(
+                f"LOCALIZATION_ATTEMPT_FAILED {localization_attempt}/3: "
+                f"status={status_code}: {type(error).__name__}: {error}",
+                flush=True,
+            )
+            if not transient or localization_attempt == 3:
+                raise
+            time.sleep(5 * localization_attempt)
+    if response is None:
+        raise RuntimeError("Gemini did not return an English/Bengali localization response.")
     raw_text = str(getattr(response, "text", "") or "").strip()
     raw_text = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", raw_text, flags=re.IGNORECASE)
     try:
