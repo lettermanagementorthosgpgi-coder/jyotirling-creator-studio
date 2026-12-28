@@ -350,7 +350,7 @@ def main() -> None:
         print("YouTube keyword research unavailable; continuing with the pasted lesson:", str(error))
 
     # Reuse the exact SEO title and thumbnail already approved in this Preview.
-    # For the verse-only Gita 4.36 request, use verified scripture data and skip AI.
+    # Description and tags are generated through one shared, source-verified path for all selections.
     selected_title = os.getenv("STUDIO_SELECTED_TITLE", "").strip()
     saved_options = manifest.get("title_options") or request.get("title_options") or []
     if len(saved_options) != 3 or selected_title not in saved_options:
@@ -372,88 +372,15 @@ def main() -> None:
             description_attempt,
         )
         try:
-            if programme == "bhagavadgita" and not source_text:
-                verified_verses = live.fetch_gita_verse_source(
-                    lesson["chapter"], lesson["verse_start"], lesson["verse_end"]
-                )
-                if len(verified_verses) != 1 or verified_verses[0].get("verse") != 36 or lesson["chapter"] != 4:
-                    raise RuntimeError("इस सुरक्षित पुनः उपयोग मार्ग में केवल सत्यापित गीता 4.36 स्वीकार है।")
-                reference_meanings = verified_verses[0].get("hindi_reference_meanings", [])
-                if not reference_meanings:
-                    raise RuntimeError("गीता 4.36 का प्रमाणित हिंदी भावार्थ स्रोत से नहीं मिला।")
-                source_meaning = str(reference_meanings[0].get("meaning", "")).strip()
-                if not source_meaning:
-                    raise RuntimeError("गीता 4.36 का प्रमाणित हिंदी भावार्थ खाली है।")
-        
-                hindi_description = (
-                    "हिंदी विवरण:\n"
-                    "क्या ज्ञान प्राप्त होने पर अत्यंत पापी व्यक्ति भी पाप-बन्धन से पार हो सकता है? "
-                    "श्रीमद्भगवद्गीता के अध्याय 4, श्लोक 36 में भगवान श्रीकृष्ण अर्जुन को ज्ञान की महिमा समझाते हैं। "
-                    "इस श्लोक में ज्ञान की तुलना ऐसी नौका से की गई है जो मनुष्य को पापरूपी कठिन सागर से पार करा सकती है।\n\n"
-                    "श्लोक का प्रमाणित हिंदी संदर्भ-भावार्थ: " + source_meaning + "\n\n"
-                    "इसका संदेश निराशा नहीं, बल्कि सही ज्ञान, विवेक और आत्मबोध की परिवर्तनकारी शक्ति है। "
-                    "मनुष्य से भूलें और अनुचित कर्म हो सकते हैं, परंतु सच्चा ज्ञान उसे अपने कर्मों को समझने, "
-                    "अज्ञान से बाहर आने और जीवन की दिशा बदलने का मार्ग दिखाता है। यहाँ ज्ञान का अर्थ केवल सूचना "
-                    "या पुस्तकीय जानकारी नहीं, बल्कि सत्य को समझना और उस समझ के अनुसार अपने आचरण को शुद्ध करना है। "
-                    "जैसे नाव विशाल जलराशि को पार करने में सहायक होती है, वैसे ही आत्मज्ञान मनुष्य को उसके "
-                    "भूतकाल के दोषों और अज्ञान से ऊपर उठने की प्रेरणा देता है।\n\n"
-                    "इस श्लोक को अपने जीवन से जोड़कर समझिए: गलती को स्वीकार करना, विवेकपूर्ण निर्णय लेना, "
-                    "सत्कर्म अपनाना और ज्ञान के मार्ग पर आगे बढ़ना ही वास्तविक परिवर्तन की शुरुआत है। "
-                    "श्लोक 4.36 हमें आशा, उत्तरदायित्व और आत्म-सुधार का संदेश देता है। "
-                    "यह शिक्षा बताती है कि अतीत की पहचान व्यक्ति की अंतिम पहचान नहीं है। "
-                    "ज्ञान के साथ विनम्रता, अभ्यास और सही कर्म भी आवश्यक हैं। "
-                    "जब समझ व्यवहार में उतरती है, तभी जीवन में वास्तविक और स्थायी परिवर्तन दिखाई देता है। "
-                    "इसीलिए इस श्लोक का अध्ययन आत्मचिंतन और सदाचार की प्रेरणा देता है।"
-                )
-                english_description = (
-                    "English Description:\n"
-                    "Can even a person burdened with serious past wrongdoing cross beyond sin through true knowledge? "
-                    "In Bhagavad Gita, Chapter 4, Verse 36, Lord Krishna explains the transforming power of spiritual "
-                    "knowledge to Arjuna. The verse compares knowledge to a boat that can carry a person across an "
-                    "ocean of sin, just as a boat helps someone cross a vast body of water.\n\n"
-                    "The teaching is not an invitation to ignore responsibility. It offers hope while pointing toward "
-                    "understanding, discernment and inner transformation. Human beings may make mistakes and perform "
-                    "wrong actions, but genuine knowledge helps them recognise the roots of their conduct, move beyond "
-                    "ignorance and choose a wiser direction. Knowledge here is more than collecting information or "
-                    "memorising words. It means understanding truth and allowing that understanding to purify one's "
-                    "choices and behaviour.\n\n"
-                    "Just as a boat provides a way across difficult waters, spiritual wisdom gives a person a path "
-                    "beyond the burden of past errors. The verse encourages honest self-reflection, acceptance of "
-                    "responsibility, thoughtful decisions and a renewed commitment to righteous action. Its central "
-                    "message is that no one should surrender to despair: with sincere understanding and a change in "
-                    "conduct, a new direction is possible. This explanation focuses only on Bhagavad Gita 4.36. "
-                    "The verse therefore joins hope with personal responsibility. It does not say that actions have no "
-                    "consequences; rather, it highlights the capacity of genuine wisdom to transform understanding "
-                    "and future choices. Studying this teaching can encourage humility, steady practice, ethical conduct "
-                    "and a sincere effort to live by what one has understood. Knowledge becomes meaningful when it "
-                    "is reflected in everyday decisions, relationships and actions."
-                )
-                description = (
-                    hindi_description + "\n\n" + english_description
-                    + "\n\n#BhagavadGita #GitaShlok36 #Gyan #SpiritualWisdom #MahantRajeshKumarTiwari"
-                    + f"\n\nप्रस्तुति / Presented by: {live.AUTHOR}"
-                    + f"\n{live.CHANNEL_NAME}"
-                    + f"\nवेबसाइट / Website: {live.WEBSITE}"
-                    + f"\nYouTube Channel: {live.CHANNEL_URL}"
-                )
-                if not (300 <= len(description.split()) <= 500) or len(description) > 5000:
-                    raise RuntimeError("सत्यापित द्विभाषी Description निर्धारित शब्द/अक्षर सीमा में नहीं है।")
-                tags = [
-                    "भगवद्गीता", "भगवद्गीता अध्याय 4", "गीता श्लोक 36", "श्रीमद्भगवद्गीता 4.36",
-                    "ज्ञान नौका", "ज्ञान से पापों का नाश", "ज्ञान योग", "आत्मज्ञान",
-                    "पाप से मुक्ति", "श्रीकृष्ण उपदेश", "अर्जुन और श्रीकृष्ण",
-                    "Bhagavad Gita", "Bhagavad Gita 4.36", "Bhagavad Gita Chapter 4",
-                    "Gita verse 36", "power of knowledge", "spiritual wisdom",
-                    "Jnana Yoga", "self knowledge", "Krishna teachings"
-                ]
-                print("Verified Gita 4.36 source loaded; approved SEO title/thumbnail reused; AI metadata generation skipped.")
-            else:
-                print("Generating Hindi/English SEO metadata from the supplied lesson…")
-                generated_title, description, tags = live.generate_youtube_metadata(
-                    programme, lesson, research_context=research_context
-                )
-                if not generated_title or not description or not tags:
-                    raise RuntimeError("SEO generation returned incomplete metadata.")
+            # One shared metadata path for every programme, Gita chapter and verse range.
+            # The generator fetches and verifies every selected Gita verse before writing
+            # the Hindi/English description; approved title and thumbnail remain reused.
+            print("Generating Hindi/English SEO metadata from the verified selected lesson…", flush=True)
+            generated_title, description, tags = live.generate_youtube_metadata(
+                programme, lesson, research_context=research_context
+            )
+            if not generated_title or not description or not tags:
+                raise RuntimeError("SEO generation returned incomplete metadata.")
         
             break
         except Exception as error:
