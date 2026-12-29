@@ -3,6 +3,7 @@ import urllib.error
 from unittest.mock import patch
 
 from scripture_web_sources import (
+    _has_section_marker,
     _resolve_chapter_url,
     _section_kind,
     fetch_shiv_puran_online,
@@ -55,6 +56,34 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertEqual(_section_kind(label), expected)
 
+    def test_shatrudra_and_sanhita_spelling_variants_are_recognized(self):
+        self.assertEqual(
+            _section_kind("Shatrudra Sanhita | Adhyay 2"),
+            "shatarudra",
+        )
+        self.assertEqual(
+            _section_kind("Shatarudra Samhita | Adhyay 2"),
+            "shatarudra",
+        )
+        self.assertTrue(
+            _has_section_marker("Śatarudrasaṃhitā", "shatarudra")
+        )
+        self.assertTrue(
+            _has_section_marker("Shatarudra Samhita", "shatarudra")
+        )
+        self.assertTrue(
+            _has_section_marker("Shatarudra Sanhita", "shatarudra")
+        )
+
+    def test_resolve_shatrudra_sanhita_chapter(self):
+        index = """
+        <a href="/shatarudra">Book 3 - Shatarudrasamhita</a>
+        <a href="/shatarudra-chapter2">Chapter 2</a>
+        """
+        url, section = _resolve_chapter_url(index, "shatarudra", 2)
+        self.assertEqual(url, "https://www.wisdomlib.org/shatarudra-chapter2")
+        self.assertIn("Shatarudra", section)
+
     def test_rudra_samhita_without_khand_is_not_guessed(self):
         self.assertIsNone(_section_kind("Rudra Samhita"))
 
@@ -96,7 +125,7 @@ class ShivaPuranaOnlineSourceTests(unittest.TestCase):
         sanskrit = """
         <p>The Shiva-purana Book 2.5 Chapter 17 (Sanskrit text)</p>
         <h1>Chapter 17</h1>
-        <p>parent: Book 2.5 - Rudrasamhita (5): Yuddhakhand</p>
+        <p>parent: <a href="/book25">Book 2.5 - Rudrasamhita (5): Yuddhakhand</a></p>
         <a href="/english17">English text for this chapter is available</a>
         <p>sanatkumara uvaca | || 1 ||</p>
         <p>jaladhara uvaca | || 2 ||</p>
