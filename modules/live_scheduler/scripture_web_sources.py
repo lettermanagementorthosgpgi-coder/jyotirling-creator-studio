@@ -106,6 +106,18 @@ def _normalise(value: str) -> str:
     text = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
+def _canonical_section_label(value: str) -> str:
+    """Canonicalise common Roman transliteration variants used in section labels.
+
+    Both *samhita* and *sanhita* are accepted.  The user's spelling
+    *Shatrudra* is treated as an alias of *Shatarudra* for this section only.
+    """
+    text = _normalise(value).replace(" ", "")
+    text = text.replace("sanhita", "samhita")
+    text = text.replace("shatrudra", "shatarudra")
+    return text
+
+
 def _chapter_number(chapter: int | str | None, title: str) -> int:
     if chapter not in (None, ""):
         value = int(chapter)
@@ -137,7 +149,10 @@ def _section_kind(value: str) -> str | None:
         return "parvati"
     if "कुमार" in text or "kumara" in text:
         return "kumara"
-    if "शतरुद्र" in text or "shatarudra" in text or "satarudra" in text:
+    if (
+        "शतरुद्र" in text
+        or any(x in text for x in ("shatarudra", "shatrudra", "satarudra"))
+    ):
         return "shatarudra"
     if "कोटिरुद्र" in text or "kotirudra" in text:
         return "kotirudra"
@@ -209,9 +224,11 @@ SECTION_MARKERS = {
 
 
 def _has_section_marker(label: str, kind: str) -> bool:
-    normal = _normalise(label).replace(" ", "")
+    # Apply the same aliases to the selected input and the online index label,
+    # so both "Samhita" and "Sanhita" resolve consistently for every section.
+    normal = _canonical_section_label(label)
     for marker in SECTION_MARKERS[kind]:
-        if marker.replace(" ", "") in normal:
+        if _canonical_section_label(marker) in normal:
             return True
     return False
 
