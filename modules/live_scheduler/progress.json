@@ -1796,6 +1796,17 @@
       "thumbnail_path": "studio/generated-thumbnails/req-20490101-003033-onhx2.png",
       "status": "broadcast_created_thumbnail_pending",
       "updated_at": "2026-12-29T10:39:43.878256+05:30"
+    },
+    "req-20261229-104352-o96vt": {
+      "request_id": "req-20261229-104352-o96vt",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | शिव के आठ रूप: ब्रह्मांड को धारण करने वाली शक्ति | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-30T07:45:00+05:30",
+      "broadcast_id": "V6tEbem8f9Q",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261229-104352-o96vt.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-29T11:33:17.094995+05:30"
     }
   }
 }
