@@ -113,6 +113,8 @@ def _canonical_section_label(value: str) -> str:
     *Shatrudra* is treated as an alias of *Shatarudra* for this section only.
     """
     text = _normalise(value).replace(" ", "")
+    # Keep this shared normalisation in the source module so the isolated
+    # scripture-source test workflow exercises these spelling variants.
     text = text.replace("sanhita", "samhita")
     text = text.replace("shatrudra", "shatarudra")
     return text
