@@ -1785,6 +1785,17 @@
           ]
         }
       }
+    },
+    "req-20490101-003033-onhx2": {
+      "request_id": "req-20490101-003033-onhx2",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 38",
+      "title": "BhagvadGita | श्लोक 38 | ज्ञान से अधिक पवित्र कुछ नहीं | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-29T20:00:00+05:30",
+      "broadcast_id": "XdB2EYMMpi8",
+      "thumbnail_path": "studio/generated-thumbnails/req-20490101-003033-onhx2.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-29T10:39:43.878256+05:30"
     }
   }
 }
