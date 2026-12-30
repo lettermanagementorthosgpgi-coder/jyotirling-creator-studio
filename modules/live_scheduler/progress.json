@@ -1849,6 +1849,17 @@
           ]
         }
       }
+    },
+    "req-20261230-111453-pm67v": {
+      "request_id": "req-20261230-111453-pm67v",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 39",
+      "title": "BhagvadGita | श्लोक 39 | श्रद्धा‑तत्पर‑जितेन्द्रिय ज्ञान‑शांति | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2026-12-30T20:00:00+05:30",
+      "broadcast_id": "BrcqF7wuU7g",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261230-111453-pm67v.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-30T11:21:18.335104+05:30"
     }
   }
 }
