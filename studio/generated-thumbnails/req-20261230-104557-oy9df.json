@@ -10,7 +10,7 @@
   ],
   "recommended_title_index": 0,
   "recommended_title_reason": "पहला शीर्षक ब्रह्मा की माँ‑सृष्टि की प्रार्थना को उजागर करता है, जो दर्शकों की जिज्ञासा को तुरंत जगाता है।",
-  "tiny_title": "ब्रह्मा की माँ‑याचना",
+  "tiny_title": "सृष्टि विस्तार का रहस्य",
   "tiny_title_options": [
     "ब्रह्मा की माँ‑याचना",
     "शिव‑शिवा का मिलन",
@@ -18,7 +18,7 @@
   ],
   "recommended_tiny_title_index": 0,
   "recommended_tiny_title_reason": "यह विकल्प सबसे संक्षिप्त एवं आकर्षक है, मुख्य प्रश्न को सीधे दर्शाता है।",
-  "selected_title": "",
+  "selected_title": "शिव पुराण | शिव‑शिवा के संयुक्त रूप से सृष्टि विस्तार की कथा | Mahant Rajesh Kumar Tiwari",
   "subject": "Shatrudra Sanhita | Adhyay 3",
   "request": {
     "live_title": "",
@@ -44,13 +44,13 @@
     "shiv_pdf_end_page": "506"
   },
   "image_path": "studio/generated-thumbnails/req-20261230-104557-oy9df.png",
-  "created_at": "2026-12-30T05:17:29.799521+00:00",
+  "created_at": "2026-12-30T05:23:35.849075+00:00",
   "composition": {
     "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261230-104557-oy9df.png",
     "master_template": "master_thumbnail_shiv_puran_reference.jpg",
     "dimensions": "1280x720",
     "programme_label": "शिव महापुराण",
-    "thumbnail_headline": "ब्रह्मा की माँ‑याचना",
+    "thumbnail_headline": "सृष्टि विस्तार का रहस्य",
     "chapter_text": "Shatrudra Sanhita | Adhyay 3",
     "title_layout": {
       "font_size": 54,
