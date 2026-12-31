@@ -1937,6 +1937,17 @@
           ]
         }
       }
+    },
+    "req-20261231-101534-vxqsh": {
+      "request_id": "req-20261231-101534-vxqsh",
+      "programme": "shivpuran",
+      "topic": "shiv puran",
+      "title": "शिव पुराण | हिमालय के चार शिष्य और ऋषभ अवतार की रहस्यमयी कथा | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2027-01-01T07:45:00+05:30",
+      "broadcast_id": "JqUSzTKw_Bg",
+      "thumbnail_path": "studio/generated-thumbnails/req-20261231-101534-vxqsh.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2026-12-31T10:23:26.288978+05:30"
     }
   }
 }
