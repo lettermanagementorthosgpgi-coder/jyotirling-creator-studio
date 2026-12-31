@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20261231-095930-mct78",
+  "programme": "bhagavad_gita",
+  "live_title": "BhagvadGita | श्लोक 38 | ज्ञान से अधिक पवित्र कुछ नहीं | Mahant Rajesh Kumar Tiwari",
+  "generated_title": "BhagvadGita | श्लोक 40 | संशयात्मा का नाश, न सुख न परलोक | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 40 | संशयात्मा का नाश, न सुख न परलोक | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 40 | अज्ञान, असंशय और नाश का परिणाम | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 40 | संशयी मनुष्य का भाग्य – न यहाँ, न परलोक | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक श्लोक‑संख्या, मुख्य संदेश और आकर्षक प्रश्न को स्पष्ट रूप से प्रस्तुत करता है, जिससे क्लिक‑थ्रू संभावना अधिक है।",
+  "tiny_title": "संशय का नाश",
+  "tiny_title_options": [
+    "संशय का नाश",
+    "अज्ञान का परिणाम",
+    "सुख की अनुपस्थिति"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "सबसे संक्षिप्त और जिज्ञासु, दर्शक को तुरंत श्लोक के मुख्य विषय की ओर आकर्षित करता है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 40",
+  "request": {
+    "live_title": "BhagvadGita | श्लोक 38 | ज्ञान से अधिक पवित्र कुछ नहीं | Mahant Rajesh Kumar Tiwari",
+    "generated_title": "BhagvadGita | श्लोक 40 | संशयात्मा का नाश, न सुख न परलोक | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 40 | संशयात्मा का नाश, न सुख न परलोक | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 40 | अज्ञान, असंशय और नाश का परिणाम | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 40 | संशयी मनुष्य का भाग्य – न यहाँ, न परलोक | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक श्लोक‑संख्या, मुख्य संदेश और आकर्षक प्रश्न को स्पष्ट रूप से प्रस्तुत करता है, जिससे क्लिक‑थ्रू संभावना अधिक है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2026-12-31",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 40",
+    "chapter": "4",
+    "verse_start": "40",
+    "verse_end": "40",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20261231-095930-mct78.png",
+  "created_at": "2026-12-31T04:31:52.984658+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261231-095930-mct78.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "संशय का नाश",
+    "chapter_text": "अध्याय 4 | श्लोक 40",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
