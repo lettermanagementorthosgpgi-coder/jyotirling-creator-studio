@@ -10,7 +10,7 @@
   ],
   "recommended_title_index": 0,
   "recommended_title_reason": "पहला शीर्षक स्पष्ट, संक्षिप्त और मुख्य प्रश्न‑उत्तर को सीधे दर्शाता है, जिससे क्लिक‑थ्रू दर बढ़ेगी।",
-  "tiny_title": "संशय का विनाश",
+  "tiny_title": "सुख की राह",
   "tiny_title_options": [
     "संशय का विनाश",
     "अज्ञान का परिणाम",
@@ -18,7 +18,7 @@
   ],
   "recommended_tiny_title_index": 0,
   "recommended_tiny_title_reason": "सबसे छोटा, स्पष्ट और श्लोक‑के‑संदेश को सीधे दर्शाता है।",
-  "selected_title": "",
+  "selected_title": "BhagvadGita | श्लोक 40 | क्यों अज्ञान और संशय सुख को रोकते हैं? | Mahant Rajesh Kumar Tiwari",
   "subject": "अध्याय 4 | श्लोक 40",
   "request": {
     "live_title": "",
@@ -44,13 +44,13 @@
     "shiv_pdf_end_page": ""
   },
   "image_path": "studio/generated-thumbnails/req-20261231-094128-zqqnl.png",
-  "created_at": "2026-12-31T04:12:35.607406+00:00",
+  "created_at": "2026-12-31T04:16:18.022301+00:00",
   "composition": {
     "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261231-094128-zqqnl.png",
     "master_template": "master_thumbnail_gita_blank_master.jpg",
     "dimensions": "1280x720",
     "programme_label": "श्रीमद्भगवद्गीता",
-    "thumbnail_headline": "संशय का विनाश",
+    "thumbnail_headline": "सुख की राह",
     "chapter_text": "अध्याय 4 | श्लोक 40",
     "title_layout": {
       "font_size": 54,
