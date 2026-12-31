@@ -10,7 +10,7 @@
   ],
   "recommended_title_index": 0,
   "recommended_title_reason": "पहला शीर्षक सबसे स्पष्ट रूप से मुख्य प्रश्न‑उत्तर (बध्रायु को मिला दिव्य कवच) को दर्शाता है, जिससे दर्शक की जिज्ञासा तुरंत बढ़ेगी।",
-  "tiny_title": "बध्रायु का दिव्य कवच",
+  "tiny_title": "ऋषभ अवतार की कथा",
   "tiny_title_options": [
     "बध्रायु का दिव्य कवच",
     "ऋषभ अवतार की कथा",
@@ -18,7 +18,7 @@
   ],
   "recommended_tiny_title_index": 0,
   "recommended_tiny_title_reason": "सबसे आकर्षक और विशिष्ट वस्तु (दिव्य कवच) को उजागर करता है, जिससे क्लिक‑दर बढ़ेगी।",
-  "selected_title": "",
+  "selected_title": "शिव पुराण | हिमालय के चार शिष्य और ऋषभ अवतार की रहस्यमयी कथा | Mahant Rajesh Kumar Tiwari",
   "subject": "Shatrudra Sanhita | Adhyay 4",
   "request": {
     "live_title": "",
@@ -44,13 +44,13 @@
     "shiv_pdf_end_page": "509"
   },
   "image_path": "studio/generated-thumbnails/req-20261231-101534-vxqsh.png",
-  "created_at": "2026-12-31T04:46:55.355336+00:00",
+  "created_at": "2026-12-31T04:49:08.868536+00:00",
   "composition": {
     "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20261231-101534-vxqsh.png",
     "master_template": "master_thumbnail_shiv_puran_reference.jpg",
     "dimensions": "1280x720",
     "programme_label": "शिव महापुराण",
-    "thumbnail_headline": "बध्रायु का दिव्य कवच",
+    "thumbnail_headline": "ऋषभ अवतार की कथा",
     "chapter_text": "Shatrudra Sanhita | Adhyay 4",
     "title_layout": {
       "font_size": 54,
