@@ -1948,6 +1948,17 @@
       "thumbnail_path": "studio/generated-thumbnails/req-20261231-101534-vxqsh.png",
       "status": "broadcast_created_thumbnail_pending",
       "updated_at": "2026-12-31T10:23:26.288978+05:30"
+    },
+    "req-20270101-100610-sox1p": {
+      "request_id": "req-20270101-100610-sox1p",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 41",
+      "title": "BhagvadGita | श्लोक 41 | योगसंन्यासी को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2027-01-01T20:00:00+05:30",
+      "broadcast_id": "g43KTvk1y8I",
+      "thumbnail_path": "studio/generated-thumbnails/req-20270101-100610-sox1p.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2027-01-01T10:46:17.979289+05:30"
     }
   }
 }
