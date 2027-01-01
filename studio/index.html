@@ -160,8 +160,15 @@ function refreshAutomaticTime(){ $("time").value=automaticLiveTime($("programme"
 function fields(){const programme=$("programme").value,date=$("date").value,time=automaticLiveTime(programme,date);$("time").value=time;let topic=$("topic").value.trim(),chapter=$("gitaChapter").value.trim(),verse_start=$("gitaVerseStart").value.trim(),verse_end=$("gitaVerseEnd").value.trim();if(programme==="bhagavad_gita"){const match=topic.match(/(?:adhyay|अध्याय)\s*(\d+).*?(?:shlok|श्लोक)\s*(\d+)(?:\s*(?:-|–|to|से)\s*(\d+))?/i);if(match&&topic.length<=100){chapter=chapter||match[1];verse_start=verse_start||match[2];verse_end=verse_end||match[3]||match[2];topic="";$("gitaChapter").value=chapter;$("gitaVerseStart").value=verse_start;$("gitaVerseEnd").value=verse_end;$("topic").value="";}}let subject=$("subject").value.trim();if(programme==="bhagavad_gita"&&chapter&&verse_start&&verse_end){subject="अध्याय "+chapter+" | श्लोक "+(Number(verse_start)===Number(verse_end)?verse_start:verse_start+"–"+verse_end);$("subject").value=subject;}return {request_id:$("requestId").value.trim(),programme,live_title:$("liveTitle").value.trim(),topic,tiny_title:$("tinyTitle").value.trim(),subject,chapter_details:subject,chapter,verse_start,verse_end,shiv_pdf_start_page:$("shivPdfStartPage").value.trim(),shiv_pdf_end_page:$("shivPdfEndPage").value.trim(),date,time,privacy:$("privacy").value,playlist_id:PLAYLISTS[programme]||"",khanda_name:activePreview?.khanda_name||"",section_index:activePreview?.section_index||"",source_text:topic};}
 function validate(){const x=fields();if(x.live_title.length>100)throw new Error("YouTube Live Title अधिकतम 100 अक्षर का होना चाहिए।");if(x.programme==="shiv_puran"&&(!x.topic||!x.subject))throw new Error("शिव पुराण के लिए पूरा पाठ और Thumbnail Subject भरें।");if(x.programme==="shiv_puran"&&Boolean(x.shiv_pdf_start_page)!==Boolean(x.shiv_pdf_end_page))throw new Error("PDF के प्रारंभ और अंतिम दोनों पृष्ठ भरें, या दोनों खाली छोड़ें।");if(x.shiv_pdf_start_page||x.shiv_pdf_end_page){const a=Number(x.shiv_pdf_start_page),b=Number(x.shiv_pdf_end_page);if(x.programme!=="shiv_puran"||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a)throw new Error("शिव पुराण PDF पृष्ठ सीमा सही भरें।");}if(x.programme==="bhagavad_gita"){if(!x.chapter||!x.verse_start||!x.verse_end)throw new Error("भगवद्गीता के लिए अध्याय संख्या और श्लोक प्रारंभ/समाप्त भरें।");const counts=[47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];const c=Number(x.chapter),a=Number(x.verse_start),b=Number(x.verse_end);if(!Number.isInteger(c)||c<1||c>18||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>counts[c-1])throw new Error("भगवद्गीता अध्याय या श्लोक सीमा सही नहीं है।");}if(x.tiny_title.length>30)throw new Error("Thumbnail Tiny Subject अधिकतम 30 characters रखें।");if(x.topic.length>20000)throw new Error("पूरा पाठ 20,000 अक्षरों से कम रखें।");if(!x.date||!x.time)throw new Error("Live की तारीख और समय भरें।");return x;}
 async function previewFile(path){
- const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);let encoded=meta.content;
- if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);encoded=blob.content;}
+ const meta=await api("/repos/"+OWNER+"/"+REPO+"/contents/"+path);
+ if(!meta||typeof meta!=="object")throw new Error("Thumbnail file का GitHub response खाली है: "+path);
+ let encoded=meta.content;
+ if(!encoded){
+  if(!meta.sha)throw new Error("Thumbnail file content और blob SHA दोनों उपलब्ध नहीं हैं: "+path);
+  const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+meta.sha);
+  if(!blob||typeof blob.content!=="string")throw new Error("Thumbnail image bytes GitHub से नहीं मिले: "+path);
+  encoded=blob.content;
+ }
  const raw=atob(encoded.replace(/\s/g,"")),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
 }
@@ -196,14 +203,20 @@ async function resumeExistingPreview(){
   }
   if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
   $("requestId").value=id;
-  const decodeFile=async response=>{
+  const decodeFile=async (response,label)=>{
+   if(!response||typeof response!=="object")throw new Error(label+" का GitHub response खाली है।");
    let encoded=response.content;
-   if(!encoded){const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);encoded=blob.content;}
+   if(!encoded){
+    if(!response.sha)throw new Error(label+" का content और blob SHA दोनों उपलब्ध नहीं हैं।");
+    const blob=await api("/repos/"+OWNER+"/"+REPO+"/git/blobs/"+response.sha);
+    if(!blob||typeof blob.content!=="string")throw new Error(label+" का JSON content GitHub से नहीं मिला।");
+    encoded=blob.content;
+   }
    const raw=atob(encoded.replace(/\s/g,""));
    const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
    return JSON.parse(new TextDecoder().decode(bytes));
   };
-  const originalData=await decodeFile(original),metadata=await decodeFile(metaResponse);
+  const originalData=await decodeFile(original,"Preview JSON"),metadata=await decodeFile(metaResponse,"Preview metadata");
   const req=originalData.request||{},programme=originalData.programme||"";
   const titleOptions=metadata.title_options||originalData.title_options||[];
   const tinyOptions=metadata.tiny_title_options||originalData.tiny_title_options||[];
