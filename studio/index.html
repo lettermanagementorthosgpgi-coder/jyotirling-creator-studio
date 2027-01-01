@@ -191,7 +191,17 @@ async function resumeExistingPreview(){
    try{
     const metadataResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name);
     const metadataData=decodeJsonFile(metadataResponse);
-    const createdAt=Date.parse(metadataData.created_at||metadataData.request?.created_at||"");
+    let createdAt=Date.parse(metadataData.created_at||metadataData.request?.created_at||"");
+    // Older metadata files do not contain created_at; use the timestamp embedded in the request ID.
+    if(!Number.isFinite(createdAt)){
+     const stamp=candidate.name.match(/^req-(\\d{4})(\\d{2})(\\d{2})-(\\d{2})(\\d{2})(\\d{2})-/);
+     if(stamp){
+      const [,year,month,day,hour,minute,second]=stamp;
+      const parsed=Date.UTC(Number(year),Number(month)-1,Number(day),Number(hour),Number(minute),Number(second));
+      const valid=new Date(parsed);
+      if(valid.getUTCFullYear()===Number(year)&&valid.getUTCMonth()===Number(month)-1&&valid.getUTCDate()===Number(day)&&parsed<=Date.now()+86400000)createdAt=parsed;
+     }
+    }
     if(Number.isFinite(createdAt))ranked.push({candidate,metadataResponse,createdAt});
    }catch(_){continue;}
   }
