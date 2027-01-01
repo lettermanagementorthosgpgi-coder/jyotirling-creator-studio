@@ -1,0 +1,81 @@
+{
+  "request_id": "req-20270101-100610-sox1p",
+  "programme": "bhagavad_gita",
+  "live_title": "",
+  "generated_title": "BhagvadGita | श्लोक 41 | योगसंन्यासी को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari",
+  "title_options": [
+    "BhagvadGita | श्लोक 41 | योगसंन्यासी को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 41 | योगसंन्यासी पर कर्म बन्धन नहीं | Mahant Rajesh Kumar Tiwari",
+    "BhagvadGita | श्लोक 41 | आत्मवान् को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari"
+  ],
+  "recommended_title_index": 0,
+  "recommended_title_reason": "पहला शीर्षक श्लोक संख्या, मुख्य विचार और प्रस्तुतकर्ता का नाम स्पष्ट रूप से दर्शाता है तथा प्रश्नात्मक आकर्षण रखता है।",
+  "tiny_title": "क्या कर्म बन्धन है?",
+  "tiny_title_options": [
+    "क्या कर्म बन्धन है?",
+    "योगसंन्यासी का रहस्य",
+    "आत्मा मुक्त क्यों?"
+  ],
+  "recommended_tiny_title_index": 0,
+  "recommended_tiny_title_reason": "प्रश्नात्मक स्वर दर्शकों की जिज्ञासा जगाता है और श्लोक के मुख्य संदेश से सीधे जुड़ा है।",
+  "selected_title": "",
+  "subject": "अध्याय 4 | श्लोक 41",
+  "request": {
+    "live_title": "",
+    "generated_title": "BhagvadGita | श्लोक 41 | योगसंन्यासी को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari",
+    "title_options": [
+      "BhagvadGita | श्लोक 41 | योगसंन्यासी को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 41 | योगसंन्यासी पर कर्म बन्धन नहीं | Mahant Rajesh Kumar Tiwari",
+      "BhagvadGita | श्लोक 41 | आत्मवान् को कर्म नहीं बाँधते | Mahant Rajesh Kumar Tiwari"
+    ],
+    "recommended_title_index": 0,
+    "recommended_title_reason": "पहला शीर्षक श्लोक संख्या, मुख्य विचार और प्रस्तुतकर्ता का नाम स्पष्ट रूप से दर्शाता है तथा प्रश्नात्मक आकर्षण रखता है।",
+    "topic": "",
+    "source_text": "",
+    "date": "2027-01-01",
+    "time": "20:00",
+    "privacy": "public",
+    "playlist_id": "PLT3G-EjFKuSs",
+    "chapter_details": "अध्याय 4 | श्लोक 41",
+    "chapter": "4",
+    "verse_start": "41",
+    "verse_end": "41",
+    "shiv_pdf_start_page": "",
+    "shiv_pdf_end_page": ""
+  },
+  "image_path": "studio/generated-thumbnails/req-20270101-100610-sox1p.png",
+  "created_at": "2027-01-01T04:37:35.935564+00:00",
+  "composition": {
+    "file": "/home/runner/work/jyotirling-creator-studio/jyotirling-creator-studio/studio/generated-thumbnails/req-20270101-100610-sox1p.png",
+    "master_template": "master_thumbnail_gita_blank_master.jpg",
+    "dimensions": "1280x720",
+    "programme_label": "श्रीमद्भगवद्गीता",
+    "thumbnail_headline": "क्या कर्म बन्धन है?",
+    "chapter_text": "अध्याय 4 | श्लोक 41",
+    "title_layout": {
+      "font_size": 54,
+      "lines": 1
+    },
+    "lesson_layout": {
+      "font_size": 40,
+      "lines": 1
+    },
+    "manual_text_fields": true,
+    "automatic_font_sizing_and_wrapping": true,
+    "supported_scripts": [
+      "Devanagari",
+      "Latin",
+      "mixed"
+    ],
+    "background_is_permanent": true,
+    "author_portrait_and_identity_from_master": true,
+    "youtube_uploaded": false
+  },
+  "safety": {
+    "master_template_only": true,
+    "ai_image_api_called": false,
+    "youtube_api_called": false,
+    "facebook_api_called": false,
+    "published": false
+  }
+}
