@@ -178,38 +178,20 @@ async function resumeExistingPreview(){
   status("thumbStatus","सबसे नया पूरा Preview खोजा जा रहा है…");
   const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
   if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
-  const metadataFiles=directory
-   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name));
-  if(!metadataFiles.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
-  const decodeJsonFile=response=>{
-   const raw=atob((response.content||"").replace(/\s/g,""));
-   const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
-   return JSON.parse(new TextDecoder().decode(bytes));
-  };
-  const ranked=[];
-  for(const candidate of metadataFiles){
-   // Request IDs are generated with a local YYYYMMDD-HHMMSS timestamp.
-   // Do not depend on created_at inside metadata: older and malformed metadata may omit or corrupt it.
-   const stamp=candidate.name.match(/^req-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-/);
-   if(!stamp)continue;
-   const [,year,month,day,hour,minute,second]=stamp;
-   const parsed=Date.UTC(Number(year),Number(month)-1,Number(day),Number(hour),Number(minute),Number(second));
-   const valid=new Date(parsed);
-   if(valid.getUTCFullYear()!==Number(year)||valid.getUTCMonth()!==Number(month)-1||valid.getUTCDate()!==Number(day)||valid.getUTCHours()!==Number(hour)||valid.getUTCMinutes()!==Number(minute)||valid.getUTCSeconds()!==Number(second)||parsed>Date.now()+86400000)continue;
-   ranked.push({candidate,createdAt:parsed});
-  }
-  ranked.sort((a,b)=>b.createdAt-a.createdAt||b.candidate.name.localeCompare(a.candidate.name));
-  if(!ranked.length)throw new Error("किसी Preview Request ID में वैध तारीख/समय नहीं मिला।");
+  const candidates=directory
+   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name))
+   .sort((a,b)=>b.name.localeCompare(a.name));
+  if(!candidates.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
   let id="",original=null,metaResponse=null;
-  for(const rankedItem of ranked){
-   const candidate=rankedItem.candidate;
+  for(const candidate of candidates){
    const candidateId=candidate.name.slice(0,-".metadata.json".length);
    try{
     const pair=await Promise.all([
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".json"),
+     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name),
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".png")
     ]);
-    id=candidateId;original=pair[0];metaResponse=rankedItem.metadataResponse;break;
+    id=candidateId;original=pair[0];metaResponse=pair[1];break;
    }catch(_){continue;}
   }
   if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
