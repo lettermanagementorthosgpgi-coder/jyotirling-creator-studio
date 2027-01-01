@@ -179,7 +179,7 @@ async function resumeExistingPreview(){
   const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
   if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
   const metadataFiles=directory
-   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\\.metadata\\.json$/.test(item.name));
+   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name));
   if(!metadataFiles.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
   const decodeJsonFile=response=>{
    const raw=atob((response.content||"").replace(/\s/g,""));
