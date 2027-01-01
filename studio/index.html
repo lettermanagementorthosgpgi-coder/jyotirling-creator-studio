@@ -178,20 +178,35 @@ async function resumeExistingPreview(){
   status("thumbStatus","सबसे नया पूरा Preview खोजा जा रहा है…");
   const directory=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails");
   if(!Array.isArray(directory))throw new Error("Generated Preview सूची उपलब्ध नहीं है।");
-  const candidates=directory
-   .filter(item=>item.type==="file"&&/^req-\d{8}-\d{6}-[A-Za-z0-9_-]+\.metadata\.json$/.test(item.name))
-   .sort((a,b)=>b.name.localeCompare(a.name));
-  if(!candidates.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  const metadataFiles=directory
+   .filter(item=>item.type==="file"&&/^req-\\d{8}-\\d{6}-[A-Za-z0-9_-]+\\.metadata\\.json$/.test(item.name));
+  if(!metadataFiles.length)throw new Error("अभी कोई बना हुआ Preview नहीं मिला।");
+  const decodeJsonFile=response=>{
+   const raw=atob((response.content||"").replace(/\\s/g,""));
+   const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const ranked=[];
+  for(const candidate of metadataFiles){
+   try{
+    const metadataResponse=await api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name);
+    const metadataData=decodeJsonFile(metadataResponse);
+    const createdAt=Date.parse(metadataData.created_at||metadataData.request?.created_at||"");
+    if(Number.isFinite(createdAt))ranked.push({candidate,metadataResponse,createdAt});
+   }catch(_){continue;}
+  }
+  ranked.sort((a,b)=>b.createdAt-a.createdAt||b.candidate.name.localeCompare(a.candidate.name));
+  if(!ranked.length)throw new Error("Preview Metadata में वास्तविक created_at समय नहीं मिला।");
   let id="",original=null,metaResponse=null;
-  for(const candidate of candidates){
+  for(const rankedItem of ranked){
+   const candidate=rankedItem.candidate;
    const candidateId=candidate.name.slice(0,-".metadata.json".length);
    try{
     const pair=await Promise.all([
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".json"),
-     api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidate.name),
      api("/repos/"+OWNER+"/"+REPO+"/contents/studio/generated-thumbnails/"+candidateId+".png")
     ]);
-    id=candidateId;original=pair[0];metaResponse=pair[1];break;
+    id=candidateId;original=pair[0];metaResponse=rankedItem.metadataResponse;break;
    }catch(_){continue;}
   }
   if(!id)throw new Error("सबसे नया कोई पूर्ण Preview (JSON और Thumbnail सहित) नहीं मिला।");
