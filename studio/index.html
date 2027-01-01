@@ -190,7 +190,7 @@ async function resumeExistingPreview(){
   for(const candidate of metadataFiles){
    // Request IDs are generated with a local YYYYMMDD-HHMMSS timestamp.
    // Do not depend on created_at inside metadata: older and malformed metadata may omit or corrupt it.
-   const stamp=candidate.name.match(/^req-(\\d{4})(\\d{2})(\\d{2})-(\\d{2})(\\d{2})(\\d{2})-/);
+   const stamp=candidate.name.match(/^req-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-/);
    if(!stamp)continue;
    const [,year,month,day,hour,minute,second]=stamp;
    const parsed=Date.UTC(Number(year),Number(month)-1,Number(day),Number(hour),Number(minute),Number(second));
