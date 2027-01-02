@@ -2080,6 +2080,17 @@
           ]
         }
       }
+    },
+    "req-20270102-104419-enn2w": {
+      "request_id": "req-20270102-104419-enn2w",
+      "programme": "shivpuran",
+      "topic": "Shiv Puran",
+      "title": "शिव पुराण | शिव के अयोनिज पुत्र नंदी का अद्भुत जन्म | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2027-01-03T10:30:00+05:30",
+      "broadcast_id": "4qcuXeNIoTA",
+      "thumbnail_path": "studio/generated-thumbnails/req-20270102-104419-enn2w.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2027-01-02T10:52:30.550707+05:30"
     }
   }
 }
