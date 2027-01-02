@@ -2036,6 +2036,17 @@
           ]
         }
       }
+    },
+    "req-20270102-103249-39ahk": {
+      "request_id": "req-20270102-103249-39ahk",
+      "programme": "bhagavadgita",
+      "topic": "अध्याय 4 | श्लोक 42",
+      "title": "BhagvadGita | श्लोक 42 | अज्ञान को ज्ञान तलवार से छेदें | Mahant Rajesh Kumar Tiwari",
+      "scheduled_time": "2027-01-02T20:00:00+05:30",
+      "broadcast_id": "Ss_Tp1Md7lU",
+      "thumbnail_path": "studio/generated-thumbnails/req-20270102-103249-39ahk.png",
+      "status": "broadcast_created_thumbnail_pending",
+      "updated_at": "2027-01-02T10:38:06.665099+05:30"
     }
   }
 }
